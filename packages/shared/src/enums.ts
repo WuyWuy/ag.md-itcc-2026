@@ -1,0 +1,56 @@
+import { z } from "zod";
+
+// RULE: these lists must match the enums in apps/api/prisma/schema.prisma exactly.
+
+export const Country = z.enum(["SE", "DK", "NO"]);
+export type Country = z.infer<typeof Country>;
+
+export const Checkpoint = z.enum(["CP1", "CP2", "CP3"]);
+export type Checkpoint = z.infer<typeof Checkpoint>;
+
+export const OrderStatus = z.enum(["DRAFT", "APPROVED", "REJECTED", "PICKING", "PICKED", "LOADED"]);
+export type OrderStatus = z.infer<typeof OrderStatus>;
+
+export const OrderChannel = z.enum(["IMAGE", "TEXT", "WEBSHOP", "EDI", "MANUAL"]);
+export type OrderChannel = z.infer<typeof OrderChannel>;
+
+export const LineFlag = z.enum([
+  "NO_MATCH",
+  "AMBIGUOUS_MATCH",
+  "ILLEGIBLE",
+  "UNKNOWN_SKU",
+  "UNIT_MISMATCH",
+  "QTY_OUT_OF_RANGE",
+  "SUSPECTED_INJECTION",
+]);
+export type LineFlag = z.infer<typeof LineFlag>;
+
+export const OrderFlag = z.enum(["MISSING_DELIVERY_DATE", "MISSING_DELIVERY_ADDRESS", "SUSPECTED_INJECTION"]);
+export type OrderFlag = z.infer<typeof OrderFlag>;
+
+export const ScanResult = z.enum(["OK", "WRONG_ITEM", "DUPLICATE", "OVER"]);
+export type ScanResult = z.infer<typeof ScanResult>;
+
+export const Role = z.enum(["ORDER_DESK", "PICKER", "LOADER", "SUPERVISOR"]);
+export type Role = z.infer<typeof Role>;
+
+export const ConnectorType = z.enum(["NONE", "ERP_SE_FILE", "ERP_DK_API"]);
+export type ConnectorType = z.infer<typeof ConnectorType>;
+
+// Audit event types (stored as text in AuditEvent.type)
+export const AuditEventType = z.enum([
+  "ORDER_CREATED",
+  "AI_EXTRACTED",
+  "LINE_EDITED",
+  "ORDER_APPROVED",
+  "ORDER_REJECTED",
+  "ERP_EXPORTED",
+  "PICKING_STARTED",
+  "ITEM_SCANNED",
+  "CLOSE_BLOCKED",
+  "OVERRIDE",
+  "PICKING_CLOSED",
+  "PHOTO_ATTACHED",
+  "COUNTRY_CONFIG_CHANGED",
+]);
+export type AuditEventType = z.infer<typeof AuditEventType>;

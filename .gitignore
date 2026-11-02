@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Secrets — NEVER commit. Copy .env.example to .env instead.
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Runtime files created by the app (uploads, photos, ERP CSV exports)
+apps/api/storage/
+
+# Logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Competition case material is confidential: do not commit any PDF.
+# Final deliverables (diagram, journey, journal) go to Google Drive, not here.
+*.pdf

@@ -1,0 +1,28 @@
+# API contract v0 (human-readable)
+
+Source of truth: `packages/shared/src/schemas/api.ts`. If this table and the code disagree, the code wins — fix the table.
+Base URL (local): `http://localhost:4000`. Every write request includes `actor: { name, role }`.
+Errors always look like `{ "error": { "code": "...", "message": "...", "details"?: ... } }`.
+
+| # | Method & path | Body / query (schema) | Success response | Main errors | CP |
+|---|---|---|---|---|---|
+| 1 | `GET /health` | — | `{ ok, db, apiVersion }` | 503 db down | — |
+| 2 | `POST /api/intake/image` | multipart `file` + `IntakeImageFields` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
+| 3 | `POST /api/intake/text` | `IntakeTextRequest` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
+| 4 | `POST /api/intake/structured` | `IntakeStructuredRequest` (WEBSHOP/EDI/MANUAL, skips AI) | 201 `Order` (DRAFT) | 400 | CP1 |
+| 5 | `GET /api/orders` | `?country&status` | `OrderSummary[]` | — | — |
+| 6 | `GET /api/orders/:id` | — | `Order` | 404 | — |
+| 7 | `PATCH /api/orders/:id/lines/:lineId` | `EditLineRequest` | `OrderLine` | 404, 409 INVALID_TRANSITION | CP1 |
+| 8 | `POST /api/orders/:id/approve` | `ApproveRequest` | `{ order, export{connector, simulated, reference} }` | 409 INVALID_TRANSITION | CP1 |
+| 9 | `POST /api/orders/:id/reject` | `RejectRequest` | `Order` | 409 | CP1 |
+| 10 | `POST /api/orders/:id/picking/start` | `StartPickingRequest` | `Order` (PICKING) | 409, CHECKPOINT_DISABLED | CP2 |
+| 11 | `POST /api/orders/:id/scans` | `ScanRequest` | `ScanResponse` (OK / WRONG_ITEM / DUPLICATE / OVER) | 400, 409 | CP2 |
+| 12 | `POST /api/orders/:id/picking/close` | `ClosePickingRequest` (optional `override.reason`) | `Order` (PICKED) | 409 INCOMPLETE_ORDER `details.missing[]` | CP2 |
+| 13 | `POST /api/orders/:id/loading/photo` | multipart `file` (already blurred) + `LoadingPhotoFields` | `LoadingPhoto`; order → LOADED | 409 | CP3 |
+| 14 | `GET /api/orders/:id/timeline` | — | `AuditEvent[]` | 404 | all |
+| 15 | `GET /api/kpi` | `?country` | `Kpi` | — | all |
+| 16 | `GET /api/products` | `?q` | `Product[]` (max 20) | — | — |
+| 17 | `GET /api/country-config` | — | `CountryConfig[]` | — | — |
+| 18 | `PUT /api/country-config/:country` | `UpdateCountryConfigRequest` | `CountryConfig` | 400 | — |
+
+Status flow: `DRAFT → APPROVED → PICKING → PICKED → LOADED` (+ `DRAFT → REJECTED`). See `packages/shared/src/state-machine.ts`.

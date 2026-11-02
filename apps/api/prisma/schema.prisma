@@ -1,0 +1,211 @@
+// ag.md MVP — Prisma schema v0 (T01). Source: Round 2 roadmap "Data model lõi".
+// RULE: every enum here must match packages/shared/src/enums.ts exactly.
+// After editing this file (from repo root): npm run db:migrate -w @agmd/api -- --name <what-changed>
+// then commit the new folder in prisma/migrations and tell the team.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enums ----------
+
+enum Country {
+  SE
+  DK
+  NO
+}
+
+enum Checkpoint {
+  CP1 // order intake (AI reading + human approval)
+  CP2 // picking (barcode scan)
+  CP3 // loading (pallet photo)
+}
+
+enum OrderStatus {
+  DRAFT // created by intake, waiting for human review
+  APPROVED // human approved, exported to ERP, waiting for picking
+  REJECTED // human rejected at review
+  PICKING
+  PICKED
+  LOADED
+}
+
+enum OrderChannel {
+  IMAGE // photo / screenshot -> AI
+  TEXT // pasted message text -> AI
+  WEBSHOP // structured JSON, skips AI (V1 slide 5)
+  EDI // structured JSON, skips AI
+  MANUAL // AI switched off, typed by order desk
+}
+
+enum LineFlag {
+  NO_MATCH // no catalog product found
+  AMBIGUOUS_MATCH // top-2 candidates too close
+  ILLEGIBLE // model reported it could not read the line
+  UNKNOWN_SKU // rule: SKU does not exist
+  UNIT_MISMATCH // rule: unit differs from catalog unit
+  QTY_OUT_OF_RANGE // rule: quantity outside threshold
+  SUSPECTED_INJECTION // text looks like instructions to the AI
+}
+
+enum OrderFlag {
+  MISSING_DELIVERY_DATE
+  MISSING_DELIVERY_ADDRESS
+  SUSPECTED_INJECTION
+}
+
+enum ScanResult {
+  OK
+  WRONG_ITEM // EAN not in this order
+  DUPLICATE // same EAN re-read within the debounce window (double scan)
+  OVER // more units scanned than ordered
+}
+
+enum Role {
+  ORDER_DESK
+  PICKER
+  LOADER
+  SUPERVISOR
+}
+
+enum ConnectorType {
+  NONE
+  ERP_SE_FILE // simulated: writes CSV file
+  ERP_DK_API // simulated: JSON API call
+}
+
+// ---------- Models ----------
+
+model Product {
+  id         String      @id @default(cuid())
+  sku        String      @unique
+  ean        String?     @unique // null = item without barcode (out of scope for picking)
+  nameSv     String
+  unit       String // e.g. "säck", "st", "förp"
+  barcoded   Boolean     @default(true)
+  orderLines OrderLine[]
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  country         Country
+  depot           String
+  channel         OrderChannel
+  status          OrderStatus   @default(DRAFT)
+  customerRef     String? // e.g. "Erik — Bygg AB" (fictional)
+  deliveryDate    DateTime?     @db.Date
+  deliveryAddress String?
+  sourceFile      String? // path of uploaded order image, if any
+  flags           OrderFlag[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  lines       OrderLine[]
+  scans       ScanEvent[]
+  overrides   Override[]
+  photos      LoadingPhoto[]
+  auditEvents AuditEvent[]
+  aiRuns      AiRun[]
+
+  @@index([country, status])
+}
+
+model OrderLine {
+  id         String     @id @default(cuid())
+  orderId    String
+  order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  lineNo     Int
+  rawText    String // exactly what the customer wrote
+  productId  String?
+  product    Product?   @relation(fields: [productId], references: [id])
+  qty        Int? // null = AI could not read a quantity
+  unit       String?
+  flags      LineFlag[] // non-empty => "Needs review" (yellow)
+  aiValue    Json? // what the AI proposed (kept for audit)
+  humanValue Json? // what the reviewer changed it to (null = accepted as is)
+  pickedQty  Int        @default(0)
+
+  scans     ScanEvent[]
+  overrides Override[]
+
+  @@unique([orderId, lineNo])
+}
+
+model ScanEvent {
+  id          String     @id @default(cuid())
+  orderId     String
+  order       Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderLineId String? // null when WRONG_ITEM (no matching line)
+  orderLine   OrderLine? @relation(fields: [orderLineId], references: [id])
+  code        String // scanned EAN
+  result      ScanResult
+  actor       String
+  createdAt   DateTime   @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Override {
+  id          String     @id @default(cuid())
+  orderId     String
+  order       Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderLineId String?
+  orderLine   OrderLine? @relation(fields: [orderLineId], references: [id])
+  checkpoint  Checkpoint
+  reason      String // required, written by a human (V1 slide 6)
+  actor       String
+  createdAt   DateTime   @default(now())
+}
+
+model LoadingPhoto {
+  id            String   @id @default(cuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  filePath      String
+  blurred       Boolean // true = faces blurred on the phone before upload
+  facesDetected Int      @default(0)
+  actor         String
+  createdAt     DateTime @default(now())
+}
+
+model AuditEvent {
+  id         String      @id @default(cuid())
+  orderId    String? // null for non-order events (e.g. country config change)
+  order      Order?      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  checkpoint Checkpoint?
+  actor      String
+  actorRole  Role?
+  type       String // see AuditEventType in packages/shared
+  payload    Json?
+  createdAt  DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model CountryConfig {
+  country            Country       @id
+  enabledCheckpoints Checkpoint[]
+  connector          ConnectorType @default(NONE)
+  aiEnabled          Boolean       @default(true)
+  updatedAt          DateTime      @updatedAt
+}
+
+model AiRun {
+  id            String   @id @default(cuid())
+  orderId       String?
+  order         Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  promptVersion String
+  model         String
+  inputHash     String // sha256 of the input image/text, used as cache key
+  latencyMs     Int
+  valid         Boolean // output passed Zod validation
+  error         String?
+  createdAt     DateTime @default(now())
+
+  @@index([inputHash])
+}

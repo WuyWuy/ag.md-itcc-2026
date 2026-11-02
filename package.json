@@ -1,0 +1,26 @@
+{
+  "name": "ag-md-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ag.md — ITCC 2026 Round 2 MVP: 3 checkpoints (order intake, picking, loading) for Company A",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:wipe": "docker compose down -v",
+    "db:migrate": "npm run db:migrate -w @agmd/api",
+    "db:studio": "npm run db:studio -w @agmd/api",
+    "dev:api": "npm run dev -w @agmd/api",
+    "dev": "npm run dev:api",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

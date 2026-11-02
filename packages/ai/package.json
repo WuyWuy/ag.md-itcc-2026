@@ -1,0 +1,22 @@
+{
+  "name": "@agmd/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CP1 AI pipeline (owner: Quang). Must run standalone from the CLI, without the backend.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@agmd/shared": "*",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  }
+}

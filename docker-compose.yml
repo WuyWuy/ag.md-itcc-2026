@@ -1,0 +1,24 @@
+# Local PostgreSQL for development. Start: npm run db:up   Stop: npm run db:down
+# Host port is 5433 (not 5432) so it does not clash with a Postgres already installed on your laptop.
+# These credentials are for local dev only — never reuse them anywhere real.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: agmd-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: agmd
+      POSTGRES_PASSWORD: agmd_dev
+      POSTGRES_DB: agmd
+    ports:
+      - "5433:5432"
+    volumes:
+      - agmd_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agmd -d agmd"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  agmd_pgdata:
