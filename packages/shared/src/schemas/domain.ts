@@ -31,6 +31,7 @@ export const Product = z.object({
   nameSv: z.string(),
   unit: z.string(),
   barcoded: z.boolean(),
+  aliases: z.array(z.string()), // lowercase synonyms ("gips", "reglar") for fuzzy matching
 });
 export type Product = z.infer<typeof Product>;
 

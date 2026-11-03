@@ -5,3 +5,5 @@ export * from "./schemas/api";
 export * from "./state-machine";
 export * from "./scan-feedback";
 export * from "./mocks";
+export * from "./ean";
+export * from "./catalog-se";
