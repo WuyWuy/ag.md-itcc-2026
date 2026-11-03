@@ -10,6 +10,8 @@ import {
   OrderLine,
   OrderSummary,
   Product,
+  TimeOfDay,
+  isTimeWindow,
 } from "./domain";
 
 // =====================================================================
@@ -73,9 +75,13 @@ export const IntakeStructuredRequest = z.object({
   channel: OrderChannel.extract(["WEBSHOP", "EDI", "MANUAL"]),
   customerRef: z.string().nullable().default(null),
   deliveryDate: z.iso.date().nullable().default(null),
+  deliveryTimeFrom: TimeOfDay.nullable().default(null),
+  deliveryTimeTo: TimeOfDay.nullable().default(null),
   deliveryAddress: z.string().nullable().default(null),
   lines: z.array(StructuredLineInput).min(1),
   actor: Actor,
+}).refine((b) => isTimeWindow(b.deliveryTimeFrom, b.deliveryTimeTo), {
+  message: "deliveryTimeFrom must be before deliveryTimeTo",
 });
 export type IntakeStructuredRequest = z.infer<typeof IntakeStructuredRequest>;
 
@@ -84,11 +90,30 @@ export const IntakeResponse = Order;
 
 // ---------- CP1: review ----------
 
-/** PATCH /api/orders/:id/lines/:lineId — reviewer fixes one line (order must be DRAFT) */
+/** PATCH /api/orders/:id — reviewer fixes order fields (order must be DRAFT). null clears a field. */
+export const EditOrderRequest = z
+  .object({
+    customerRef: z.string().min(1).nullable().optional(),
+    deliveryDate: z.iso.date().nullable().optional(),
+    deliveryTimeFrom: TimeOfDay.nullable().optional(),
+    deliveryTimeTo: TimeOfDay.nullable().optional(),
+    deliveryAddress: z.string().min(1).nullable().optional(),
+    actor: Actor,
+  })
+  .refine(
+    (b) =>
+      [b.customerRef, b.deliveryDate, b.deliveryTimeFrom, b.deliveryTimeTo, b.deliveryAddress].some((v) => v !== undefined),
+    { message: "Change at least one of customerRef, deliveryDate, deliveryTimeFrom, deliveryTimeTo, deliveryAddress" },
+  );
+export type EditOrderRequest = z.infer<typeof EditOrderRequest>;
+export const EditOrderResponse = Order;
+
+/** PATCH /api/orders/:id/lines/:lineId — reviewer fixes one line (order must be DRAFT).
+ *  sku: null = "none of these products" (line goes back to Needs review); qty: null = quantity unknown. */
 export const EditLineRequest = z
   .object({
-    sku: z.string().min(1).optional(),
-    qty: z.number().int().positive().optional(),
+    sku: z.string().min(1).nullable().optional(),
+    qty: z.number().int().positive().nullable().optional(),
     unit: z.string().min(1).optional(),
     actor: Actor,
   })
@@ -192,6 +217,7 @@ export const ENDPOINTS = {
   intakeStructured: { method: "POST", path: "/api/intake/structured" },
   listOrders: { method: "GET", path: "/api/orders" },
   getOrder: { method: "GET", path: "/api/orders/:id" },
+  editOrder: { method: "PATCH", path: "/api/orders/:id" },
   editLine: { method: "PATCH", path: "/api/orders/:id/lines/:lineId" },
   approve: { method: "POST", path: "/api/orders/:id/approve" },
   reject: { method: "POST", path: "/api/orders/:id/reject" },

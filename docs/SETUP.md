@@ -103,8 +103,11 @@ npm install
 copy apps\api\.env.example apps\api\.env
 npm run db:up
 npm run db:migrate
+npm run db:seed
 npm run dev:api
 ```
+
+`db:seed` nạp danh mục 126 sản phẩm Thụy Điển (`packages/shared/src/catalog-se.ts`) vào database; chạy lại nhiều lần không sao.
 
 Ở đây `db:migrate` không cần `--name` vì chỉ áp dụng migration đã có. Mở `http://localhost:4000/health` thấy `"db":"up"` là xong (tiêu chí chấp nhận T01: chạy được trên máy cả 3 người).
 
@@ -114,14 +117,17 @@ Quang thêm `GEMINI_API_KEY` vào `apps/api/.env` của mình — key chỉ nằ
 
 ## Phần C — Làm việc hằng ngày
 
-Luật: **`main` luôn chạy được.** Không ai code thẳng trên `main`.
+Luật (chi tiết: mục *Branches* và *Team rules* trong `README.md`):
+
+- **`main`** = code chung của cả nhóm, dùng để demo/nộp bài, luôn chạy được.
+- **Mỗi task = 1 nhánh riêng**, tạo từ `main` mới nhất. Không ai commit/push thẳng vào `main`.
 
 ```bash
-# 1. Đầu buổi: lấy code mới nhất
+# 1. Đầu buổi: lấy code mới nhất của nhóm
 git switch main
 git pull
 
-# 2. Tạo nhánh cho task (tên: <người>/<task>-<mô-tả>)
+# 2. Tạo nhánh cho task từ main (tên: <người>/t<số task>-<mô-tả>)
 git switch -c huy/t08-orders-api
 
 # 3. Code… rồi lưu lại thường xuyên
@@ -133,10 +139,22 @@ git commit -m "feat(orders): add state machine (T08)"
 git push -u origin huy/t08-orders-api
 ```
 
-5. Trên GitHub bấm **Compare & pull request** → điền mẫu PR (đã có sẵn checklist) → nhờ 1 người xem → **Merge**.
-6. Sau khi merge: `git switch main` rồi `git pull`.
+5. Trước khi mở PR, cập nhật nhánh với `main` và chạy kiểm tra:
 
-Nếu ai đó đổi `schema.prisma` và đã merge: những người khác sau khi `git pull` chạy lại `npm install` và `npm run db:migrate`.
+```bash
+git pull origin main             # có conflict thì sửa, rồi git add + git commit
+npm run typecheck
+npm test
+npm run check:mocks -w @agmd/shared
+```
+
+6. Trên GitHub bấm **Compare & pull request** → kiểm tra **base: `main`** → điền mẫu PR → nhờ ít nhất 1 người review.
+7. Được duyệt thì bấm **Squash and merge** → **Delete branch**.
+8. Sau khi merge: `git switch main`, `git pull`, rồi tạo nhánh mới cho task tiếp theo (không dùng lại nhánh cũ).
+
+Trước mỗi lần demo và lúc feature freeze (6/11): cả nhóm chạy thử `main`, Huy gắn tag (vd `git tag demo-2026-11-06` rồi `git push origin --tags`). Nếu `main` hỏng sát giờ demo thì chạy bản tag: `git switch --detach demo-2026-11-06`.
+
+Nếu ai đó đổi `schema.prisma` và đã merge: những người khác sau khi `git pull` chạy lại `npm install`, `npm run db:migrate` và `npm run db:seed`.
 Nếu ai đó đổi `packages/shared`: báo trong standup tối.
 
 Mẫu tin nhắn commit: `feat(...)` thêm tính năng, `fix(...)` sửa lỗi, `docs(...)` tài liệu, `chore(...)` việc vặt/cấu hình. Ghi kèm mã task (T08…).
@@ -148,10 +166,11 @@ Mẫu tin nhắn commit: `feat(...)` thêm tính năng, `fix(...)` sửa lỗi, 
 | Lỗi | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
 | `docker: command not found` / `cannot connect to the Docker daemon` | Docker Desktop chưa mở | Mở Docker Desktop, đợi *Engine running*, chạy lại `npm run db:up` |
-| `port is already allocated` (5433) | Máy đã có thứ khác dùng cổng 5433 | Đổi `"5433:5432"` trong `docker-compose.yml` và số `5433` trong `.env` thành `5434` (chỉ trên máy mình, đừng commit) |
+| `port is already allocated` (5434) | Máy đã có thứ khác dùng cổng 5434 | Đổi `"5434:5432"` trong `docker-compose.yml` và số `5434` trong `.env` thành cổng khác, vd `5435` (chỉ trên máy mình, đừng commit) |
+| Prisma `P1000: Authentication failed` (user `agmd`) | Có Postgres cài sẵn trên Windows cũng nghe cùng cổng, Prisma vào nhầm nó | `netstat -ano \| findstr :5434` — nếu có 2 tiến trình, đổi cổng như dòng trên; nếu `.env` cũ còn `5433` thì copy lại từ `.env.example` |
 | Prisma `P1001: Can't reach database server` | Postgres chưa chạy, hoặc thiếu `.env` | `npm run db:up`; kiểm tra file `apps/api/.env` tồn tại |
 | `Environment variable not found: DATABASE_URL` | Chưa copy `.env` | Làm lại bước `copy apps\api\.env.example apps\api\.env` |
 | `git push` bị `rejected (fetch first)` | Trên GitHub có code mới hơn | `git pull` rồi push lại |
 | `warning: LF will be replaced by CRLF` | Khác hệ điều hành | Bình thường, bỏ qua (đã có `.gitattributes`) |
 | Lỡ commit `.env` | — | Báo Huy ngay: phải đổi API key, không chỉ xoá file |
-| Muốn xoá sạch database làm lại | — | `npm run db:wipe` → `npm run db:up` → `npm run db:migrate` |
+| Muốn xoá sạch database làm lại | — | `npm run db:wipe` → `npm run db:up` → `npm run db:migrate` → `npm run db:seed` |

@@ -16,6 +16,11 @@ import {
 const Id = z.string().min(1);
 const Timestamp = z.iso.datetime();
 const DateOnly = z.iso.date(); // "2026-11-12"
+/** "07:30": time of day in the depot's own time zone (no date, no zone, so it never shifts). */
+export const TimeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be HH:mm");
+
+/** A delivery window is valid when start is before end (either end may be open). */
+export const isTimeWindow = (from: string | null | undefined, to: string | null | undefined) => !from || !to || from < to;
 
 /** Who did it. No login in the MVP: the role picker sets this and every write request sends it. */
 export const Actor = z.object({
@@ -31,6 +36,7 @@ export const Product = z.object({
   nameSv: z.string(),
   unit: z.string(),
   barcoded: z.boolean(),
+  aliases: z.array(z.string()), // lowercase synonyms ("gips", "reglar") for fuzzy matching
 });
 export type Product = z.infer<typeof Product>;
 
@@ -78,6 +84,29 @@ export type DraftOrder = z.infer<typeof DraftOrder>;
 
 // ---------- Orders as stored and shown on screens ----------
 
+/** The customer's original message, shown next to the draft on the Review screen. */
+export const SourceMessage = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("sms"), from: z.string(), sentAt: Timestamp, body: z.string() }),
+  z.object({ kind: z.literal("email"), from: z.string(), subject: z.string(), sentAt: Timestamp, body: z.string() }),
+  z.object({ kind: z.literal("photo"), from: z.string(), sentAt: Timestamp, url: z.string(), fileName: z.string() }),
+  z.object({ kind: z.literal("structured"), system: z.enum(["Webshop", "EDI", "Manual"]) }),
+]);
+export type SourceMessage = z.infer<typeof SourceMessage>;
+
+/** OrderLine.aiValue: what the AI proposed for the line (null for webshop/EDI/manual lines). */
+export const LineAiValue = DraftOrderLine.pick({ description: true, candidates: true, matchedSku: true });
+export type LineAiValue = z.infer<typeof LineAiValue>;
+
+/** OrderLine.humanValue: the line after the last human edit, and who made it. */
+export const LineHumanValue = z.object({
+  sku: z.string().nullable(),
+  qty: z.number().int().nullable(),
+  unit: z.string().nullable(),
+  by: z.string(),
+  at: Timestamp,
+});
+export type LineHumanValue = z.infer<typeof LineHumanValue>;
+
 export const OrderLine = z.object({
   id: Id,
   lineNo: z.number().int().positive(),
@@ -87,8 +116,8 @@ export const OrderLine = z.object({
   unit: z.string().nullable(),
   flags: z.array(LineFlag),
   needsReview: z.boolean(), // = flags.length > 0 (computed by API)
-  aiValue: z.unknown().nullable(),
-  humanValue: z.unknown().nullable(),
+  aiValue: LineAiValue.nullable(),
+  humanValue: LineHumanValue.nullable(),
   pickedQty: z.number().int().nonnegative(), // picking progress: pickedQty / qty  -> "18/20"
 });
 export type OrderLine = z.infer<typeof OrderLine>;
@@ -101,8 +130,14 @@ export const Order = z.object({
   status: OrderStatus,
   customerRef: z.string().nullable(),
   deliveryDate: DateOnly.nullable(),
+  // Requested delivery window, optional: both null = any time; only one set = "after 07:00" / "before 09:00".
+  deliveryTimeFrom: TimeOfDay.nullable(),
+  deliveryTimeTo: TimeOfDay.nullable(),
   deliveryAddress: z.string().nullable(),
   sourceFileUrl: z.string().nullable(),
+  source: SourceMessage,
+  ai: AiRunInfo.nullable(), // latest AI run for this order; null when no AI was used
+  rejectReason: z.string().nullable(),
   flags: z.array(OrderFlag),
   lines: z.array(OrderLine),
   createdAt: Timestamp,
@@ -119,6 +154,10 @@ export const OrderSummary = Order.pick({
   status: true,
   customerRef: true,
   deliveryDate: true,
+  deliveryTimeFrom: true,
+  deliveryTimeTo: true,
+  source: true,
+  flags: true,
   createdAt: true,
 }).extend({
   lineCount: z.number().int().nonnegative(),

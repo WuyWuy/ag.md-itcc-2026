@@ -88,6 +88,7 @@ model Product {
   nameSv     String
   unit       String // e.g. "säck", "st", "förp"
   barcoded   Boolean     @default(true)
+  aliases    String[]    @default([]) // lowercase synonyms customers write ("gips", "reglar"); used by matching
   orderLines OrderLine[]
 }
 
@@ -99,8 +100,12 @@ model Order {
   status          OrderStatus   @default(DRAFT)
   customerRef     String? // e.g. "Erik — Bygg AB" (fictional)
   deliveryDate    DateTime?     @db.Date
+  deliveryTimeFrom String? // "HH:mm" depot-local time; window start (null = no earliest time)
+  deliveryTimeTo  String? // "HH:mm" depot-local time; window end (null = no latest time)
   deliveryAddress String?
   sourceFile      String? // path of uploaded order image, if any
+  source          Json? // original message (SourceMessage in packages/shared); null on old rows
+  rejectReason    String?
   flags           OrderFlag[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -204,6 +209,7 @@ model AiRun {
   inputHash     String // sha256 of the input image/text, used as cache key
   latencyMs     Int
   valid         Boolean // output passed Zod validation
+  replayed      Boolean  @default(false) // served from cache/replay, must be labelled on the UI
   error         String?
   createdAt     DateTime @default(now())
 
