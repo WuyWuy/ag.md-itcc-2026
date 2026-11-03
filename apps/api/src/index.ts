@@ -27,6 +27,11 @@ app.use("/api/intake", intakeRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/products", productsRouter);
 
+// Unknown /api route -> contract error shape instead of Express's HTML page.
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: { code: "NOT_FOUND", message: `No endpoint ${req.method} ${req.originalUrl} (not built yet?)` } });
+});
+
 app.use(errorHandler); // keep last
 
 const port = Number(process.env.PORT ?? 4000);

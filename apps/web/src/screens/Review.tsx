@@ -23,11 +23,12 @@ function whoChecked(order: DemoOrder, t: Dict) {
 const connectorOf = (c: Country) => mockCountryConfigs.find((x) => x.country === c)?.connector ?? 'NONE'
 
 export function Review({ orderId }: { orderId: string }) {
-  const { orders } = useStore()
+  const { orders, loaded } = useStore()
   const t = useT()
   const order = orders.find((o) => o.id === orderId)
   const [lit, setLit] = useState<string | null>(null)
 
+  if (!order && !loaded) return null // first load from the API still running
   if (!order) {
     return (
       <main className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6">
@@ -565,8 +566,8 @@ function ActionBar({ order }: { order: DemoOrder }) {
     )
   }
 
-  const approve = () => {
-    actions.approve(order.id)
+  const approve = async () => {
+    if (!(await actions.approve(order.id))) return // API refused (e.g. a line has no product): error toast shown
     showToast(t.approvedToast(orderNo(order.id)), connector)
     navigate({ name: 'inbox' })
   }
@@ -579,10 +580,10 @@ function ActionBar({ order }: { order: DemoOrder }) {
       {rejecting ? (
         <form
           className="flex flex-col gap-3"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault()
             if (reason.trim().length < 5) return
-            actions.reject(order.id, reason.trim())
+            if (!(await actions.reject(order.id, reason.trim()))) return
             showToast(t.rejectedToast(orderNo(order.id)), reason.trim(), 'rejected')
             navigate({ name: 'inbox' })
           }}
