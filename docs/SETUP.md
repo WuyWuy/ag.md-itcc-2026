@@ -119,16 +119,15 @@ Quang thêm `GEMINI_API_KEY` vào `apps/api/.env` của mình — key chỉ nằ
 
 Luật (chi tiết: mục *Branches* và *Team rules* trong `README.md`):
 
-- **`main`** = bản ổn định để demo/nộp bài, luôn chạy được. Chỉ nhận code từ `develop` khi đến mốc.
-- **`develop`** = nhánh chung của cả nhóm. Mọi tính năng xong thì vào đây trước.
-- **Mỗi task = 1 nhánh riêng**, tạo từ `develop` mới nhất. Không ai commit/push thẳng vào `main` hay `develop`.
+- **`main`** = code chung của cả nhóm, dùng để demo/nộp bài, luôn chạy được.
+- **Mỗi task = 1 nhánh riêng**, tạo từ `main` mới nhất. Không ai commit/push thẳng vào `main`.
 
 ```bash
 # 1. Đầu buổi: lấy code mới nhất của nhóm
-git switch develop
+git switch main
 git pull
 
-# 2. Tạo nhánh cho task từ develop (tên: <người>/t<số task>-<mô-tả>)
+# 2. Tạo nhánh cho task từ main (tên: <người>/t<số task>-<mô-tả>)
 git switch -c huy/t08-orders-api
 
 # 3. Code… rồi lưu lại thường xuyên
@@ -140,20 +139,20 @@ git commit -m "feat(orders): add state machine (T08)"
 git push -u origin huy/t08-orders-api
 ```
 
-5. Trước khi mở PR, cập nhật nhánh với `develop` và chạy kiểm tra:
+5. Trước khi mở PR, cập nhật nhánh với `main` và chạy kiểm tra:
 
 ```bash
-git pull origin develop          # có conflict thì sửa, rồi git add + git commit
+git pull origin main             # có conflict thì sửa, rồi git add + git commit
 npm run typecheck
 npm test
 npm run check:mocks -w @agmd/shared
 ```
 
-6. Trên GitHub bấm **Compare & pull request** → **base: `develop`** (không phải `main`!) → điền mẫu PR → nhờ ít nhất 1 người review.
+6. Trên GitHub bấm **Compare & pull request** → kiểm tra **base: `main`** → điền mẫu PR → nhờ ít nhất 1 người review.
 7. Được duyệt thì bấm **Squash and merge** → **Delete branch**.
-8. Sau khi merge: `git switch develop`, `git pull`, rồi tạo nhánh mới cho task tiếp theo (không dùng lại nhánh cũ).
+8. Sau khi merge: `git switch main`, `git pull`, rồi tạo nhánh mới cho task tiếp theo (không dùng lại nhánh cũ).
 
-Đến mốc (feature freeze 6/11, trước mỗi lần demo): Huy mở PR `develop` → `main`, cả nhóm cùng chạy thử rồi mới merge.
+Trước mỗi lần demo và lúc feature freeze (6/11): cả nhóm chạy thử `main`, Huy gắn tag (vd `git tag demo-2026-11-06` rồi `git push origin --tags`). Nếu `main` hỏng sát giờ demo thì chạy bản tag: `git switch --detach demo-2026-11-06`.
 
 Nếu ai đó đổi `schema.prisma` và đã merge: những người khác sau khi `git pull` chạy lại `npm install`, `npm run db:migrate` và `npm run db:seed`.
 Nếu ai đó đổi `packages/shared`: báo trong standup tối.
