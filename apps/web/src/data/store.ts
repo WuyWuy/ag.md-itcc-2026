@@ -96,10 +96,15 @@ export const actions = {
   },
 
   /** PATCH /api/orders/:id */
-  async setDelivery(orderId: string, change: { date?: string; address?: string }) {
+  async setDelivery(
+    orderId: string,
+    change: { date?: string; address?: string; timeFrom?: string | null; timeTo?: string | null },
+  ) {
     try {
       const body = {
         ...(change.date !== undefined && { deliveryDate: change.date || null }),
+        ...(change.timeFrom !== undefined && { deliveryTimeFrom: change.timeFrom || null }),
+        ...(change.timeTo !== undefined && { deliveryTimeTo: change.timeTo || null }),
         ...(change.address !== undefined && { deliveryAddress: change.address.trim() || null }),
         actor: actor(),
       }

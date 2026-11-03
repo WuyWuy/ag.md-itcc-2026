@@ -5,7 +5,7 @@ import { ChannelLabel, channelOf } from '../components/Channel'
 import { Button, cx, PopNumber, SegmentedTabs, Sheet } from '../components/ui'
 import type { DemoOrder } from '../data/demo'
 import { actions, openDecisions, useStore, type Incoming } from '../data/store'
-import { deliveryDay, received } from '../lib/format'
+import { deliveryDay, deliveryWindow, received } from '../lib/format'
 import { useT, type Dict } from '../lib/i18n'
 import { href } from '../lib/router'
 
@@ -145,6 +145,7 @@ function OrderRow({ order }: { order: DemoOrder }) {
   const t = useT()
   const { name, org } = splitCustomer(order.customerRef, t)
   const open = order.status === 'DRAFT' && openDecisions(order) > 0
+  const slot = deliveryWindow(order.deliveryTimeFrom, order.deliveryTimeTo, t)
   return (
     <li className="border-b border-line last:border-b-0">
       <a
@@ -167,7 +168,10 @@ function OrderRow({ order }: { order: DemoOrder }) {
         </span>
         <span className="hidden md:block">
           {order.deliveryDate ? (
-            <span>{deliveryDay(order.deliveryDate, t.locale)}</span>
+            <span>
+              {deliveryDay(order.deliveryDate, t.locale)}
+              {slot && <span className="block text-sm text-ink-3 tabular-nums">{slot}</span>}
+            </span>
           ) : (
             <span className="text-ink-3">{t.notGiven}</span>
           )}

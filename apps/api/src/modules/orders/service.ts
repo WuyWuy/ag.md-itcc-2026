@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import {
   canTransition,
+  isTimeWindow,
   type Actor,
   type EditLineRequest,
   type EditOrderRequest,
@@ -74,7 +75,7 @@ function flagsAfterEdit(old: LineFlag[], hasProduct: boolean): LineFlag[] {
 
 const toDate = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`) : null);
 
-/** PATCH /api/orders/:id — delivery date/address or customer fixed at review. Order flags are re-checked. */
+/** PATCH /api/orders/:id — customer, delivery date, time window or address fixed at review. Order flags are re-checked. */
 export async function editOrder(orderId: string, body: EditOrderRequest) {
   return prisma.$transaction(async (tx) => {
     const order = await loadOrder(tx, orderId);
@@ -82,11 +83,22 @@ export async function editOrder(orderId: string, body: EditOrderRequest) {
       throw new HttpError(409, "INVALID_TRANSITION", `Orders can only be edited while DRAFT (now ${order.status})`);
     }
     const before = toOrder(order);
+    const pick = <K extends keyof typeof before>(k: K & keyof EditOrderRequest) =>
+      (body[k] !== undefined ? body[k] : before[k]) as (typeof before)[K];
     const after = {
-      customerRef: body.customerRef !== undefined ? body.customerRef : before.customerRef,
-      deliveryDate: body.deliveryDate !== undefined ? body.deliveryDate : before.deliveryDate,
-      deliveryAddress: body.deliveryAddress !== undefined ? body.deliveryAddress : before.deliveryAddress,
+      customerRef: pick("customerRef"),
+      deliveryDate: pick("deliveryDate"),
+      deliveryTimeFrom: pick("deliveryTimeFrom"),
+      deliveryTimeTo: pick("deliveryTimeTo"),
+      deliveryAddress: pick("deliveryAddress"),
     };
+    // Checked on the final window: the request may change only one end.
+    if (!isTimeWindow(after.deliveryTimeFrom, after.deliveryTimeTo)) {
+      throw new HttpError(400, "VALIDATION_ERROR", "Delivery time: start must be before end", {
+        deliveryTimeFrom: after.deliveryTimeFrom,
+        deliveryTimeTo: after.deliveryTimeTo,
+      });
+    }
     const flags = mergeFlags(
       order.flags.filter((f) => f === "SUSPECTED_INJECTION"),
       checkOrder(after),
@@ -104,6 +116,8 @@ export async function editOrder(orderId: string, body: EditOrderRequest) {
         before: {
           customerRef: before.customerRef,
           deliveryDate: before.deliveryDate,
+          deliveryTimeFrom: before.deliveryTimeFrom,
+          deliveryTimeTo: before.deliveryTimeTo,
           deliveryAddress: before.deliveryAddress,
           flags: before.flags,
         },

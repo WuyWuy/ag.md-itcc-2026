@@ -22,6 +22,18 @@ export function deliveryDay(date: string, locale: string) {
   )
 }
 
+/** "07:00–09:00", "Before 09:00", "After 13:00", or null when the customer gave no time. */
+export function deliveryWindow(
+  from: string | null,
+  to: string | null,
+  words: { timeBefore: (t: string) => string; timeAfter: (t: string) => string },
+) {
+  if (from && to) return `${from}–${to}`
+  if (from) return words.timeAfter(from)
+  if (to) return words.timeBefore(to)
+  return null
+}
+
 export function seconds(ms: number, locale: string) {
   return (ms / 1000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 }

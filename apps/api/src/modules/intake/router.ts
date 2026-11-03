@@ -26,6 +26,8 @@ intakeRouter.post("/structured", async (req, res) => {
         channel: body.channel,
         customerRef: body.customerRef,
         deliveryDate: body.deliveryDate ? new Date(`${body.deliveryDate}T00:00:00Z`) : null,
+        deliveryTimeFrom: body.deliveryTimeFrom,
+        deliveryTimeTo: body.deliveryTimeTo,
         deliveryAddress: body.deliveryAddress,
         source: { kind: "structured", system: STRUCTURED_SYSTEM[body.channel] },
         flags: checkOrder(body),

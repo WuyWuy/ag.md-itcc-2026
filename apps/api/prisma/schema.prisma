@@ -100,6 +100,8 @@ model Order {
   status          OrderStatus   @default(DRAFT)
   customerRef     String? // e.g. "Erik — Bygg AB" (fictional)
   deliveryDate    DateTime?     @db.Date
+  deliveryTimeFrom String? // "HH:mm" depot-local time; window start (null = no earliest time)
+  deliveryTimeTo  String? // "HH:mm" depot-local time; window end (null = no latest time)
   deliveryAddress String?
   sourceFile      String? // path of uploaded order image, if any
   source          Json? // original message (SourceMessage in packages/shared); null on old rows

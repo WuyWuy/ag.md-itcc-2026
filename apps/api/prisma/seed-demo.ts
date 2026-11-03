@@ -18,6 +18,7 @@ type DemoOrder = {
   status: OrderStatus;
   customerRef: string;
   deliveryDate: string | null;
+  deliveryTime?: [from: string | null, to: string | null]; // requested window, depot-local "HH:mm"
   deliveryAddress: string | null;
   createdAt: string;
   rejectReason?: string;
@@ -46,10 +47,10 @@ const orders: DemoOrder[] = [
   },
   {
     id: "ord_1041", country: "SE", channel: "TEXT", status: "DRAFT",
-    customerRef: "Sara Lind, Lind Bygg AB", deliveryDate: "2026-11-12", deliveryAddress: "Ekvägen 14, Solna",
+    customerRef: "Sara Lind, Lind Bygg AB", deliveryDate: "2026-11-12", deliveryTime: [null, "09:00"], deliveryAddress: "Ekvägen 14, Solna",
     createdAt: "2026-11-03T05:58:00.000Z", aiLatencyMs: 2210,
     source: { kind: "email", from: "Sara Lind <sara@lindbygg.example>", subject: "Beställning v.46", sentAt: "2026-11-03T05:57:00.000Z",
-      body: "Hej,\n\nVi behöver följande till Solna-projektet, leverans torsdag 12/11:\n\nRegel 45x95, ?? st\nByggplast 0,2 2 rullar\nGaffatejp 4 rullar\n\nAdress: Ekvägen 14, Solna\n\nMed vänliga hälsningar\nSara Lind\nLind Bygg AB" },
+      body: "Hej,\n\nVi behöver följande till Solna-projektet, leverans torsdag 12/11 före kl. 9:\n\nRegel 45x95, ?? st\nByggplast 0,2 2 rullar\nGaffatejp 4 rullar\n\nAdress: Ekvägen 14, Solna\n\nMed vänliga hälsningar\nSara Lind\nLind Bygg AB" },
     lines: [
       { raw: "Regel 45x95, ?? st", sku: "REG-45-95-3600", qty: null, flags: ["ILLEGIBLE"] },
       { raw: "Byggplast 0,2 2 rullar", sku: "FOL-PLAST-02", qty: 2 },
@@ -58,10 +59,10 @@ const orders: DemoOrder[] = [
   },
   {
     id: "ord_1040", country: "SE", channel: "TEXT", status: "DRAFT",
-    customerRef: "Mikael Berg, Berg Tak & Fasad", deliveryDate: "2026-11-06", deliveryAddress: "Tallvägen 3, Nacka",
+    customerRef: "Mikael Berg, Berg Tak & Fasad", deliveryDate: "2026-11-06", deliveryTime: ["07:00", "10:00"], deliveryAddress: "Tallvägen 3, Nacka",
     createdAt: "2026-11-03T05:31:00.000Z", aiLatencyMs: 1320,
     source: { kind: "sms", from: "Mikael Berg", sentAt: "2026-11-03T05:30:00.000Z",
-      body: "Morgon! Kan ni skicka 10 rullar takpapp YAP och 2 pkt dyckert 75 till Tallvägen 3, Nacka på fredag? /Mikael" },
+      body: "Morgon! Kan ni skicka 10 rullar takpapp YAP och 2 pkt dyckert 75 till Tallvägen 3, Nacka på fredag mellan 7 och 10? /Mikael" },
     lines: [
       { raw: "10 rullar takpapp YAP", sku: "TAK-PAPP-UND-15", qty: 10 },
       { raw: "2 pkt dyckert 75", sku: "SPI-28-75-1", qty: 2 },
@@ -69,7 +70,7 @@ const orders: DemoOrder[] = [
   },
   {
     id: "ord_1039", country: "SE", channel: "WEBSHOP", status: "APPROVED",
-    customerRef: "Bygg & Montage Nord AB", deliveryDate: "2026-11-05", deliveryAddress: "Industrivägen 22, Täby",
+    customerRef: "Bygg & Montage Nord AB", deliveryDate: "2026-11-05", deliveryTime: ["06:30", "09:00"], deliveryAddress: "Industrivägen 22, Täby",
     createdAt: "2026-11-02T15:20:00.000Z", aiLatencyMs: null,
     source: { kind: "structured", system: "Webshop" },
     lines: [
@@ -80,7 +81,7 @@ const orders: DemoOrder[] = [
   },
   {
     id: "ord_1038", country: "SE", channel: "EDI", status: "PICKING",
-    customerRef: "Nordbygg Entreprenad AB", deliveryDate: "2026-11-04", deliveryAddress: "Hamnvägen 8, Lidingö",
+    customerRef: "Nordbygg Entreprenad AB", deliveryDate: "2026-11-04", deliveryTime: ["13:00", null], deliveryAddress: "Hamnvägen 8, Lidingö",
     createdAt: "2026-11-02T13:05:00.000Z", aiLatencyMs: null,
     source: { kind: "structured", system: "EDI" },
     lines: [
@@ -127,6 +128,8 @@ async function main() {
         status: o.status,
         customerRef: o.customerRef,
         deliveryDate: o.deliveryDate ? new Date(`${o.deliveryDate}T00:00:00Z`) : null,
+        deliveryTimeFrom: o.deliveryTime?.[0] ?? null,
+        deliveryTimeTo: o.deliveryTime?.[1] ?? null,
         deliveryAddress: o.deliveryAddress,
         source: o.source,
         rejectReason: o.rejectReason ?? null,

@@ -16,6 +16,11 @@ import {
 const Id = z.string().min(1);
 const Timestamp = z.iso.datetime();
 const DateOnly = z.iso.date(); // "2026-11-12"
+/** "07:30": time of day in the depot's own time zone (no date, no zone, so it never shifts). */
+export const TimeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be HH:mm");
+
+/** A delivery window is valid when start is before end (either end may be open). */
+export const isTimeWindow = (from: string | null | undefined, to: string | null | undefined) => !from || !to || from < to;
 
 /** Who did it. No login in the MVP: the role picker sets this and every write request sends it. */
 export const Actor = z.object({
@@ -125,6 +130,9 @@ export const Order = z.object({
   status: OrderStatus,
   customerRef: z.string().nullable(),
   deliveryDate: DateOnly.nullable(),
+  // Requested delivery window, optional: both null = any time; only one set = "after 07:00" / "before 09:00".
+  deliveryTimeFrom: TimeOfDay.nullable(),
+  deliveryTimeTo: TimeOfDay.nullable(),
   deliveryAddress: z.string().nullable(),
   sourceFileUrl: z.string().nullable(),
   source: SourceMessage,
@@ -146,6 +154,8 @@ export const OrderSummary = Order.pick({
   status: true,
   customerRef: true,
   deliveryDate: true,
+  deliveryTimeFrom: true,
+  deliveryTimeTo: true,
   source: true,
   flags: true,
   createdAt: true,

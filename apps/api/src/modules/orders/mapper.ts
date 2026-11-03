@@ -80,6 +80,8 @@ export function toOrder(o: OrderRow): Order {
     status: o.status,
     customerRef: o.customerRef,
     deliveryDate: dateOnly(o.deliveryDate),
+    deliveryTimeFrom: o.deliveryTimeFrom,
+    deliveryTimeTo: o.deliveryTimeTo,
     deliveryAddress: o.deliveryAddress,
     sourceFileUrl: o.sourceFile, // intake/image (T11) decides how uploaded files are served
     source: sourceOf(o),
@@ -101,6 +103,8 @@ export function toOrderSummary(o: OrderRow): OrderSummary {
     status: o.status,
     customerRef: o.customerRef,
     deliveryDate: dateOnly(o.deliveryDate),
+    deliveryTimeFrom: o.deliveryTimeFrom,
+    deliveryTimeTo: o.deliveryTimeTo,
     source: sourceOf(o),
     flags: o.flags,
     createdAt: o.createdAt.toISOString(),
