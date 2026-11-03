@@ -8,10 +8,13 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "extract": "tsx src/cli.ts",
+    "spike": "tsx src/spikes/t04.ts"
   },
   "dependencies": {
     "@agmd/shared": "*",
+    "fuse.js": "^7.5.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {

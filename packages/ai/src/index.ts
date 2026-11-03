@@ -1,6 +1,7 @@
 import type { DraftOrder, Product } from "@agmd/shared";
 
-// CONTRACT ONLY (T02). Quang implements this in T06; the API (Huy, T11) calls it.
+// Contract fixed in T02. Implemented in ./extract.ts (T06). The API (Huy, T11) calls extractOrder.
+// Quang added only OPTIONAL fields to ExtractOptions (backward compatible).
 
 export type ExtractInput =
   | { kind: "image"; bytes: Buffer; mimeType: "image/jpeg" | "image/png" | "image/webp" }
@@ -9,16 +10,28 @@ export type ExtractInput =
 export interface ExtractOptions {
   /** Catalog to match against (the API passes it in; packages/ai never touches the database). */
   catalog: Product[];
-  /** Read from process.env.GEMINI_API_KEY by the caller, never hard-coded. */
+  /** Read from the environment by the caller (AI_API_KEY, falls back to GEMINI_API_KEY), never hard-coded. */
   apiKey: string;
+  /** OpenAI-compatible endpoint. Default: https://trammay.xyz/v1 (env AI_BASE_URL in the CLI). */
+  baseUrl?: string;
+  /** Model name. Default: ag/gemini-3.8-flash-low (env AI_MODEL in the CLI). */
+  model?: string;
+  /** When the order was received (ISO). Used to resolve "fredag", "i morgon". Default: now. */
+  receivedAt?: string;
+  /** Depot code passed to the model for context, e.g. "SE-VST". */
+  depot?: string;
+  /** Folder for the replay cache (same input + model + prompt version -> no new model call). Off if omitted. */
+  cacheDir?: string;
+  /** Default true: a clearly winning fuzzy candidate is matched by code without asking the model. Set false to always ask (eval). */
+  fastPath?: boolean;
 }
 
 /**
  * Reads a customer order and returns a DraftOrder that MUST pass DraftOrder.parse() from @agmd/shared.
- * Throws an Error with name "AI_UNAVAILABLE" when Gemini fails after one retry.
+ * Throws an Error with name "AI_UNAVAILABLE" when the model fails after one retry.
  */
 export type ExtractOrder = (input: ExtractInput, options: ExtractOptions) => Promise<DraftOrder>;
 
-export const extractOrder: ExtractOrder = async () => {
-  throw new Error("extractOrder not implemented yet (T06)");
-};
+export { extractOrder } from "./extract";
+export { matchCandidates } from "./matching";
+export { normalizeUnit } from "./rules";
