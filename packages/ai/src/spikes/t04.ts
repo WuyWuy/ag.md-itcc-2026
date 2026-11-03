@@ -13,6 +13,13 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { z } from "zod";
 
+// Load packages/ai/.env if it exists (values already set in the shell win).
+try {
+  process.loadEnvFile(resolve(import.meta.dirname, "../../.env"));
+} catch {
+  /* no .env: rely on the shell environment */
+}
+
 const baseUrl = (process.env.AI_BASE_URL ?? "https://trammay.xyz/v1").replace(/\/$/, "");
 const apiKey = process.env.AI_API_KEY ?? process.env.GEMINI_API_KEY;
 const model = process.env.AI_MODEL ?? "ag/gemini-3.8-flash-low";

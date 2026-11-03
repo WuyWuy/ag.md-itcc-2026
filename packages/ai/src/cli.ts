@@ -9,6 +9,13 @@ import { extname, join, resolve } from "node:path";
 import { extractOrder, type ExtractInput } from "./index";
 import { sampleCatalog } from "./catalog.sample";
 
+// Load packages/ai/.env if it exists (values already set in the shell win).
+try {
+  process.loadEnvFile(resolve(import.meta.dirname, "../.env"));
+} catch {
+  /* no .env: rely on the shell environment */
+}
+
 const MIME: Record<string, "image/jpeg" | "image/png" | "image/webp"> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
