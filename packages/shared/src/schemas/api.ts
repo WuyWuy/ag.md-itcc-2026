@@ -84,11 +84,26 @@ export const IntakeResponse = Order;
 
 // ---------- CP1: review ----------
 
-/** PATCH /api/orders/:id/lines/:lineId — reviewer fixes one line (order must be DRAFT) */
+/** PATCH /api/orders/:id — reviewer fixes order fields (order must be DRAFT). null clears a field. */
+export const EditOrderRequest = z
+  .object({
+    customerRef: z.string().min(1).nullable().optional(),
+    deliveryDate: z.iso.date().nullable().optional(),
+    deliveryAddress: z.string().min(1).nullable().optional(),
+    actor: Actor,
+  })
+  .refine((b) => b.customerRef !== undefined || b.deliveryDate !== undefined || b.deliveryAddress !== undefined, {
+    message: "Change at least one of customerRef, deliveryDate, deliveryAddress",
+  });
+export type EditOrderRequest = z.infer<typeof EditOrderRequest>;
+export const EditOrderResponse = Order;
+
+/** PATCH /api/orders/:id/lines/:lineId — reviewer fixes one line (order must be DRAFT).
+ *  sku: null = "none of these products" (line goes back to Needs review); qty: null = quantity unknown. */
 export const EditLineRequest = z
   .object({
-    sku: z.string().min(1).optional(),
-    qty: z.number().int().positive().optional(),
+    sku: z.string().min(1).nullable().optional(),
+    qty: z.number().int().positive().nullable().optional(),
     unit: z.string().min(1).optional(),
     actor: Actor,
   })
@@ -192,6 +207,7 @@ export const ENDPOINTS = {
   intakeStructured: { method: "POST", path: "/api/intake/structured" },
   listOrders: { method: "GET", path: "/api/orders" },
   getOrder: { method: "GET", path: "/api/orders/:id" },
+  editOrder: { method: "PATCH", path: "/api/orders/:id" },
   editLine: { method: "PATCH", path: "/api/orders/:id/lines/:lineId" },
   approve: { method: "POST", path: "/api/orders/:id/approve" },
   reject: { method: "POST", path: "/api/orders/:id/reject" },

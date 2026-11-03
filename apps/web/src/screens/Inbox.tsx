@@ -217,9 +217,9 @@ function Intake() {
   const takeFile = (file: File) => {
     const sentAt = new Date().toISOString()
     if (file.type.startsWith('image/')) {
-      actions.intake({ kind: 'photo', from: 'Unknown sender', sentAt, url: URL.createObjectURL(file), fileName: file.name }, file.name)
+      void actions.intake({ kind: 'photo', from: 'Unknown sender', sentAt, url: URL.createObjectURL(file), fileName: file.name }, file.name, file)
     } else {
-      file.text().then((body) => actions.intake({ kind: 'email', from: 'Unknown sender', subject: file.name, sentAt, body }, file.name))
+      void file.text().then((body) => actions.intake({ kind: 'email', from: 'Unknown sender', subject: file.name, sentAt, body }, file.name))
     }
   }
 
@@ -255,7 +255,7 @@ function Intake() {
 
   const submitText = () => {
     if (!text.trim()) return
-    actions.intake({ kind: 'sms', from: 'Unknown sender', sentAt: new Date().toISOString(), body: text.trim() }, text.trim().slice(0, 60))
+    void actions.intake({ kind: 'sms', from: 'Unknown sender', sentAt: new Date().toISOString(), body: text.trim() }, text.trim().slice(0, 60))
     setText('')
     setMode('idle')
   }

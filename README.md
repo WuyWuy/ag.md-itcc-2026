@@ -27,7 +27,9 @@ copy apps\api\.env.example apps\api\.env      # Windows (macOS/Linux: cp)
 npm run db:up                                 # starts Postgres in Docker
 npm run db:migrate                            # creates/updates tables
 npm run db:seed                               # loads the Swedish catalog (126 products, fictional EANs)
+npm run db:seed:demo                          # 7 demo orders for the Inbox/Review screens (resets only those)
 npm run dev:api                               # http://localhost:4000/health -> { ok: true, db: "up" }
+npm run dev:web                               # second terminal: http://localhost:5173 (calls the API via Vite proxy)
 npm run check:mocks -w @agmd/shared           # mock data matches the contract
 npm test                                      # unit tests (rules)
 ```

@@ -16,8 +16,10 @@
     "db:wipe": "docker compose down -v",
     "db:migrate": "npm run db:migrate -w @agmd/api",
     "db:seed": "npm run db:seed -w @agmd/api",
+    "db:seed:demo": "npm run db:seed:demo -w @agmd/api",
     "db:studio": "npm run db:studio -w @agmd/api",
     "dev:api": "npm run dev -w @agmd/api",
+    "dev:web": "npm run dev -w @agmd/web",
     "dev": "npm run dev:api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"

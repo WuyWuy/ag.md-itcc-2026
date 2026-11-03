@@ -6,6 +6,7 @@ import { prisma } from "./lib/prisma";
 import { errorHandler } from "./lib/http";
 import { intakeRouter } from "./modules/intake/router";
 import { ordersRouter } from "./modules/orders/router";
+import { productsRouter } from "./modules/products/router";
 
 const app = express();
 app.use(cors());
@@ -24,6 +25,12 @@ app.get("/health", async (_req, res) => {
 // Module routers are mounted here as they are built (T08+).
 app.use("/api/intake", intakeRouter);
 app.use("/api/orders", ordersRouter);
+app.use("/api/products", productsRouter);
+
+// Unknown /api route -> contract error shape instead of Express's HTML page.
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: { code: "NOT_FOUND", message: `No endpoint ${req.method} ${req.originalUrl} (not built yet?)` } });
+});
 
 app.use(errorHandler); // keep last
 

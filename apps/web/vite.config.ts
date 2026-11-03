@@ -5,4 +5,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // The web app calls relative paths (/api/...); Vite forwards them to the API (npm run dev:api).
+    proxy: {
+      '/api': 'http://localhost:4000',
+      '/health': 'http://localhost:4000',
+    },
+  },
 })

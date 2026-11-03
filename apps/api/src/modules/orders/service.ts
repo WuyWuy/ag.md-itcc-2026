@@ -3,13 +3,15 @@ import {
   canTransition,
   type Actor,
   type EditLineRequest,
+  type EditOrderRequest,
   type LineFlag,
+  type LineHumanValue,
   type OrderStatus,
 } from "@agmd/shared";
 import { prisma } from "../../lib/prisma";
 import { HttpError, notFound } from "../../lib/http";
 import { writeAudit } from "../audit/service";
-import { checkLine, mergeFlags } from "../rules/service";
+import { checkLine, checkOrder, mergeFlags } from "../rules/service";
 import { orderInclude, toOrder, toOrderLine, toOrderSummary, type OrderRow } from "./mapper";
 
 type Tx = Prisma.TransactionClient;
@@ -60,10 +62,55 @@ export async function getOrder(id: string) {
 
 // After a human edit, AI flags the human has now resolved are dropped and hard rules run again.
 // SUSPECTED_INJECTION stays visible: a human looked, but the timeline must still show it was there.
+// A line left without a product always needs review: it keeps its match flag, or gets NO_MATCH.
 function flagsAfterEdit(old: LineFlag[], hasProduct: boolean): LineFlag[] {
-  return old.filter((f) => {
+  const kept = old.filter((f) => {
     if (f === "NO_MATCH" || f === "AMBIGUOUS_MATCH") return !hasProduct;
     return f === "SUSPECTED_INJECTION"; // ILLEGIBLE: a human has read it; rule flags: recomputed
+  });
+  if (!hasProduct && !kept.includes("NO_MATCH") && !kept.includes("AMBIGUOUS_MATCH")) kept.push("NO_MATCH");
+  return kept;
+}
+
+const toDate = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`) : null);
+
+/** PATCH /api/orders/:id — delivery date/address or customer fixed at review. Order flags are re-checked. */
+export async function editOrder(orderId: string, body: EditOrderRequest) {
+  return prisma.$transaction(async (tx) => {
+    const order = await loadOrder(tx, orderId);
+    if (order.status !== "DRAFT") {
+      throw new HttpError(409, "INVALID_TRANSITION", `Orders can only be edited while DRAFT (now ${order.status})`);
+    }
+    const before = toOrder(order);
+    const after = {
+      customerRef: body.customerRef !== undefined ? body.customerRef : before.customerRef,
+      deliveryDate: body.deliveryDate !== undefined ? body.deliveryDate : before.deliveryDate,
+      deliveryAddress: body.deliveryAddress !== undefined ? body.deliveryAddress : before.deliveryAddress,
+    };
+    const flags = mergeFlags(
+      order.flags.filter((f) => f === "SUSPECTED_INJECTION"),
+      checkOrder(after),
+    );
+    await tx.order.update({
+      where: { id: orderId },
+      data: { ...after, deliveryDate: toDate(after.deliveryDate), flags },
+    });
+    await writeAudit(tx, {
+      orderId,
+      checkpoint: "CP1",
+      actor: body.actor,
+      type: "ORDER_EDITED",
+      payload: {
+        before: {
+          customerRef: before.customerRef,
+          deliveryDate: before.deliveryDate,
+          deliveryAddress: before.deliveryAddress,
+          flags: before.flags,
+        },
+        after: { ...after, flags },
+      },
+    });
+    return toOrder(await loadOrder(tx, orderId));
   });
 }
 
@@ -77,21 +124,27 @@ export async function editLine(orderId: string, lineId: string, body: EditLineRe
     if (!line) throw notFound("Order line");
 
     let product = line.product;
-    if (body.sku !== undefined) {
+    if (body.sku === null) {
+      product = null;
+    } else if (body.sku !== undefined) {
       product = await tx.product.findUnique({ where: { sku: body.sku } });
       if (!product) throw new HttpError(400, "VALIDATION_ERROR", `Unknown SKU ${body.sku}`);
     }
-    const qty = body.qty ?? line.qty;
-    const unit = body.unit ?? (body.sku !== undefined ? product!.unit : line.unit);
+    const qty = body.qty !== undefined ? body.qty : line.qty;
+    const unit = body.unit ?? (body.sku ? product!.unit : line.unit);
     const flags = mergeFlags(
       flagsAfterEdit(line.flags, product !== null),
       checkLine({ product, skuGivenButUnknown: false, qty, unit }),
     );
 
-    const change = Object.fromEntries(
-      Object.entries({ sku: body.sku, qty: body.qty, unit: body.unit }).filter(([, v]) => v !== undefined),
-    );
-    const humanValue = { ...((line.humanValue as Prisma.JsonObject | null) ?? {}), ...change };
+    // Snapshot of the line after this edit + who did it (the Review screen shows "checked by").
+    const humanValue: LineHumanValue = {
+      sku: product?.sku ?? null,
+      qty,
+      unit,
+      by: body.actor.name,
+      at: new Date().toISOString(),
+    };
     const updated = await tx.orderLine.update({
       where: { id: line.id },
       data: { productId: product?.id ?? null, qty, unit, flags, humanValue },
@@ -146,6 +199,7 @@ export async function rejectOrder(orderId: string, actor: Actor, reason: string)
   return prisma.$transaction(async (tx) => {
     const order = await loadOrder(tx, orderId);
     await changeStatus(tx, orderId, order.status, "REJECTED");
+    await tx.order.update({ where: { id: orderId }, data: { rejectReason: reason } });
     await writeAudit(tx, { orderId, checkpoint: "CP1", actor, type: "ORDER_REJECTED", payload: { reason } });
     return toOrder(await loadOrder(tx, orderId));
   });

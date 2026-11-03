@@ -79,6 +79,29 @@ export type DraftOrder = z.infer<typeof DraftOrder>;
 
 // ---------- Orders as stored and shown on screens ----------
 
+/** The customer's original message, shown next to the draft on the Review screen. */
+export const SourceMessage = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("sms"), from: z.string(), sentAt: Timestamp, body: z.string() }),
+  z.object({ kind: z.literal("email"), from: z.string(), subject: z.string(), sentAt: Timestamp, body: z.string() }),
+  z.object({ kind: z.literal("photo"), from: z.string(), sentAt: Timestamp, url: z.string(), fileName: z.string() }),
+  z.object({ kind: z.literal("structured"), system: z.enum(["Webshop", "EDI", "Manual"]) }),
+]);
+export type SourceMessage = z.infer<typeof SourceMessage>;
+
+/** OrderLine.aiValue: what the AI proposed for the line (null for webshop/EDI/manual lines). */
+export const LineAiValue = DraftOrderLine.pick({ description: true, candidates: true, matchedSku: true });
+export type LineAiValue = z.infer<typeof LineAiValue>;
+
+/** OrderLine.humanValue: the line after the last human edit, and who made it. */
+export const LineHumanValue = z.object({
+  sku: z.string().nullable(),
+  qty: z.number().int().nullable(),
+  unit: z.string().nullable(),
+  by: z.string(),
+  at: Timestamp,
+});
+export type LineHumanValue = z.infer<typeof LineHumanValue>;
+
 export const OrderLine = z.object({
   id: Id,
   lineNo: z.number().int().positive(),
@@ -88,8 +111,8 @@ export const OrderLine = z.object({
   unit: z.string().nullable(),
   flags: z.array(LineFlag),
   needsReview: z.boolean(), // = flags.length > 0 (computed by API)
-  aiValue: z.unknown().nullable(),
-  humanValue: z.unknown().nullable(),
+  aiValue: LineAiValue.nullable(),
+  humanValue: LineHumanValue.nullable(),
   pickedQty: z.number().int().nonnegative(), // picking progress: pickedQty / qty  -> "18/20"
 });
 export type OrderLine = z.infer<typeof OrderLine>;
@@ -104,6 +127,9 @@ export const Order = z.object({
   deliveryDate: DateOnly.nullable(),
   deliveryAddress: z.string().nullable(),
   sourceFileUrl: z.string().nullable(),
+  source: SourceMessage,
+  ai: AiRunInfo.nullable(), // latest AI run for this order; null when no AI was used
+  rejectReason: z.string().nullable(),
   flags: z.array(OrderFlag),
   lines: z.array(OrderLine),
   createdAt: Timestamp,
@@ -120,6 +146,8 @@ export const OrderSummary = Order.pick({
   status: true,
   customerRef: true,
   deliveryDate: true,
+  source: true,
+  flags: true,
   createdAt: true,
 }).extend({
   lineCount: z.number().int().nonnegative(),

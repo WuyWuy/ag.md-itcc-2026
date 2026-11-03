@@ -10,6 +10,8 @@ import { toOrder } from "../orders/mapper";
 // Endpoint 4 of docs/api-contract.md (webshop / EDI / manual entry, no AI). Image and text intake: T11.
 export const intakeRouter = Router();
 
+const STRUCTURED_SYSTEM = { WEBSHOP: "Webshop", EDI: "EDI", MANUAL: "Manual" } as const;
+
 intakeRouter.post("/structured", async (req, res) => {
   const body = parse(IntakeStructuredRequest, req.body);
 
@@ -25,6 +27,7 @@ intakeRouter.post("/structured", async (req, res) => {
         customerRef: body.customerRef,
         deliveryDate: body.deliveryDate ? new Date(`${body.deliveryDate}T00:00:00Z`) : null,
         deliveryAddress: body.deliveryAddress,
+        source: { kind: "structured", system: STRUCTURED_SYSTEM[body.channel] },
         flags: checkOrder(body),
         lines: {
           create: body.lines.map((l, i) => {
