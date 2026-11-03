@@ -5,7 +5,7 @@ import { ChannelLabel } from '../components/Channel'
 import { Button, cx, PopNumber, Sheet, showToast, Swap } from '../components/ui'
 import { CATALOG, lineAi, lineHuman, type DemoOrder, type SourceMessage } from '../data/demo'
 import { actions, openDecisions, useStore } from '../data/store'
-import { clock, deliveryDay, seconds } from '../lib/format'
+import { clock, deliveryDay, deliveryWindow, seconds } from '../lib/format'
 import { useT, type Dict } from '../lib/i18n'
 import { href, navigate } from '../lib/router'
 
@@ -260,6 +260,7 @@ function DeliveryFields({ order, editable }: { order: DemoOrder; editable: boole
           <span className="text-ink-3">{t.notGiven}</span>
         )}
       </Field>
+      <DeliveryTimeField order={order} editable={editable} />
       <Field label={t.deliveryAddress} missing={missingAddress} hint={t.orderFlag.MISSING_DELIVERY_ADDRESS}>
         {missingAddress && editable ? (
           <InlineSave
@@ -273,6 +274,67 @@ function DeliveryFields({ order, editable }: { order: DemoOrder; editable: boole
         )}
       </Field>
     </dl>
+  )
+}
+
+/** Requested delivery window. Optional, so it never turns amber; editable any time while the order is a draft. */
+function DeliveryTimeField({ order, editable }: { order: DemoOrder; editable: boolean }) {
+  const t = useT()
+  const [editing, setEditing] = useState(false)
+  const shown = deliveryWindow(order.deliveryTimeFrom, order.deliveryTimeTo, t)
+  return (
+    <Field label={t.deliveryTime} missing={false} hint="">
+      {editing ? (
+        <TimeWindowForm order={order} onDone={() => setEditing(false)} />
+      ) : (
+        <span className="flex items-center gap-1">
+          {shown ? <span className="tabular-nums">{shown}</span> : <span className="text-ink-3">{t.anyTime}</span>}
+          {editable && (
+            <button
+              type="button"
+              aria-label={t.editDeliveryTime}
+              onClick={() => setEditing(true)}
+              className="-my-2 grid size-9 cursor-pointer place-items-center rounded-full text-ink-3 transition-[background-color,color,scale] duration-150 hover:bg-ink/[0.06] hover:text-ink active:scale-[0.96]"
+            >
+              <Pencil className="size-4" strokeWidth={2} aria-hidden />
+            </button>
+          )}
+        </span>
+      )}
+    </Field>
+  )
+}
+
+function TimeWindowForm({ order, onDone }: { order: DemoOrder; onDone: () => void }) {
+  const t = useT()
+  const [from, setFrom] = useState(order.deliveryTimeFrom ?? '')
+  const [to, setTo] = useState(order.deliveryTimeTo ?? '')
+  const backwards = Boolean(from && to && from >= to)
+  const input =
+    'h-10 min-w-0 flex-1 rounded-[var(--radius-inner)] bg-sheet px-3 tabular-nums shadow-[0_0_0_1px_var(--color-edge)] outline-none focus-visible:shadow-[0_0_0_2px_var(--color-ink)] focus-visible:outline-none'
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (backwards) return
+        if (await actions.setDelivery(order.id, { timeFrom: from || null, timeTo: to || null })) onDone()
+      }}
+    >
+      <div className="flex gap-2">
+        <input type="time" aria-label={t.timeFrom} value={from} onChange={(e) => setFrom(e.target.value)} className={input} />
+        <input type="time" aria-label={t.timeTo} value={to} onChange={(e) => setTo(e.target.value)} className={input} />
+      </div>
+      {backwards && <p className="text-sm text-bad">{t.timeOrder}</p>}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={backwards}>
+          {t.save}
+        </Button>
+        <Button variant="ghost" onClick={onDone}>
+          {t.cancel}
+        </Button>
+      </div>
+    </form>
   )
 }
 

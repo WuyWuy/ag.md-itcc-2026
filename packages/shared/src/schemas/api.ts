@@ -10,6 +10,8 @@ import {
   OrderLine,
   OrderSummary,
   Product,
+  TimeOfDay,
+  isTimeWindow,
 } from "./domain";
 
 // =====================================================================
@@ -73,9 +75,13 @@ export const IntakeStructuredRequest = z.object({
   channel: OrderChannel.extract(["WEBSHOP", "EDI", "MANUAL"]),
   customerRef: z.string().nullable().default(null),
   deliveryDate: z.iso.date().nullable().default(null),
+  deliveryTimeFrom: TimeOfDay.nullable().default(null),
+  deliveryTimeTo: TimeOfDay.nullable().default(null),
   deliveryAddress: z.string().nullable().default(null),
   lines: z.array(StructuredLineInput).min(1),
   actor: Actor,
+}).refine((b) => isTimeWindow(b.deliveryTimeFrom, b.deliveryTimeTo), {
+  message: "deliveryTimeFrom must be before deliveryTimeTo",
 });
 export type IntakeStructuredRequest = z.infer<typeof IntakeStructuredRequest>;
 
@@ -89,12 +95,16 @@ export const EditOrderRequest = z
   .object({
     customerRef: z.string().min(1).nullable().optional(),
     deliveryDate: z.iso.date().nullable().optional(),
+    deliveryTimeFrom: TimeOfDay.nullable().optional(),
+    deliveryTimeTo: TimeOfDay.nullable().optional(),
     deliveryAddress: z.string().min(1).nullable().optional(),
     actor: Actor,
   })
-  .refine((b) => b.customerRef !== undefined || b.deliveryDate !== undefined || b.deliveryAddress !== undefined, {
-    message: "Change at least one of customerRef, deliveryDate, deliveryAddress",
-  });
+  .refine(
+    (b) =>
+      [b.customerRef, b.deliveryDate, b.deliveryTimeFrom, b.deliveryTimeTo, b.deliveryAddress].some((v) => v !== undefined),
+    { message: "Change at least one of customerRef, deliveryDate, deliveryTimeFrom, deliveryTimeTo, deliveryAddress" },
+  );
 export type EditOrderRequest = z.infer<typeof EditOrderRequest>;
 export const EditOrderResponse = Order;
 
