@@ -15,15 +15,34 @@ function tokens(text: string): string[] {
     .filter((t) => t.length >= 2);
 }
 
+// Dimension tokens: "45x95" -> [45, 95], "2,8x75" -> [2.8, 75], "75mm" -> [75], "13x900x2400" -> [13, 900, 2400].
+function numbers(token: string): number[] | null {
+  if (!/^\d/.test(token)) return null;
+  const parts = token.replace(/(mm|cm|kg|m2|m|l|st)$/, "").split("x");
+  const nums = parts.map((p) => Number(p.replace(",", ".")));
+  return nums.every((n) => Number.isFinite(n)) ? nums : null;
+}
+
+// How well one query word matches one catalog word (0..1). Graded, so an exact word beats a partial one.
+function tokenSim(q: string, n: string): number {
+  if (q === n) return 1;
+  const qn = numbers(q);
+  if (qn) {
+    const nn = numbers(n);
+    return nn && qn.every((x) => nn.includes(x)) ? 1 : 0; // every size the customer wrote must be in the product
+  }
+  if (q.length >= 3 && n.startsWith(q)) return 0.9; // "gips" -> "gipsskiva"
+  if (q.length >= 4 && n.includes(q)) return 0.8; // "spackel" -> "finspackel"
+  if (n.length >= 4 && q.endsWith(n)) return 0.6; // Swedish compound, head word last: "gaffatejp" -> "tejp"
+  if (n.length >= 4 && q.startsWith(n)) return 0.6; // "gipsskruv" -> "gips": weaker, the query is more specific
+  return 0;
+}
+
 function tokenScore(query: string[], name: string[]): number {
   if (query.length === 0) return 0;
-  let hit = 0;
-  for (const q of query) {
-    const isNumber = /^\d/.test(q);
-    const found = name.some((n) => (isNumber ? n === q || n.startsWith(q) : q.length >= 3 && (n.includes(q) || q.includes(n))));
-    if (found) hit += 1;
-  }
-  return hit / query.length;
+  let total = 0;
+  for (const q of query) total += Math.max(0, ...name.map((n) => tokenSim(q, n)));
+  return total / query.length;
 }
 
 export function matchCandidates(productText: string, catalog: Product[], limit = 5): MatchCandidate[] {
@@ -48,7 +67,8 @@ export function matchCandidates(productText: string, catalog: Product[], limit =
   return catalog
     .map((p) => {
       const byTokens = tokenScore(q, tokens(`${p.nameSv} ${p.aliases.join(" ")}`)) * 0.95;
-      const score = Math.max(fuzzy.get(p.sku) ?? 0, byTokens);
+      // Fuzzy only rescues misspellings ("cemnet"); it is capped so it cannot outrank real word matches.
+      const score = Math.max((fuzzy.get(p.sku) ?? 0) * 0.8, byTokens);
       return { sku: p.sku, nameSv: p.nameSv, score: Math.round(score * 100) / 100 };
     })
     .filter((c) => c.score >= MIN_SCORE)

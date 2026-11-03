@@ -156,7 +156,15 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
       const chosen = r?.code ? shown.find((x) => codeOf(x) === r.code) : undefined;
       if (r?.decision === "matched" && chosen) decisions.set(p.idx, { kind: "matched", product: chosen });
       else if (r?.decision === "no_match" && r.code === null) decisions.set(p.idx, { kind: "none" });
-      else decisions.set(p.idx, { kind: "ambiguous" }); // ambiguous, missing answer, or model broke the rules: do not trust it
+      else {
+        // Ambiguous: if exactly one of the fitting products is sold in the unit the customer wrote
+        // ("3 sk fästmassa" -> the 20 kg sack, not the 5 kg bucket), code picks it. Otherwise a person decides.
+        const unit = normalizeUnit(p.line.unit_raw);
+        const fitting = shown.filter((x) => r?.fitting_codes.includes(codeOf(x)));
+        const sameUnit = unit ? fitting.filter((x) => x.unit === unit) : [];
+        if (sameUnit.length === 1 && sameUnit[0]) decisions.set(p.idx, { kind: "matched", product: sameUnit[0] });
+        else decisions.set(p.idx, { kind: "ambiguous" }); // ambiguous, missing answer, or model broke the rules
+      }
     }
   }
 
