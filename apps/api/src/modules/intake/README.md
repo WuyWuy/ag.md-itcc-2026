@@ -4,4 +4,5 @@
 - Task: T08/T11
 - Purpose: Endpoints /api/intake/* — receives image/text/structured orders, calls packages/ai, saves DRAFT order.
 
-Put this module's code here (e.g. `router.ts`, `service.ts`, `*.test.ts`). Delete this README's placeholder line once real code exists.
+- Code: `router.ts` — `POST /api/intake/structured` done (T08). Image and text intake (AI): T11.
+- Country without CP1 (NO): a complete order is approved automatically; an order with unpickable lines stays DRAFT.

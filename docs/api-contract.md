@@ -9,11 +9,11 @@ Errors always look like `{ "error": { "code": "...", "message": "...", "details"
 | 1 | `GET /health` | — | `{ ok, db, apiVersion }` | 503 db down | — |
 | 2 | `POST /api/intake/image` | multipart `file` + `IntakeImageFields` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
 | 3 | `POST /api/intake/text` | `IntakeTextRequest` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
-| 4 | `POST /api/intake/structured` | `IntakeStructuredRequest` (WEBSHOP/EDI/MANUAL, skips AI) | 201 `Order` (DRAFT) | 400 | CP1 |
+| 4 | `POST /api/intake/structured` | `IntakeStructuredRequest` (WEBSHOP/EDI/MANUAL, skips AI) | 201 `Order` (DRAFT; APPROVED when the country has no CP1 and every line is pickable) | 400 | CP1 |
 | 5 | `GET /api/orders` | `?country&status` | `OrderSummary[]` | — | — |
 | 6 | `GET /api/orders/:id` | — | `Order` | 404 | — |
-| 7 | `PATCH /api/orders/:id/lines/:lineId` | `EditLineRequest` | `OrderLine` | 404, 409 INVALID_TRANSITION | CP1 |
-| 8 | `POST /api/orders/:id/approve` | `ApproveRequest` | `{ order, export{connector, simulated, reference} }` | 409 INVALID_TRANSITION | CP1 |
+| 7 | `PATCH /api/orders/:id/lines/:lineId` | `EditLineRequest` | `OrderLine` | 400 unknown SKU, 404, 409 INVALID_TRANSITION (not DRAFT) | CP1 |
+| 8 | `POST /api/orders/:id/approve` | `ApproveRequest` | `{ order, export{connector, simulated, reference} }` | 409 INVALID_TRANSITION (also when a line has no product/qty: `details.lines[]`) | CP1 |
 | 9 | `POST /api/orders/:id/reject` | `RejectRequest` | `Order` | 409 | CP1 |
 | 10 | `POST /api/orders/:id/picking/start` | `StartPickingRequest` | `Order` (PICKING) | 409, CHECKPOINT_DISABLED | CP2 |
 | 11 | `POST /api/orders/:id/scans` | `ScanRequest` | `ScanResponse` (OK / WRONG_ITEM / DUPLICATE / OVER) | 400, 409 | CP2 |

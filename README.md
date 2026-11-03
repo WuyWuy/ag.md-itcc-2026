@@ -26,8 +26,10 @@ npm install                                   # installs everything for all work
 copy apps\api\.env.example apps\api\.env      # Windows (macOS/Linux: cp)
 npm run db:up                                 # starts Postgres in Docker
 npm run db:migrate                            # creates/updates tables
+npm run db:seed                               # loads the Swedish catalog (126 products, fictional EANs)
 npm run dev:api                               # http://localhost:4000/health -> { ok: true, db: "up" }
 npm run check:mocks -w @agmd/shared           # mock data matches the contract
+npm test                                      # unit tests (rules)
 ```
 
 Step-by-step guide for first-time Git/GitHub users (Vietnamese): [`docs/SETUP.md`](docs/SETUP.md).

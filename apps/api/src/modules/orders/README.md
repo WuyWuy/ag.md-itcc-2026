@@ -4,4 +4,6 @@
 - Task: T08
 - Purpose: Order CRUD + state machine (use canTransition from @agmd/shared).
 
-Put this module's code here (e.g. `router.ts`, `service.ts`, `*.test.ts`). Delete this README's placeholder line once real code exists.
+- Code: `router.ts` (endpoints 5–9, 14), `service.ts`, `mapper.ts` (DB row → `@agmd/shared` shapes).
+- `changeStatus(tx, id, from, to)` is the only way to change `Order.status`; picking (T10) and loading (T13) must use it too.
+- Approve is blocked (409 `INVALID_TRANSITION`, `details.lines`) while any line has no product or no quantity.
