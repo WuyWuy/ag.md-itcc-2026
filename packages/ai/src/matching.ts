@@ -32,8 +32,9 @@ export function matchCandidates(productText: string, catalog: Product[], limit =
 
   const fuse = new Fuse(catalog, {
     keys: [
-      { name: "nameSv", weight: 0.85 },
-      { name: "sku", weight: 0.15 },
+      { name: "nameSv", weight: 0.6 },
+      { name: "aliases", weight: 0.3 }, // words customers actually write ("gips", "reglar")
+      { name: "sku", weight: 0.1 },
     ],
     includeScore: true,
     ignoreLocation: true,
@@ -46,7 +47,7 @@ export function matchCandidates(productText: string, catalog: Product[], limit =
   const q = tokens(query);
   return catalog
     .map((p) => {
-      const byTokens = tokenScore(q, tokens(p.nameSv)) * 0.95;
+      const byTokens = tokenScore(q, tokens(`${p.nameSv} ${p.aliases.join(" ")}`)) * 0.95;
       const score = Math.max(fuzzy.get(p.sku) ?? 0, byTokens);
       return { sku: p.sku, nameSv: p.nameSv, score: Math.round(score * 100) / 100 };
     })

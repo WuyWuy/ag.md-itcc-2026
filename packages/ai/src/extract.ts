@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DraftOrder, type LineFlag, type OrderFlag, type Product } from "@agmd/shared";
+import { DraftOrder, TimeOfDay, type LineFlag, type OrderFlag, type Product } from "@agmd/shared";
 import { z } from "zod";
 import type { ExtractInput, ExtractOptions, ExtractOrder } from "./index";
 import { DEFAULT_BASE_URL, DEFAULT_MODEL, chatJson, type LlmConfig, type UserPart } from "./llm";
@@ -44,6 +44,8 @@ const ReadResult = z
     delivery_date: z.string().nullable(),
     time_window_raw: z.string().nullable(),
     time_window: z.string().nullable(),
+    time_window_from: z.string().nullable(),
+    time_window_to: z.string().nullable(),
     notes: z.string().nullable(),
     order_flags: z.array(z.enum(["not_an_order", "embedded_instructions"])),
     order_flag_notes: z.array(z.string()),
@@ -83,6 +85,8 @@ function sha(...parts: (string | Buffer)[]): string {
   for (const p of parts) h.update(p).update("\u0000");
   return h.digest("hex");
 }
+
+const validTime = (t: string | null) => (t && TimeOfDay.safeParse(t).success ? t : null);
 
 export const extractOrder: ExtractOrder = async (input, options: ExtractOptions) => {
   const t0 = Date.now();
@@ -202,6 +206,8 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
     customerRef,
     deliveryDate,
     deliveryAddress: read.delivery_address,
+    deliveryTimeFrom: validTime(read.time_window_from),
+    deliveryTimeTo: validTime(read.time_window_to),
     lines,
     flags: orderFlags,
     ai: {

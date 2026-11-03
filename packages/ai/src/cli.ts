@@ -7,7 +7,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { extractOrder, type ExtractInput } from "./index";
-import { sampleCatalog } from "./catalog.sample";
+import { catalogSe, type Product } from "@agmd/shared";
+
+const catalog: Product[] = catalogSe.map((c) => ({ id: c.sku, ...c }));
 
 // Load packages/ai/.env if it exists (values already set in the shell win).
 try {
@@ -46,7 +48,7 @@ for (const path of paths) {
   console.log(`\n=== ${path}`);
   try {
     const draft = await extractOrder(input, {
-      catalog: sampleCatalog,
+      catalog,
       apiKey,
       baseUrl: process.env.AI_BASE_URL,
       model: process.env.AI_MODEL,
@@ -57,7 +59,7 @@ for (const path of paths) {
       console.log(JSON.stringify(draft, null, 2));
       continue;
     }
-    console.log(`customer: ${draft.customerRef ?? "-"} | date: ${draft.deliveryDate ?? "-"} | address: ${draft.deliveryAddress ?? "-"}`);
+    console.log(`customer: ${draft.customerRef ?? "-"} | date: ${draft.deliveryDate ?? "-"} | address: ${draft.deliveryAddress ?? "-"} | time: ${draft.deliveryTimeFrom ?? ""}-${draft.deliveryTimeTo ?? ""}`);
     console.log(`order flags: ${draft.flags.join(", ") || "none"}`);
     for (const l of draft.lines) {
       const match = l.matchedSku ?? "UNCLEAR";
