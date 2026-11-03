@@ -72,10 +72,11 @@ export const mockOrder: Order = {
       product: {
         id: "prod_cem25",
         sku: "CEM-25",
-        ean: "7310000000017",
+        ean: "7310000000010", // same as CEM-25 in catalog-se.ts
         nameSv: "Cement 25 kg",
         unit: "säck",
         barcoded: true,
+        aliases: ["cement", "portlandcement", "bascement"],
       },
       qty: 20,
       unit: "säck",
