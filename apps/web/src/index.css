@@ -1,0 +1,676 @@
+@import 'tailwindcss';
+
+/* Colour means "a person must look here": ink and grey for what the machine is sure of,
+   amber only where a decision is open, green only after a person confirms, red only for reject/errors.
+   Light is Slate (cool greys, ink-black primary). Dark is Graphite, chosen with the theme toggle. */
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --color-ground: oklch(0.955 0.004 250);
+  --color-ground-deep: oklch(0.925 0.005 250);
+  --color-sheet: oklch(1 0 0);
+  --color-ink: oklch(0.21 0.012 260);
+  --color-ink-2: oklch(0.45 0.012 260);
+  --color-ink-3: oklch(0.55 0.01 260);
+  --color-line: oklch(0.925 0.004 250);
+  --color-hover: oklch(0.972 0.003 250);
+  --color-edge: oklch(0.21 0.012 260 / 0.13);
+  --color-edge-strong: oklch(0.21 0.012 260 / 0.3);
+  --color-primary: oklch(0.21 0.012 260);
+  --color-primary-hover: oklch(0.3 0.012 260);
+  --color-on-primary: oklch(1 0 0);
+  --color-shell: oklch(0.955 0.004 250);
+
+  --color-amber-tint: oklch(0.965 0.055 88);
+  --color-amber-mark: oklch(0.89 0.12 88);
+  --color-amber-dot: oklch(0.77 0.16 75);
+  --color-amber-ink: oklch(0.47 0.1 65);
+
+  --color-ok: oklch(0.5 0.11 155);
+  --color-ok-tint: oklch(0.96 0.035 155);
+  --color-bad: oklch(0.52 0.17 27);
+  --color-on-bad: oklch(1 0 0);
+  --color-bad-tint: oklch(0.965 0.025 27);
+
+  --radius-sheet: 20px;
+  --radius-inner: 12px;
+
+  --shadow-sheet: 0 1px 2px oklch(0.2 0.01 260 / 0.04), 0 6px 20px -8px oklch(0.2 0.01 260 / 0.08);
+  --shadow-float: 0 2px 4px oklch(0.2 0.01 260 / 0.06), 0 16px 40px -12px oklch(0.2 0.01 260 / 0.22);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ground: oklch(0.165 0.004 260);
+  --color-ground-deep: oklch(0.225 0.005 260);
+  --color-sheet: oklch(0.205 0.005 260);
+  --color-ink: oklch(0.96 0.003 260);
+  --color-ink-2: oklch(0.79 0.006 260);
+  --color-ink-3: oklch(0.67 0.008 260);
+  --color-line: oklch(0.27 0.005 260);
+  --color-hover: oklch(0.24 0.006 260);
+  --color-edge: oklch(1 0 0 / 0.14);
+  --color-edge-strong: oklch(1 0 0 / 0.32);
+  --color-primary: oklch(0.96 0.003 260);
+  --color-primary-hover: oklch(0.87 0.004 260);
+  --color-on-primary: oklch(0.18 0.004 260);
+  --color-shell: oklch(0.165 0.004 260);
+  --color-amber-tint: oklch(0.29 0.045 80);
+  --color-amber-mark: oklch(0.42 0.085 80);
+  --color-amber-dot: oklch(0.8 0.15 80);
+  --color-amber-ink: oklch(0.86 0.12 85);
+  --color-ok: oklch(0.76 0.13 155);
+  --color-bad: oklch(0.71 0.16 27);
+  --color-on-bad: oklch(0.2 0.03 27);
+  --shadow-sheet: 0 0 0 1px oklch(1 0 0 / 0.06), 0 6px 20px -8px oklch(0 0 0 / 0.5);
+  --shadow-float: 0 0 0 1px oklch(1 0 0 / 0.08), 0 16px 40px -12px oklch(0 0 0 / 0.7);
+}
+
+:root {
+  /* transitions-dev motion tokens */
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --blur-small: 2px; /* icon swap, text swap */
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Tabs sliding */
+  --tabs-dur: 250ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-text-muted: var(--color-ink-2);
+  --tabs-text-active: var(--color-ink);
+  --tabs-bar-bg: var(--color-ground-deep);
+  --tabs-pill-bg: var(--color-sheet);
+
+  /* Toast open / close */
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 2px;
+  --toast-scale: 0.97;
+  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Shimmer text */
+  --shimmer-dur: 2000ms;
+  --shimmer-base: var(--color-ink-3);
+  --shimmer-highlight: var(--color-ink);
+  --shimmer-band: 400%;
+  --shimmer-ease: linear;
+}
+
+/* Base element styles live in the base layer, so Tailwind utilities (focus rings, colours) can override them. */
+@layer base {
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-color: var(--color-ground-deep) transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-ground);
+}
+
+::selection {
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--color-ink);
+}
+}
+
+/* ---------- transitions-dev: Tabs sliding ---------- */
+.t-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 48px;
+  background: var(--tabs-bar-bg);
+}
+.t-tab {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  height: 30px;
+  padding: 4px 12px;
+  color: var(--tabs-text-muted);
+  cursor: pointer;
+  border-radius: 48px;
+  z-index: 1;
+  transition: color var(--tabs-dur) var(--tabs-ease);
+}
+.t-tab:not([aria-selected='true']):hover,
+.t-tab[aria-selected='true'] {
+  color: var(--tabs-text-active);
+}
+.t-tabs-pill {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: 30px;
+  width: 0;
+  background: var(--tabs-pill-bg);
+  border-radius: 48px;
+  box-shadow: 0 0 0 1px var(--color-edge), 0 1px 2px oklch(0.2 0.01 260 / 0.08);
+  transform: translateX(0);
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+  will-change: transform, width;
+  z-index: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-tabs-pill,
+  .t-tab {
+    transition: none !important;
+  }
+}
+
+/* ---------- transitions-dev: Toast open / close ---------- */
+.t-toast {
+  opacity: 0;
+  transform: translateY(var(--toast-distance)) scale(var(--toast-scale));
+  filter: blur(var(--toast-blur));
+  will-change: transform, opacity, filter;
+  transition:
+    opacity var(--toast-close) var(--toast-ease),
+    transform var(--toast-close) var(--toast-ease),
+    filter var(--toast-close) var(--toast-ease);
+}
+.t-toast.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity var(--toast-open) var(--toast-ease),
+    transform var(--toast-open) var(--toast-ease),
+    filter var(--toast-open) var(--toast-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-toast {
+    transition: none !important;
+  }
+}
+
+/* ---------- transitions-dev: Shimmer text ---------- */
+.t-shimmer {
+  position: relative;
+  display: inline-block;
+  color: var(--shimmer-base);
+}
+.t-shimmer::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 40%,
+    var(--shimmer-highlight) 50%,
+    transparent 60%,
+    transparent 100%
+  );
+  background-size: var(--shimmer-band) 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: t-shimmer var(--shimmer-dur) var(--shimmer-ease) infinite;
+}
+@keyframes t-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-shimmer::before {
+    animation: none !important;
+  }
+}
+
+/* Source ↔ draft trace: a phrase in the customer's message lit by its draft line. */
+.trace {
+  border-radius: 4px;
+  padding: 1px 2px;
+  margin: -1px -2px;
+  background: transparent;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-color var(--duration-quick) var(--ease-smooth-out),
+    box-shadow var(--duration-quick) var(--ease-smooth-out);
+  cursor: default;
+}
+.trace[data-flagged='true'] {
+  background: var(--color-amber-tint);
+  box-shadow: inset 0 -2px 0 var(--color-amber-dot);
+}
+.trace[data-lit='true'] {
+  background: color-mix(in oklch, var(--color-ink) 10%, transparent);
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+}
+.trace[data-flagged='true'][data-lit='true'] {
+  background: var(--color-amber-mark);
+  box-shadow: inset 0 -2px 0 var(--color-amber-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .trace {
+    transition: none;
+  }
+}
+
+/* ---------- transitions-dev: Page side-by-side ----------
+   Run through the View Transitions API so the outgoing page animates out while the next one comes in.
+   Opening a review moves forward (enters from the right); going back reverses the direction. */
+:root {
+  --page-slide-dur: 250ms;
+  --page-fade-dur: 250ms;
+  --page-slide-distance: 8px;
+  --page-blur: 3px;
+  --page-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-page-dir: 1;
+}
+:root[data-nav='back'] {
+  --t-page-dir: -1;
+}
+::view-transition-old(root) {
+  animation: t-page-out var(--page-fade-dur) var(--page-fade-ease) both;
+}
+::view-transition-new(root) {
+  animation: t-page-in var(--page-slide-dur) var(--page-slide-ease) both;
+}
+::view-transition-group(topbar),
+::view-transition-old(topbar),
+::view-transition-new(topbar),
+::view-transition-group(toast),
+::view-transition-old(toast),
+::view-transition-new(toast) {
+  animation: none;
+}
+@keyframes t-page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-slide-distance) * var(--t-page-dir) * -1));
+    filter: blur(var(--page-blur));
+  }
+}
+@keyframes t-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--page-slide-distance) * var(--t-page-dir)));
+    filter: blur(var(--page-blur));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* ---------- transitions-dev: Number pop-in ---------- */
+:root {
+  --digit-dur: 500ms;
+  --digit-distance: 8px;
+  --digit-stagger: 70ms;
+  --digit-blur: 2px;
+  --digit-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --digit-dir-x: 0;
+  --digit-dir-y: 1;
+}
+@keyframes t-digit-pop-in {
+  0% {
+    transform: translate(
+      calc(var(--digit-distance) * var(--digit-dir-x)),
+      calc(var(--digit-distance) * var(--digit-dir-y))
+    );
+    opacity: 0;
+    filter: blur(var(--digit-blur));
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.t-digit-group {
+  display: inline-flex;
+  align-items: baseline;
+}
+.t-digit {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+.t-digit-group.is-animating .t-digit {
+  animation: t-digit-pop-in var(--digit-dur) var(--digit-ease) both;
+}
+.t-digit-group.is-animating .t-digit[data-stagger='1'] {
+  animation-delay: var(--digit-stagger);
+}
+.t-digit-group.is-animating .t-digit[data-stagger='2'] {
+  animation-delay: calc(var(--digit-stagger) * 2);
+}
+.t-digit-group.is-animating .t-digit[data-same] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-digit-group .t-digit {
+    animation: none !important;
+  }
+}
+
+/* ---------- transitions-dev: Accordion expand (the line decision panel) ---------- */
+:root {
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open='true'] .t-acc-panel {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--acc-expand) var(--acc-ease);
+}
+.t-acc-panel-inner {
+  overflow: hidden;
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity var(--acc-collapse) var(--acc-ease),
+    filter var(--acc-collapse) var(--acc-ease);
+}
+.t-acc[data-open='true'] .t-acc-panel-inner {
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--acc-expand) var(--acc-ease),
+    filter var(--acc-expand) var(--acc-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-acc-panel,
+  .t-acc-panel-inner {
+    transition: none !important;
+  }
+}
+
+/* ---------- transitions-dev: Text states swap ---------- */
+:root {
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --text-swap-ease: ease-in-out;
+}
+.t-text-swap {
+  display: inline-block;
+  transform: translateY(0);
+  filter: blur(0);
+  opacity: 1;
+  transition:
+    transform var(--text-swap-dur) var(--text-swap-ease),
+    filter var(--text-swap-dur) var(--text-swap-ease),
+    opacity var(--text-swap-dur) var(--text-swap-ease);
+  will-change: transform, filter, opacity;
+}
+.t-text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-translate-y) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+.t-text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-translate-y));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-text-swap {
+    transition: none !important;
+  }
+}
+
+/* ---------- transitions-dev: Success check (toast icon) ---------- */
+:root {
+  --check-opacity-dur: 500ms;
+  --check-rotate-dur: 500ms;
+  --check-rotate-from: 80deg;
+  --check-bob-dur: 500ms;
+  --check-y-amount: 40px;
+  --check-blur-dur: 500ms;
+  --check-blur-from: 10px;
+  --check-path-dur: 500ms;
+  --check-path-delay: 80ms;
+  --check-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-opacity: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-rotate: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --check-ease-path: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The toast icon is 20px, so the bob and blur are scaled down from the badge-sized defaults. */
+.t-toast .t-success-check {
+  --check-y-amount: 8px;
+  --check-blur-from: 4px;
+}
+.t-success-check {
+  display: inline-block;
+  transform-origin: center;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+.t-success-check svg {
+  display: block;
+  overflow: visible;
+}
+.t-success-check svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+.t-success-check[data-state='in'] {
+  animation:
+    t-check-fade var(--check-opacity-dur) var(--check-ease-opacity) forwards,
+    t-check-rotate var(--check-rotate-dur) var(--check-ease-rotate) forwards,
+    t-check-blur var(--check-blur-dur) var(--check-ease-out) forwards,
+    t-check-bob var(--check-bob-dur) var(--check-ease-bob) forwards;
+}
+.t-success-check[data-state='in'] svg path {
+  animation: t-check-draw var(--check-path-dur) var(--check-ease-path) var(--check-path-delay, 0ms) forwards;
+}
+@keyframes t-check-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes t-check-rotate {
+  from {
+    transform: rotate(var(--check-rotate-from));
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes t-check-blur {
+  from {
+    filter: blur(var(--check-blur-from));
+  }
+  to {
+    filter: blur(0);
+  }
+}
+@keyframes t-check-bob {
+  from {
+    translate: 0 var(--check-y-amount);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes t-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-success-check {
+    animation: none !important;
+    opacity: 1;
+  }
+  .t-success-check svg path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ---------- Theme ripple ----------
+   The new theme spreads as a circle from the toggle (clip-path driven from theme.ts). During the switch the
+   page-slide animation and every element's own colour transition are off, so nothing lags behind the ripple. */
+.vt-topbar {
+  view-transition-name: topbar;
+}
+.vt-toast {
+  view-transition-name: toast;
+}
+:root[data-vt='theme'] .vt-topbar,
+:root[data-vt='theme'] .vt-toast {
+  view-transition-name: none;
+}
+:root[data-vt='theme'] *:not(.theme-icon) {
+  transition: none !important;
+}
+:root[data-vt='theme']::view-transition-old(root),
+:root[data-vt='theme']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The new theme arrives through a feathered radial mask (an ink-in-water edge, not a hard cut) and settles
+   from a slight blur. theme.ts animates --vt-r and filter. */
+@property --vt-r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+:root {
+  --vt-feather: 96px;
+}
+:root[data-vt='theme']::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--vt-x, 100%) var(--vt-y, 0),
+    #000 calc(var(--vt-r) - var(--vt-feather)),
+    transparent var(--vt-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--vt-x, 100%) var(--vt-y, 0),
+    #000 calc(var(--vt-r) - var(--vt-feather)),
+    transparent var(--vt-r)
+  );
+}
+
+/* Native select menus are drawn by the browser; give their options the theme's colours explicitly,
+   otherwise dark mode shows light ink on the browser's white menu. */
+@layer base {
+  select,
+  option,
+  optgroup {
+    color: var(--color-ink);
+    background-color: var(--color-sheet);
+  }
+}
+
+/* ---------- transitions-dev: Modal open / close (settings window) ----------
+   A native <dialog> opened with showModal(), so it sits in the top layer, traps focus and closes on Esc. */
+:root {
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-modal {
+  transform-origin: center;
+  transform: scale(var(--modal-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-open-dur) var(--modal-ease),
+    opacity var(--modal-open-dur) var(--modal-ease);
+  will-change: transform, opacity;
+}
+.t-modal.is-open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.t-modal.is-closing {
+  transform: scale(var(--modal-scale-close));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-close-dur) var(--modal-ease),
+    opacity var(--modal-close-dur) var(--modal-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-modal {
+    transition: none !important;
+  }
+}
+.settings-dialog {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  color: var(--color-ink);
+}
+.settings-dialog::backdrop {
+  background: oklch(0.15 0.01 260 / 0.45);
+  opacity: 0;
+  transition: opacity var(--modal-open-dur) var(--modal-ease);
+}
+.settings-dialog[data-state='open']::backdrop {
+  opacity: 1;
+}
+.settings-dialog[data-state='closing']::backdrop {
+  opacity: 0;
+  transition-duration: var(--modal-close-dur);
+}
