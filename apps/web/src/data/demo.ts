@@ -1,29 +1,27 @@
-import { catalogSe, type AiRunInfo, type Country, type LineFlag, type MatchCandidate, type Order, type OrderLine, type Product } from '@agmd/shared'
+import {
+  catalogSe,
+  type AiRunInfo,
+  type Country,
+  type LineAiValue,
+  type LineFlag,
+  type LineHumanValue,
+  type MatchCandidate,
+  type Order,
+  type OrderLine,
+  type Product,
+} from '@agmd/shared'
 
 // Demo data for building screens before the API exists. Every product, person, address and order is invented.
 // Products come from the shared SE catalog (catalogSe), which is invented too.
 
-export type SourceMessage =
-  | { kind: 'sms'; from: string; sentAt: string; body: string }
-  | { kind: 'email'; from: string; subject: string; sentAt: string; body: string }
-  | { kind: 'photo'; from: string; sentAt: string; url: string; fileName: string }
-  | { kind: 'structured'; system: 'Webshop' | 'EDI' }
+// These shapes now live in @agmd/shared (the API returns them on Order / OrderLine).
+export type { SourceMessage } from '@agmd/shared'
+/** What the AI proposed for one line (OrderLine.aiValue). */
+export type LineAi = LineAiValue
+/** What a person changed (OrderLine.humanValue). */
+export type LineHuman = LineHumanValue
 
-/** What the AI proposed for one line. The API stores this in OrderLine.aiValue. */
-export type LineAi = {
-  description: string
-  candidates: MatchCandidate[]
-  matchedSku: string | null
-}
-
-/** What a person changed. The API stores this in OrderLine.humanValue. */
-export type LineHuman = { sku: string | null; qty: number | null; by: string; at: string }
-
-export type DemoOrder = Order & {
-  source: SourceMessage
-  ai: AiRunInfo | null
-  rejectReason?: string
-}
+export type DemoOrder = Order
 
 export const DEPOTS: Record<Country, string> = {
   SE: 'Stockholm Nord',
@@ -87,6 +85,7 @@ export function seedOrders(): DemoOrder[] {
       deliveryDate: '2026-11-04',
       deliveryAddress: null,
       sourceFileUrl: null,
+      rejectReason: null,
       flags: ['MISSING_DELIVERY_ADDRESS'],
       createdAt: '2026-11-03T06:42:00.000Z',
       updatedAt: '2026-11-03T06:42:00.000Z',
@@ -120,6 +119,7 @@ export function seedOrders(): DemoOrder[] {
       deliveryDate: '2026-11-12',
       deliveryAddress: 'Ekvägen 14, Solna',
       sourceFileUrl: null,
+      rejectReason: null,
       flags: [],
       createdAt: '2026-11-03T05:58:00.000Z',
       updatedAt: '2026-11-03T05:58:00.000Z',
@@ -147,6 +147,7 @@ export function seedOrders(): DemoOrder[] {
       deliveryDate: '2026-11-06',
       deliveryAddress: 'Tallvägen 3, Nacka',
       sourceFileUrl: null,
+      rejectReason: null,
       flags: [],
       createdAt: '2026-11-03T05:31:00.000Z',
       updatedAt: '2026-11-03T05:31:00.000Z',
@@ -169,6 +170,7 @@ export function seedOrders(): DemoOrder[] {
       deliveryDate: '2026-11-05',
       deliveryAddress: 'Industrivägen 22, Täby',
       sourceFileUrl: null,
+      rejectReason: null,
       flags: [],
       createdAt: '2026-11-02T15:20:00.000Z',
       updatedAt: '2026-11-02T15:20:00.000Z',
@@ -190,6 +192,7 @@ export function seedOrders(): DemoOrder[] {
       deliveryDate: '2026-11-04',
       deliveryAddress: 'Hamnvägen 8, Lidingö',
       sourceFileUrl: null,
+      rejectReason: null,
       flags: [],
       createdAt: '2026-11-02T13:05:00.000Z',
       updatedAt: '2026-11-02T13:05:00.000Z',
@@ -230,6 +233,7 @@ export function seedOrders(): DemoOrder[] {
       deliveryDate: '2026-11-05',
       deliveryAddress: 'Strandvejen 40, Køge',
       sourceFileUrl: null,
+      rejectReason: null,
       flags: [],
       createdAt: '2026-11-03T07:05:00.000Z',
       updatedAt: '2026-11-03T07:05:00.000Z',

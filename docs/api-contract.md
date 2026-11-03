@@ -10,9 +10,9 @@ Errors always look like `{ "error": { "code": "...", "message": "...", "details"
 | 2 | `POST /api/intake/image` | multipart `file` + `IntakeImageFields` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
 | 3 | `POST /api/intake/text` | `IntakeTextRequest` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
 | 4 | `POST /api/intake/structured` | `IntakeStructuredRequest` (WEBSHOP/EDI/MANUAL, skips AI) | 201 `Order` (DRAFT; APPROVED when the country has no CP1 and every line is pickable) | 400 | CP1 |
-| 5 | `GET /api/orders` | `?country&status` | `OrderSummary[]` | — | — |
-| 6 | `GET /api/orders/:id` | — | `Order` | 404 | — |
-| 7 | `PATCH /api/orders/:id/lines/:lineId` | `EditLineRequest` | `OrderLine` | 400 unknown SKU, 404, 409 INVALID_TRANSITION (not DRAFT) | CP1 |
+| 5 | `GET /api/orders` | `?country&status` | `OrderSummary[]` (incl. `source`, `flags`, `lineCount`, `needsReviewCount`) | — | — |
+| 6 | `GET /api/orders/:id` | — | `Order` (incl. `source` message, latest `ai` run, `rejectReason`) | 404 | — |
+| 7 | `PATCH /api/orders/:id/lines/:lineId` | `EditLineRequest` (`sku: null` = none of these products, `qty: null` = unknown) | `OrderLine` (`humanValue` = line after edit + `by`, `at`) | 400 unknown SKU, 404, 409 INVALID_TRANSITION (not DRAFT) | CP1 |
 | 8 | `POST /api/orders/:id/approve` | `ApproveRequest` | `{ order, export{connector, simulated, reference} }` | 409 INVALID_TRANSITION (also when a line has no product/qty: `details.lines[]`) | CP1 |
 | 9 | `POST /api/orders/:id/reject` | `RejectRequest` | `Order` | 409 | CP1 |
 | 10 | `POST /api/orders/:id/picking/start` | `StartPickingRequest` | `Order` (PICKING) | 409, CHECKPOINT_DISABLED | CP2 |
@@ -24,5 +24,6 @@ Errors always look like `{ "error": { "code": "...", "message": "...", "details"
 | 16 | `GET /api/products` | `?q` | `Product[]` (max 20) | — | — |
 | 17 | `GET /api/country-config` | — | `CountryConfig[]` | — | — |
 | 18 | `PUT /api/country-config/:country` | `UpdateCountryConfigRequest` | `CountryConfig` | 400 | — |
+| 19 | `PATCH /api/orders/:id` | `EditOrderRequest` (customerRef / deliveryDate / deliveryAddress, `null` clears) | `Order` (order flags re-checked) | 400, 404, 409 INVALID_TRANSITION (not DRAFT) | CP1 |
 
 Status flow: `DRAFT → APPROVED → PICKING → PICKED → LOADED` (+ `DRAFT → REJECTED`). See `packages/shared/src/state-machine.ts`.

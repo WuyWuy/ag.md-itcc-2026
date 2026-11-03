@@ -52,5 +52,6 @@ export const AuditEventType = z.enum([
   "PICKING_CLOSED",
   "PHOTO_ATTACHED",
   "COUNTRY_CONFIG_CHANGED",
+  "ORDER_EDITED", // delivery date/address or customer changed at review
 ]);
 export type AuditEventType = z.infer<typeof AuditEventType>;

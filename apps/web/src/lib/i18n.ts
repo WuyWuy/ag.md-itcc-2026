@@ -82,8 +82,10 @@ const en = {
   orderNo: (n: string) => `Order ${n}`,
   originalMessage: 'Original message',
   traceHint: 'Point at a line on the right to see where it came from.',
-  structuredSource: (system: 'Webshop' | 'EDI') =>
-    `This order came from the ${system === 'Webshop' ? 'webshop' : 'EDI link'} with product codes and quantities already filled in, so the AI did not read it.`,
+  structuredSource: (system: 'Webshop' | 'EDI' | 'Manual') =>
+    system === 'Manual'
+      ? 'This order was typed in by the order desk, so the AI did not read it.'
+      : `This order came from the ${system === 'Webshop' ? 'webshop' : 'EDI link'} with product codes and quantities already filled in, so the AI did not read it.`,
   orderPhoto: (file: string) => `Order photo ${file}`,
   draftOrder: 'Draft order',
   lines: 'Lines',
@@ -222,8 +224,10 @@ const sv: Dict = {
   orderNo: (n: string) => `Order ${n}`,
   originalMessage: 'Originalmeddelande',
   traceHint: 'Peka på en rad till höger för att se var den kommer ifrån.',
-  structuredSource: (system: 'Webshop' | 'EDI') =>
-    `Den här ordern kom från ${system === 'Webshop' ? 'webbshopen' : 'EDI-kopplingen'} med artikelnummer och antal redan ifyllda, så AI:n läste den inte.`,
+  structuredSource: (system: 'Webshop' | 'EDI' | 'Manual') =>
+    system === 'Manual'
+      ? 'Den här ordern skrevs in av orderdesken, så AI:n läste den inte.'
+      : `Den här ordern kom från ${system === 'Webshop' ? 'webbshopen' : 'EDI-kopplingen'} med artikelnummer och antal redan ifyllda, så AI:n läste den inte.`,
   orderPhoto: (file: string) => `Orderfoto ${file}`,
   draftOrder: 'Orderutkast',
   lines: 'Rader',

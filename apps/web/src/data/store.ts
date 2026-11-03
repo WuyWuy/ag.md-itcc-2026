@@ -60,7 +60,7 @@ export const actions = {
         const sku = change.sku !== undefined ? change.sku : (l.product?.sku ?? null)
         const qty = change.qty !== undefined ? change.qty : l.qty
         const product = productBySku(sku)
-        const human: LineHuman = { sku, qty, by: state.person.name, at: now() }
+        const human: LineHuman = { sku, qty, unit: product?.unit ?? l.unit, by: state.person.name, at: now() }
         const flags = product && qty ? [] : l.flags
         return { ...l, product, qty, unit: product?.unit ?? l.unit, humanValue: human, flags, needsReview: flags.length > 0 }
       }),
@@ -102,6 +102,7 @@ export const actions = {
         deliveryDate: null,
         deliveryAddress: null,
         sourceFileUrl: source.kind === 'photo' ? source.url : null,
+        rejectReason: null,
         flags: ['MISSING_DELIVERY_DATE'],
         createdAt: now(),
         updatedAt: now(),
