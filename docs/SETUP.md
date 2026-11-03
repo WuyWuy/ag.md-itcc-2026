@@ -103,8 +103,11 @@ npm install
 copy apps\api\.env.example apps\api\.env
 npm run db:up
 npm run db:migrate
+npm run db:seed
 npm run dev:api
 ```
+
+`db:seed` nạp danh mục 126 sản phẩm Thụy Điển (`packages/shared/src/catalog-se.ts`) vào database; chạy lại nhiều lần không sao.
 
 Ở đây `db:migrate` không cần `--name` vì chỉ áp dụng migration đã có. Mở `http://localhost:4000/health` thấy `"db":"up"` là xong (tiêu chí chấp nhận T01: chạy được trên máy cả 3 người).
 
@@ -152,7 +155,7 @@ npm run check:mocks -w @agmd/shared
 
 Đến mốc (feature freeze 6/11, trước mỗi lần demo): Huy mở PR `develop` → `main`, cả nhóm cùng chạy thử rồi mới merge.
 
-Nếu ai đó đổi `schema.prisma` và đã merge: những người khác sau khi `git pull` chạy lại `npm install` và `npm run db:migrate`.
+Nếu ai đó đổi `schema.prisma` và đã merge: những người khác sau khi `git pull` chạy lại `npm install`, `npm run db:migrate` và `npm run db:seed`.
 Nếu ai đó đổi `packages/shared`: báo trong standup tối.
 
 Mẫu tin nhắn commit: `feat(...)` thêm tính năng, `fix(...)` sửa lỗi, `docs(...)` tài liệu, `chore(...)` việc vặt/cấu hình. Ghi kèm mã task (T08…).
@@ -171,4 +174,4 @@ Mẫu tin nhắn commit: `feat(...)` thêm tính năng, `fix(...)` sửa lỗi, 
 | `git push` bị `rejected (fetch first)` | Trên GitHub có code mới hơn | `git pull` rồi push lại |
 | `warning: LF will be replaced by CRLF` | Khác hệ điều hành | Bình thường, bỏ qua (đã có `.gitattributes`) |
 | Lỡ commit `.env` | — | Báo Huy ngay: phải đổi API key, không chỉ xoá file |
-| Muốn xoá sạch database làm lại | — | `npm run db:wipe` → `npm run db:up` → `npm run db:migrate` |
+| Muốn xoá sạch database làm lại | — | `npm run db:wipe` → `npm run db:up` → `npm run db:migrate` → `npm run db:seed` |

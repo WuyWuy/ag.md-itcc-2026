@@ -88,6 +88,7 @@ model Product {
   nameSv     String
   unit       String // e.g. "säck", "st", "förp"
   barcoded   Boolean     @default(true)
+  aliases    String[]    @default([]) // lowercase synonyms customers write ("gips", "reglar"); used by matching
   orderLines OrderLine[]
 }
 
