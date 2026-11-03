@@ -18,7 +18,8 @@
     "db:studio": "npm run db:studio -w @agmd/api",
     "dev:api": "npm run dev -w @agmd/api",
     "dev": "npm run dev:api",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "typescript": "^5.8.0"

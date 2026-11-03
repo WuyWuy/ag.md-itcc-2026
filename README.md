@@ -32,9 +32,50 @@ npm run check:mocks -w @agmd/shared           # mock data matches the contract
 
 Step-by-step guide for first-time Git/GitHub users (Vietnamese): [`docs/SETUP.md`](docs/SETUP.md).
 
+## Branches
+
+| Branch | What it is | Who writes to it |
+|---|---|---|
+| `main` | Stable version for demos and the final submission. Must always run. | Only merged from `develop` (release PR), or a `hotfix/…` |
+| `develop` | Shared team branch: every finished feature lands here first. | Only through Pull Requests |
+| `<name>/t<NN>-<short>` | One branch per feature/task, e.g. `huy/t08-orders-api`, `quang/t06-matching`, `ikenuyh/t10-scan-ui` | The owner |
+| `<name>/fix-<short>` | Bug fix found on `develop`, e.g. `huy/fix-scan-duplicate` | The owner |
+| `hotfix/<short>` | Urgent fix when `main` is broken right before a demo | Anyone, then merge into both `main` and `develop` |
+
+```
+feature branch ──PR──▶ develop ──release PR (milestone)──▶ main
+```
+
 ## Team rules
 
-- `main` must always run. Work on a branch (`huy/t08-orders-api`), open a Pull Request, merge after it runs.
-- Changing `packages/shared` or `schema.prisma` → tell the team at the evening standup.
+**Branches and Pull Requests**
+
+1. Never commit or push directly to `main` or `develop`. Every change goes through a Pull Request (PR).
+2. One feature/task = one branch, created from the latest `develop`. Don't mix two tasks in one branch.
+3. Branch name: `<name>/t<NN>-<short-description>` in lowercase with dashes (task number from the tracker).
+4. Keep branches short: open the PR within 1–2 days. Big task → split it into several PRs.
+5. Before opening a PR, update your branch with `develop` (`git pull origin develop`) and make sure it passes:
+   `npm run typecheck`, `npm test`, `npm run check:mocks -w @agmd/shared`, and the API starts (`npm run dev:api`).
+6. PR target is **`develop`** (not `main`). Fill in the PR template and ask **at least 1 teammate** to review.
+7. The reviewer runs the branch locally when it touches `apps/api`, `prisma` or `packages/shared`.
+8. Merge with **Squash and merge**, then delete the branch on GitHub.
+9. Release: when `develop` is stable at a milestone (e.g. feature freeze 6/11, before each demo), Huy opens a PR `develop` → `main` and the team checks it together.
+
+**Commits**
+
+- Format: `type(scope): what changed (T<NN>)`. Types: `feat` new feature, `fix` bug fix, `docs` documentation, `test` tests, `refactor` same behaviour cleaner code, `chore` config/tools.
+  Example: `feat(orders): add approve/reject endpoints (T08)`.
+- Small commits that each do one thing. Check `git status` before every commit.
+
+**Shared code and database**
+
+- Changing `packages/shared` (contract, types) or `schema.prisma` → tell the team at the evening standup **before** merging.
+- One schema change = one new migration (`npm run db:migrate -w @agmd/api -- --name <what-changed>`), committed in the same PR. Never edit a migration that is already on `develop`.
+- After pulling a PR that changed the schema: `npm install`, `npm run db:migrate`, `npm run db:seed`.
+
+**Scope and safety**
+
 - Ideas outside the task tracker → `docs/PARKING_LOT.md`, not code.
+- Stack or design decisions → a new row in `docs/decision-log.md`.
+- Never commit `.env`, API keys or the competition case PDF. Leaked key → tell Huy immediately (the key must be replaced).
 - Do not merge AI-generated code you can't explain in 2 minutes.

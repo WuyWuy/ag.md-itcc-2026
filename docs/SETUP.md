@@ -114,14 +114,18 @@ Quang thêm `GEMINI_API_KEY` vào `apps/api/.env` của mình — key chỉ nằ
 
 ## Phần C — Làm việc hằng ngày
 
-Luật: **`main` luôn chạy được.** Không ai code thẳng trên `main`.
+Luật (chi tiết: mục *Branches* và *Team rules* trong `README.md`):
+
+- **`main`** = bản ổn định để demo/nộp bài, luôn chạy được. Chỉ nhận code từ `develop` khi đến mốc.
+- **`develop`** = nhánh chung của cả nhóm. Mọi tính năng xong thì vào đây trước.
+- **Mỗi task = 1 nhánh riêng**, tạo từ `develop` mới nhất. Không ai commit/push thẳng vào `main` hay `develop`.
 
 ```bash
-# 1. Đầu buổi: lấy code mới nhất
-git switch main
+# 1. Đầu buổi: lấy code mới nhất của nhóm
+git switch develop
 git pull
 
-# 2. Tạo nhánh cho task (tên: <người>/<task>-<mô-tả>)
+# 2. Tạo nhánh cho task từ develop (tên: <người>/t<số task>-<mô-tả>)
 git switch -c huy/t08-orders-api
 
 # 3. Code… rồi lưu lại thường xuyên
@@ -133,8 +137,20 @@ git commit -m "feat(orders): add state machine (T08)"
 git push -u origin huy/t08-orders-api
 ```
 
-5. Trên GitHub bấm **Compare & pull request** → điền mẫu PR (đã có sẵn checklist) → nhờ 1 người xem → **Merge**.
-6. Sau khi merge: `git switch main` rồi `git pull`.
+5. Trước khi mở PR, cập nhật nhánh với `develop` và chạy kiểm tra:
+
+```bash
+git pull origin develop          # có conflict thì sửa, rồi git add + git commit
+npm run typecheck
+npm test
+npm run check:mocks -w @agmd/shared
+```
+
+6. Trên GitHub bấm **Compare & pull request** → **base: `develop`** (không phải `main`!) → điền mẫu PR → nhờ ít nhất 1 người review.
+7. Được duyệt thì bấm **Squash and merge** → **Delete branch**.
+8. Sau khi merge: `git switch develop`, `git pull`, rồi tạo nhánh mới cho task tiếp theo (không dùng lại nhánh cũ).
+
+Đến mốc (feature freeze 6/11, trước mỗi lần demo): Huy mở PR `develop` → `main`, cả nhóm cùng chạy thử rồi mới merge.
 
 Nếu ai đó đổi `schema.prisma` và đã merge: những người khác sau khi `git pull` chạy lại `npm install` và `npm run db:migrate`.
 Nếu ai đó đổi `packages/shared`: báo trong standup tối.
