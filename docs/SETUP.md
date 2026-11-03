@@ -148,7 +148,8 @@ Mẫu tin nhắn commit: `feat(...)` thêm tính năng, `fix(...)` sửa lỗi, 
 | Lỗi | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
 | `docker: command not found` / `cannot connect to the Docker daemon` | Docker Desktop chưa mở | Mở Docker Desktop, đợi *Engine running*, chạy lại `npm run db:up` |
-| `port is already allocated` (5433) | Máy đã có thứ khác dùng cổng 5433 | Đổi `"5433:5432"` trong `docker-compose.yml` và số `5433` trong `.env` thành `5434` (chỉ trên máy mình, đừng commit) |
+| `port is already allocated` (5434) | Máy đã có thứ khác dùng cổng 5434 | Đổi `"5434:5432"` trong `docker-compose.yml` và số `5434` trong `.env` thành cổng khác, vd `5435` (chỉ trên máy mình, đừng commit) |
+| Prisma `P1000: Authentication failed` (user `agmd`) | Có Postgres cài sẵn trên Windows cũng nghe cùng cổng, Prisma vào nhầm nó | `netstat -ano \| findstr :5434` — nếu có 2 tiến trình, đổi cổng như dòng trên; nếu `.env` cũ còn `5433` thì copy lại từ `.env.example` |
 | Prisma `P1001: Can't reach database server` | Postgres chưa chạy, hoặc thiếu `.env` | `npm run db:up`; kiểm tra file `apps/api/.env` tồn tại |
 | `Environment variable not found: DATABASE_URL` | Chưa copy `.env` | Làm lại bước `copy apps\api\.env.example apps\api\.env` |
 | `git push` bị `rejected (fetch first)` | Trên GitHub có code mới hơn | `git pull` rồi push lại |
