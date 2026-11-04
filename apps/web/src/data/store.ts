@@ -161,6 +161,8 @@ export const actions = {
           depot: DEPOTS[country],
           text: source.body,
           actor: actor(),
+          // An email keeps its subject so the order shows as Email; the sender is read from the message by the AI.
+          ...(source.kind === 'email' && { subject: source.subject }),
         })
       }
       set({ orders: [order, ...state.orders.filter((o) => o.id !== order.id)] })

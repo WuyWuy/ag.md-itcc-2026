@@ -1,6 +1,19 @@
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { Router } from "express";
-import { IntakeStructuredRequest } from "@agmd/shared";
-import { parse } from "../../lib/http";
+import {
+  IntakeImageFields,
+  IntakeStructuredRequest,
+  IntakeTextRequest,
+  type Country,
+  type SourceMessage,
+} from "@agmd/shared";
+import { HttpError, parse } from "../../lib/http";
+import { STORAGE_DIR, fileUrl } from "../../lib/storage";
+import { parseActor, singleFile } from "../../lib/upload";
+import { readOrder } from "../ai-gateway/service";
+import { saveAiDraft } from "./service";
 import { prisma } from "../../lib/prisma";
 import { writeAudit } from "../audit/service";
 import { checkLine, checkOrder } from "../rules/service";
@@ -9,8 +22,63 @@ import { toOrder } from "../orders/mapper";
 import { getConfig } from "../country-config/service";
 import { exportOrder } from "../connectors";
 
-// Endpoint 4 of docs/api-contract.md (webshop / EDI / manual entry, no AI). Image and text intake: T11.
+// Endpoints 2–4 of docs/api-contract.md: AI intake of a photo or pasted text (CP1, the AI drafts and a
+// human reviews), and structured webshop / EDI / manual orders that skip the AI.
 export const intakeRouter = Router();
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const IMAGE_EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
+type ImageType = keyof typeof IMAGE_EXT;
+
+/** Country with the AI switched off (NO by default): 503 AI_UNAVAILABLE, the UI offers manual entry. */
+async function requireAi(country: Country) {
+  if (!(await getConfig(prisma, country)).aiEnabled) {
+    throw new HttpError(503, "AI_UNAVAILABLE", `AI is switched off for ${country}. Enter the order manually.`);
+  }
+}
+
+intakeRouter.post("/text", async (req, res) => {
+  const body = parse(IntakeTextRequest, req.body);
+  await requireAi(body.country);
+  const draft = await readOrder({ kind: "text", text: body.text }, body);
+
+  const from = body.from ?? draft.customerRef ?? "Unknown sender";
+  const sentAt = new Date().toISOString();
+  const source: SourceMessage = body.subject
+    ? { kind: "email", from, subject: body.subject, sentAt, body: body.text }
+    : { kind: "sms", from, sentAt, body: body.text };
+  const order = await saveAiDraft(draft, { ...body, source, sourceFile: null });
+  res.status(201).json(toOrder(order));
+});
+
+intakeRouter.post("/image", singleFile("file", MAX_IMAGE_BYTES, "Image"), async (req, res) => {
+  const fields = parse(IntakeImageFields, req.body);
+  const actor = parseActor(fields.actor);
+  const file = req.file;
+  if (!file) throw new HttpError(400, "VALIDATION_ERROR", "Multipart field 'file' (the order photo) is missing");
+  if (!(file.mimetype in IMAGE_EXT)) {
+    throw new HttpError(400, "VALIDATION_ERROR", "Order photo must be JPEG, PNG or WebP", { type: file.mimetype });
+  }
+  const mimeType = file.mimetype as ImageType;
+  await requireAi(fields.country);
+  const draft = await readOrder({ kind: "image", bytes: file.buffer, mimeType }, fields);
+
+  // Stored only after the AI read it, so failed reads leave no files behind.
+  const relative = path.join("intake", `${randomUUID()}.${IMAGE_EXT[mimeType]}`);
+  await mkdir(path.join(STORAGE_DIR, "intake"), { recursive: true });
+  await writeFile(path.join(STORAGE_DIR, relative), file.buffer);
+  const url = fileUrl(relative);
+
+  const source: SourceMessage = {
+    kind: "photo",
+    from: fields.from ?? draft.customerRef ?? "Unknown sender",
+    sentAt: new Date().toISOString(),
+    url,
+    fileName: file.originalname,
+  };
+  const order = await saveAiDraft(draft, { country: fields.country, depot: fields.depot, actor, source, sourceFile: url });
+  res.status(201).json(toOrder(order));
+});
 
 const STRUCTURED_SYSTEM = { WEBSHOP: "Webshop", EDI: "EDI", MANUAL: "Manual" } as const;
 

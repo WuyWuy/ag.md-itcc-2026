@@ -52,6 +52,7 @@ export const IntakeImageFields = z.object({
   country: Country,
   depot: z.string().min(1),
   actor: z.string().min(1), // JSON-encoded Actor (multipart fields are strings)
+  from: z.string().min(1).optional(), // sender, if known ("Unknown sender" otherwise)
 });
 
 /** POST /api/intake/text  — pasted message text */
@@ -60,6 +61,8 @@ export const IntakeTextRequest = z.object({
   depot: z.string().min(1),
   text: z.string().min(1).max(5000),
   actor: Actor,
+  from: z.string().min(1).optional(), // sender, if known ("Unknown sender" otherwise)
+  subject: z.string().min(1).optional(), // set for an email: the order then shows as Email, not SMS
 });
 export type IntakeTextRequest = z.infer<typeof IntakeTextRequest>;
 

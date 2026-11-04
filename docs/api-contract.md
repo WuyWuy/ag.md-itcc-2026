@@ -7,8 +7,8 @@ Errors always look like `{ "error": { "code": "...", "message": "...", "details"
 | # | Method & path | Body / query (schema) | Success response | Main errors | CP |
 |---|---|---|---|---|---|
 | 1 | `GET /health` | — | `{ ok, db, apiVersion }` | 503 db down | — |
-| 2 | `POST /api/intake/image` | multipart `file` + `IntakeImageFields` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
-| 3 | `POST /api/intake/text` | `IntakeTextRequest` | 201 `Order` (DRAFT) | 400, 503 AI_UNAVAILABLE | CP1 |
+| 2 | `POST /api/intake/image` | multipart `file` (JPEG/PNG/WebP, max 10 MB) + `IntakeImageFields` (optional `from`) | 201 `Order` (DRAFT, AI draft; photo served at `sourceFileUrl`) | 400, 503 AI_UNAVAILABLE (model failed, key missing/rejected, or AI switched off for the country) | CP1 |
+| 3 | `POST /api/intake/text` | `IntakeTextRequest` (optional `from`; `subject` = email) | 201 `Order` (DRAFT, AI draft) | 400, 503 AI_UNAVAILABLE (as above) | CP1 |
 | 4 | `POST /api/intake/structured` | `IntakeStructuredRequest` (WEBSHOP/EDI/MANUAL, skips AI; optional `deliveryTimeFrom`/`deliveryTimeTo`) | 201 `Order` (DRAFT; APPROVED when the country has no CP1 and every line is pickable) | 400 | CP1 |
 | 5 | `GET /api/orders` | `?country&status` | `OrderSummary[]` (incl. `source`, `flags`, `lineCount`, `needsReviewCount`) | — | — |
 | 6 | `GET /api/orders/:id` | — | `Order` (incl. `source` message, latest `ai` run, `rejectReason`) | 404 | — |
