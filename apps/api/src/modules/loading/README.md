@@ -2,6 +2,6 @@
 
 - Owner: Huy
 - Task: T13
-- Purpose: Receives the already-blurred pallet photo, stores it under apps/api/storage/, sets LOADED.
-
-Put this module's code here (e.g. `router.ts`, `service.ts`, `*.test.ts`). Delete this README's placeholder line once real code exists.
+- Purpose: Receives the already-blurred pallet photo, stores it under apps/api/storage/loading/, sets LOADED.
+- Files: `logic.ts` (file type + privacy check, tested in `logic.test.ts`), `service.ts`, `router.ts` (endpoint 13, multer).
+- Photos are served read-only at `/files/loading/<file>`. Decision: D-014.

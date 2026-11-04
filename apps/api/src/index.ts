@@ -7,6 +7,9 @@ import { errorHandler } from "./lib/http";
 import { intakeRouter } from "./modules/intake/router";
 import { ordersRouter } from "./modules/orders/router";
 import { productsRouter } from "./modules/products/router";
+import { pickingRouter } from "./modules/picking/router";
+import { loadingRouter } from "./modules/loading/router";
+import { FILES_URL_PREFIX, STORAGE_DIR } from "./lib/storage";
 
 const app = express();
 app.use(cors());
@@ -25,7 +28,12 @@ app.get("/health", async (_req, res) => {
 // Module routers are mounted here as they are built (T08+).
 app.use("/api/intake", intakeRouter);
 app.use("/api/orders", ordersRouter);
+app.use("/api/orders", pickingRouter); // CP2: /:id/picking/start, /:id/scans, /:id/picking/close
+app.use("/api/orders", loadingRouter); // CP3: /:id/loading/photo
 app.use("/api/products", productsRouter);
+
+// Stored uploads (blurred pallet photos, ...). Read-only; files never leave this laptop (MVP runs locally).
+app.use(FILES_URL_PREFIX, express.static(STORAGE_DIR, { index: false, dotfiles: "deny" }));
 
 // Unknown /api route -> contract error shape instead of Express's HTML page.
 app.use("/api", (req, res) => {
