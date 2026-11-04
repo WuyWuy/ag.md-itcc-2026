@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Country, OrderChannel, OrderStatus, ScanResult } from "../enums";
+import { Checkpoint, ConnectorType, Country, OrderChannel, OrderStatus, ScanResult } from "../enums";
 import {
   Actor,
   AuditEvent,
@@ -125,14 +125,17 @@ export const EditLineResponse = OrderLine;
 
 /** POST /api/orders/:id/approve — DRAFT -> APPROVED, triggers the country's ERP connector */
 export const ApproveRequest = z.object({ actor: Actor });
-export const ApproveResponse = z.object({
-  order: Order,
-  export: z.object({
-    connector: z.string(), // "ERP_SE_FILE" | "ERP_DK_API" | "NONE"
-    simulated: z.literal(true), // always labelled SIMULATED in the MVP
-    reference: z.string().nullable(), // CSV file name or fake ERP id
-  }),
+/** Result of handing an approved order to the country's (simulated) ERP connector. */
+export const ErpExport = z.object({
+  connector: ConnectorType,
+  simulated: z.literal(true), // always labelled SIMULATED in the MVP
+  reference: z.string().nullable(), // SE: CSV file name, DK: fake ERP order id, NONE/failed: null
+  url: z.string().nullable(), // SE: /files/exports/se/<file>.csv to open the CSV; otherwise null
+  error: z.string().nullable(), // set when the simulated ERP failed; the order stays APPROVED
 });
+export type ErpExport = z.infer<typeof ErpExport>;
+
+export const ApproveResponse = z.object({ order: Order, export: ErpExport });
 
 /** POST /api/orders/:id/reject — DRAFT -> REJECTED */
 export const RejectRequest = z.object({ actor: Actor, reason: z.string().min(5) });
@@ -205,7 +208,11 @@ export const KpiResponse = Kpi;
 export const ListCountryConfigResponse = z.array(CountryConfig);
 
 /** PUT /api/country-config/:country */
-export const UpdateCountryConfigRequest = CountryConfig.omit({ country: true }).extend({ actor: Actor });
+export const UpdateCountryConfigRequest = CountryConfig.omit({ country: true }).extend({
+  enabledCheckpoints: z.array(Checkpoint).min(1, "Enable at least one checkpoint"), // duplicates are ignored
+  actor: Actor,
+});
+export type UpdateCountryConfigRequest = z.infer<typeof UpdateCountryConfigRequest>;
 export const UpdateCountryConfigResponse = CountryConfig;
 
 // ---------- Machine-readable endpoint list (docs + future typed client) ----------

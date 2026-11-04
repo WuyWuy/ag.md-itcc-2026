@@ -6,6 +6,8 @@ import { writeAudit } from "../audit/service";
 import { checkLine, checkOrder } from "../rules/service";
 import { changeStatus, loadOrder, unpickableLines } from "../orders/service";
 import { toOrder } from "../orders/mapper";
+import { getConfig } from "../country-config/service";
+import { exportOrder } from "../connectors";
 
 // Endpoint 4 of docs/api-contract.md (webshop / EDI / manual entry, no AI). Image and text intake: T11.
 export const intakeRouter = Router();
@@ -56,9 +58,9 @@ intakeRouter.post("/structured", async (req, res) => {
 
     // Country without CP1 (NO): nobody reviews, so a complete order is approved straight away.
     // Lines that cannot be picked keep it in DRAFT, where the flags show what is wrong.
-    const config = await tx.countryConfig.findUnique({ where: { country: body.country } });
+    const config = await getConfig(tx, body.country);
     const row = await loadOrder(tx, created.id);
-    if (config && !config.enabledCheckpoints.includes("CP1") && unpickableLines(row).length === 0) {
+    if (!config.enabledCheckpoints.includes("CP1") && unpickableLines(row).length === 0) {
       await changeStatus(tx, created.id, "DRAFT", "APPROVED");
       await writeAudit(tx, {
         orderId: created.id,
@@ -72,5 +74,7 @@ intakeRouter.post("/structured", async (req, res) => {
     return row;
   });
 
+  // Auto-approved orders go to the country's ERP like human-approved ones (after the commit).
+  if (order.status === "APPROVED") await exportOrder(order.id, body.actor);
   res.status(201).json(toOrder(order));
 });
