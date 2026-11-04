@@ -12,6 +12,7 @@ import {
 import { prisma } from "../../lib/prisma";
 import { HttpError, notFound } from "../../lib/http";
 import { writeAudit } from "../audit/service";
+import { getConfig } from "../country-config/service";
 import { checkLine, checkOrder, mergeFlags } from "../rules/service";
 import { orderInclude, toOrder, toOrderLine, toOrderSummary, type OrderRow } from "./mapper";
 
@@ -191,8 +192,7 @@ export async function approveOrder(orderId: string, actor: Actor) {
     }
     await changeStatus(tx, orderId, order.status, "APPROVED");
 
-    const config = await tx.countryConfig.findUnique({ where: { country: order.country } });
-    const connector = config?.connector ?? "NONE";
+    const { connector } = await getConfig(tx, order.country);
     await writeAudit(tx, {
       orderId,
       checkpoint: "CP1",
@@ -200,12 +200,9 @@ export async function approveOrder(orderId: string, actor: Actor) {
       type: "ORDER_APPROVED",
       payload: { connector, needsReviewLines: order.lines.filter((l) => l.flags.length > 0).length },
     });
-    // The real (simulated) ERP export is the connectors module's job; it will fill `reference`
-    // and write the ERP_EXPORTED audit event.
-    return {
-      order: toOrder(await loadOrder(tx, orderId)),
-      export: { connector, simulated: true as const, reference: null },
-    };
+    // The ERP export runs after this commits (router calls connectors/exportOrder), so a down ERP
+    // never undoes a human approval.
+    return toOrder(await loadOrder(tx, orderId));
   });
 }
 

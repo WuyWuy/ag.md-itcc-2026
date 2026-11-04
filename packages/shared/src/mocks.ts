@@ -1,5 +1,6 @@
 import type { CountryConfig, DraftOrder, Order, OrderSummary } from "./schemas/domain";
 import type { ScanResponse } from "./schemas/api";
+import { DEFAULT_COUNTRY_CONFIGS } from "./country-defaults";
 
 // Fake data for building screens before the API exists. All products, people and orders are invented.
 // Story: Erik (site manager, Stockholm) texts "20 säckar cement" -> AI draft -> Anna reviews.
@@ -126,8 +127,4 @@ export const mockScanResponse: ScanResponse = {
   progress: { picked: 18, ordered: 20 },
 };
 
-export const mockCountryConfigs: CountryConfig[] = [
-  { country: "SE", enabledCheckpoints: ["CP1", "CP2", "CP3"], connector: "ERP_SE_FILE", aiEnabled: true },
-  { country: "DK", enabledCheckpoints: ["CP1"], connector: "ERP_DK_API", aiEnabled: true },
-  { country: "NO", enabledCheckpoints: ["CP2"], connector: "NONE", aiEnabled: false },
-];
+export const mockCountryConfigs: CountryConfig[] = DEFAULT_COUNTRY_CONFIGS;

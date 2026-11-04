@@ -45,6 +45,7 @@ export const AuditEventType = z.enum([
   "ORDER_APPROVED",
   "ORDER_REJECTED",
   "ERP_EXPORTED",
+  "ERP_EXPORT_FAILED", // simulated ERP unreachable; order stays APPROVED, export can be retried
   "PICKING_STARTED",
   "ITEM_SCANNED",
   "CLOSE_BLOCKED",
