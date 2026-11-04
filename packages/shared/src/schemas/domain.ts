@@ -76,6 +76,9 @@ export const DraftOrder = z.object({
   customerRef: z.string().nullable(),
   deliveryDate: DateOnly.nullable(),
   deliveryAddress: z.string().nullable(),
+  // Requested delivery window, same meaning as Order.deliveryTimeFrom/To: "kl 7" -> To only, "efter 12" -> From only, "7-9" -> both.
+  deliveryTimeFrom: TimeOfDay.nullable().default(null),
+  deliveryTimeTo: TimeOfDay.nullable().default(null),
   lines: z.array(DraftOrderLine),
   flags: z.array(OrderFlag),
   ai: AiRunInfo.nullable(), // null when no AI was used (WEBSHOP/EDI/MANUAL)

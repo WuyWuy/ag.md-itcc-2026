@@ -1,0 +1,88 @@
+{
+  "model": "ag/gemini-3.8-flash-low",
+  "baseUrl": "https://trammay.xyz/v1",
+  "ok": 3,
+  "total": 3,
+  "results": [
+    {
+      "file": "email-01.txt",
+      "model": "ag/gemini-3.8-flash-low",
+      "baseUrl": "https://trammay.xyz/v1",
+      "latencyMs": 4424,
+      "mode": "json_schema",
+      "httpStatus": 200,
+      "tokens": 2395,
+      "validJson": true,
+      "output": {
+        "customer_ref": null,
+        "delivery_date": null,
+        "delivery_address": null,
+        "lines": [
+          {
+            "raw_text": "8 st gips 13 (stora)",
+            "qty": 8,
+            "unit": "st",
+            "illegible": false
+          },
+          {
+            "raw_text": "2 rullar tejp",
+            "qty": 2,
+            "unit": "rullar",
+            "illegible": false
+          },
+          {
+            "raw_text": "5 kartong spik 75mm",
+            "qty": 5,
+            "unit": "kartong",
+            "illegible": false
+          }
+        ]
+      }
+    },
+    {
+      "file": "handwriting-letter-p3.webp",
+      "model": "ag/gemini-3.8-flash-low",
+      "baseUrl": "https://trammay.xyz/v1",
+      "latencyMs": 6999,
+      "mode": "json_schema",
+      "httpStatus": 200,
+      "tokens": 3430,
+      "validJson": true,
+      "output": {
+        "customer_ref": null,
+        "delivery_date": null,
+        "delivery_address": null,
+        "lines": []
+      }
+    },
+    {
+      "file": "sms-01.txt",
+      "model": "ag/gemini-3.8-flash-low",
+      "baseUrl": "https://trammay.xyz/v1",
+      "latencyMs": 3322,
+      "mode": "json_schema",
+      "httpStatus": 200,
+      "tokens": 2356,
+      "validJson": true,
+      "output": {
+        "customer_ref": "Erik Bygg AB",
+        "delivery_date": "fredag",
+        "delivery_address": "Storgatan 12, Västerås",
+        "lines": [
+          {
+            "raw_text": "20 säckar cement",
+            "qty": 20,
+            "unit": "säckar",
+            "illegible": false
+          },
+          {
+            "raw_text": "10 pkt skruv 6x40",
+            "qty": 10,
+            "unit": "pkt",
+            "illegible": false
+          }
+        ]
+      }
+    }
+  ]
+}

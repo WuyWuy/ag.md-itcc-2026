@@ -9,6 +9,8 @@ export const mockDraftOrder: DraftOrder = {
   customerRef: "Erik — Byggfirma Exempel AB",
   deliveryDate: "2026-11-12",
   deliveryAddress: null,
+  deliveryTimeFrom: null,
+  deliveryTimeTo: null,
   flags: ["MISSING_DELIVERY_ADDRESS"],
   ai: {
     promptVersion: "cp1-extract@v0-mock",
