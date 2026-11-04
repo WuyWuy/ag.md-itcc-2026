@@ -176,7 +176,7 @@ export type ScanResponse = z.infer<typeof ScanResponse>;
  *  Short lines without override => 409 INCOMPLETE_ORDER with details: { missing: [{lineId, picked, ordered}] } */
 export const ClosePickingRequest = z.object({
   actor: Actor,
-  override: z.object({ reason: z.string().min(5) }).optional(), // e.g. "2 bags out of stock"
+  override: z.object({ reason: z.string().trim().min(5).max(500) }).optional(), // e.g. "2 bags out of stock"; blanks do not count
 });
 export type ClosePickingRequest = z.infer<typeof ClosePickingRequest>;
 export const ClosePickingResponse = Order;
