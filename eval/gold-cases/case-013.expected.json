@@ -1,0 +1,33 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-03T14:05",
+  "deliveryDate": "2026-11-04",
+  "deliveryAddress": "Västra vägen 11, Sollentuna",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "gipsskiva 13 900x2400 40st",
+      "sku": "GIPS-STD-13-900",
+      "qty": 40,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "gipsskruv 41 3 pkt",
+      "sku": "GIPS-SKR-41-500",
+      "qty": 3,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "regel 45x70 3,6 25st",
+      "sku": "REG-45-70-3600",
+      "qty": 25,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "spackel fin 2 hink",
+      "sku": "SPA-FIN-10",
+      "qty": 2,
+      "shouldFlag": false 
+    }
+  ]
+}

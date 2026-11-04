@@ -1,0 +1,33 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-02T15:20",
+  "deliveryDate": "2026-11-12",
+  "deliveryAddress": "Vallentunavägen 40, Vallentuna",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "Cement 25 kg, 30 säckar",
+      "sku": "CEM-25",
+      "qty": 30,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "Sand 0-8 mm, 3 ton",
+      "sku": "SAND-08-LOS",
+      "qty": 3,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "Makadam 8-16, 5 ton",
+      "sku": "MAK-816-LOS",
+      "qty": 5,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "Armeringsnät 5150, 12 st",
+      "sku": "ARM-NAT-5150",
+      "qty": 12,
+      "shouldFlag": false 
+    }
+  ]
+}

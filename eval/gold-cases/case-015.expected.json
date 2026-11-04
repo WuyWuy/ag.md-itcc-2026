@@ -1,0 +1,27 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-03T16:00",
+  "deliveryDate": "2026-11-09",
+  "deliveryAddress": "Kungsholmsgatan 20, Stockholm",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "cement 25kg 14 säckar",
+      "sku": "CEM-25",
+      "qty": 14,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "kakelfog grå 3",
+      "sku": "KAK-FOG-GRA-5",
+      "qty": 3,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "silikon vit 6 tub",
+      "sku": "FOG-SIL-VIT",
+      "qty": 6,
+      "shouldFlag": false 
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T12:10",
+  "deliveryDate": "2026-11-18",
+  "deliveryAddress": "Skogsvägen 6, Lidingö",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "2 ton cement",
+      "sku": null,
+      "qty": 2,
+      "shouldFlag": true 
+    },
+    {
+      "rawText": "3 säckar sand 0-8",
+      "sku": "SAND-08-LOS",
+      "qty": 3,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "1 hink kakelfog grå",
+      "sku": "KAK-FOG-GRA-5",
+      "qty": 1,
+      "shouldFlag": true
+    }
+  ]
+}

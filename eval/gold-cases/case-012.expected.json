@@ -1,0 +1,33 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-03T09:40",
+  "deliveryDate": "2026-11-13",
+  "deliveryAddress": "Ängvägen 7, Järfälla",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "8 st trall 28x120 4,8",
+      "sku": "TRY-TRALL-28-120-4800",
+      "qty": 8,
+      "shouldFlag": true 
+    },
+    {
+      "rawText": "2 pkt trallskruv",
+      "sku": "SKR-TRALL-42-55",
+      "qty": 2,
+      "shouldFlag": true 
+    },
+    {
+      "rawText": "10 betongplattor 35x35",
+      "sku": "MARK-PLATTA-35",
+      "qty": 10,
+      "shouldFlag": true 
+    },
+    {
+      "rawText": "1 markduk",
+      "sku": "MARK-DUK-2-25",
+      "qty": 1,
+      "shouldFlag": true 
+    }
+  ]
+}
