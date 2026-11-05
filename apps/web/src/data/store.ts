@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import type { Country, Order, OrderLine, OrderSummary, Role, ScanResponse } from '@agmd/shared'
+import { mockCountryConfigs, type Country, type CountryConfig, type Order, type OrderLine, type OrderSummary, type Role, type ScanResponse } from '@agmd/shared'
 import { showToast } from '../components/ui'
 import { api, ApiRequestError } from '../lib/api'
+import type { ManualFields } from '../lib/manualOrder'
 import { DEPOTS, type DemoOrder, type SourceMessage } from './demo'
 
 // App state backed by the real API (apps/api). Each action calls one endpoint in @agmd/shared's ENDPOINTS,
@@ -32,6 +33,9 @@ export type Incoming = { id: string; country: Country; label: string; kind: Sour
 /** One short line in 409 INCOMPLETE_ORDER (details.missing, endpoint 12 in docs/api-contract.md). */
 export type MissingLine = { lineId: string; lineNo: number; picked: number; ordered: number }
 
+/** The AI could not read a message: the Inbox offers manual entry and keeps the text to copy from. */
+export type ManualOffer = { country: Country; label: string; message: string | null }
+
 export type CloseOutcome = { kind: 'closed' } | { kind: 'blocked'; missing: MissingLine[] } | { kind: 'failed' }
 
 type State = {
@@ -39,6 +43,9 @@ type State = {
   incoming: Incoming[]
   country: Country
   person: Person
+  /** Live settings per country; the roadmap defaults until the API answers. */
+  configs: CountryConfig[]
+  manualOffer: ManualOffer | null
   /** false until the first load from the API finished (Review shows nothing instead of "not found"). */
   loaded: boolean
 }
@@ -48,6 +55,8 @@ let state: State = {
   incoming: [],
   country: 'SE',
   person: savedPerson(),
+  configs: mockCountryConfigs,
+  manualOffer: null,
   loaded: false,
 }
 
@@ -81,6 +90,9 @@ async function reloadOrder(id: string) {
 
 /** GET /api/orders, then each order in full (the Inbox needs lines and the source message). */
 async function loadAll() {
+  void api<CountryConfig[]>('GET', '/api/country-config')
+    .then((configs) => set({ configs }))
+    .catch(() => {}) // keeps the last known settings; a real outage shows below when the orders fail
   try {
     const list = await api<OrderSummary[]>('GET', '/api/orders')
     const orders = await Promise.all(list.map((s) => api<Order>('GET', `/api/orders/${s.id}`)))
@@ -251,8 +263,32 @@ export const actions = {
       set({ orders: [order, ...state.orders.filter((o) => o.id !== order.id)] })
     } catch (err) {
       fail(err, 'Order not read')
+      if (err instanceof ApiRequestError && err.code === 'AI_UNAVAILABLE') {
+        set({ manualOffer: { country, label, message: source.kind === 'photo' ? null : source.body } })
+      }
     } finally {
       set({ incoming: state.incoming.filter((i) => i.id !== id) })
+    }
+  },
+
+  dismissManualOffer: () => set({ manualOffer: null }),
+
+  /** POST /api/intake/structured, channel MANUAL. Returns null when it failed (the form keeps what was typed). */
+  async manualOrder(fields: ManualFields) {
+    const country = state.country
+    try {
+      const order = await api<Order>('POST', '/api/intake/structured', {
+        ...fields,
+        country,
+        depot: DEPOTS[country],
+        channel: 'MANUAL',
+        actor: actor(),
+      })
+      set({ orders: [order, ...state.orders.filter((o) => o.id !== order.id)] })
+      return order
+    } catch (err) {
+      fail(err, 'Order not saved')
+      return null
     }
   },
 }

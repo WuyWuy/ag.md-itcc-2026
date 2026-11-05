@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react'
-import { mockCountryConfigs, type OrderStatus } from '@agmd/shared'
+import type { OrderStatus } from '@agmd/shared'
 import { Check, ChevronRight, ClipboardPaste, Upload } from 'lucide-react'
 import { ChannelLabel, channelOf } from '../components/Channel'
 import { Button, cx, PopNumber, SegmentedTabs, Sheet } from '../components/ui'
@@ -8,6 +8,7 @@ import { actions, openDecisions, useStore, type Incoming } from '../data/store'
 import { deliveryDay, deliveryWindow, received } from '../lib/format'
 import { useT, type Dict } from '../lib/i18n'
 import { href } from '../lib/router'
+import { ManualEntry } from './ManualEntry'
 
 type Filter = 'review' | 'approved' | 'rejected' | 'all'
 
@@ -21,10 +22,13 @@ const IN_FILTER: Record<Filter, (s: OrderStatus) => boolean> = {
 const GRID = 'grid grid-cols-[minmax(0,1fr)_auto_20px] md:grid-cols-[minmax(0,2.2fr)_110px_48px_minmax(0,1.3fr)_120px_110px_20px] items-center gap-x-4 md:gap-x-6'
 
 export function Inbox() {
-  const { orders, incoming, country } = useStore()
+  const { orders, incoming, country, configs, manualOffer } = useStore()
   const t = useT()
   const [filter, setFilter] = useState<Filter>('review')
-  const intakeOn = mockCountryConfigs.find((c) => c.country === country)?.enabledCheckpoints.includes('CP1')
+  const config = configs.find((c) => c.country === country)
+  const intakeOn = config?.enabledCheckpoints.includes('CP1')
+  const aiOn = config?.aiEnabled
+  const offer = manualOffer?.country === country ? manualOffer : null
 
   const mine = orders.filter((o) => o.country === country)
   const reading = incoming.filter((i) => i.country === country)
@@ -40,6 +44,7 @@ export function Inbox() {
           <h2 className="text-lg font-semibold">{t.intakeOffTitle(t.country[country])}</h2>
           <p className="mt-2 text-ink-2">{t.intakeOffBody(t.country[country])}</p>
         </Sheet>
+        {!aiOn && <ManualEntry note={t.manualNoteNoReview} />}
       </main>
     )
   }
@@ -86,7 +91,13 @@ export function Inbox() {
         />
       </div>
 
-      <Intake />
+      {offer ? (
+        <ManualEntry note={t.manualNoteAiFailed(offer.label)} message={offer.message} onCancel={actions.dismissManualOffer} />
+      ) : aiOn ? (
+        <Intake />
+      ) : (
+        <ManualEntry note={t.manualNoteAiOff(t.country[country])} />
+      )}
 
       <Sheet className="mt-4 overflow-hidden" aria-label={t.orders}>
         <div className={cx(GRID, 'hidden border-b border-line px-5 py-3 text-[13px] font-medium text-ink-3 md:grid')}>
