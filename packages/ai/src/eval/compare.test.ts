@@ -5,6 +5,7 @@ import { addressMatches, alignLines, sameSet, scoreLine, summarize } from "./com
 test("address: punctuation and case do not matter, null only matches null", () => {
   assert.equal(addressMatches("Storgatan 14, Uppsala", "Storgatan 14 Uppsala"), true);
   assert.equal(addressMatches("Hammarbyvägen 12", "Hammarbyvägen 12, Stockholm"), true);
+  assert.equal(addressMatches("Tallbacken 4, Tyresö", "Tallbacken 4 Tyreso"), true); // accents do not matter
   assert.equal(addressMatches(null, null), true);
   assert.equal(addressMatches(null, "Ekgatan 5"), false);
   assert.equal(addressMatches("Ekgatan 5", "Björkvägen 9"), false);

@@ -60,7 +60,8 @@ export function alignLines<A extends { rawText: string }>(expected: { rawText: s
   });
 }
 
-const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+// Ignores case, punctuation and accents: the gold answers were cleaned up by a person ("Tyresö" vs "Tyreso", an added comma).
+const squash = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 
 /** "Storgatan 14 Uppsala" matches "Storgatan 14, Uppsala". Both null also counts as correct. */
 export function addressMatches(expected: string | null, actual: string | null): boolean {
