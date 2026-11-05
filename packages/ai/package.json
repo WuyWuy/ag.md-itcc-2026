@@ -10,7 +10,9 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "extract": "tsx src/cli.ts",
-    "spike": "tsx src/spikes/t04.ts"
+    "spike": "tsx src/spikes/t04.ts",
+    "eval": "tsx src/eval/run.ts",
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@agmd/shared": "*",

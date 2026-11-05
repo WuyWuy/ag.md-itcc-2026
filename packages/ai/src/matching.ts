@@ -75,3 +75,13 @@ export function matchCandidates(productText: string, catalog: Product[], limit =
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 }
+
+/**
+ * True when every word and size of the product name appears in the line ("Cement 25 kg" covers the
+ * product "Cement 25 kg" but not "Vit cement 25 kg", which has an extra word the customer did not write).
+ */
+export function coversFullName(productText: string, nameSv: string): boolean {
+  const q = tokens(productText);
+  const n = tokens(nameSv);
+  return n.length > 0 && n.every((t) => q.some((w) => tokenSim(w, t) >= 0.95));
+}

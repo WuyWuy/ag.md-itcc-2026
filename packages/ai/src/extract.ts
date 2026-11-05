@@ -5,10 +5,10 @@ import { DraftOrder, TimeOfDay, type LineFlag, type OrderFlag, type Product } fr
 import { z } from "zod";
 import type { ExtractInput, ExtractOptions, ExtractOrder } from "./index";
 import { DEFAULT_BASE_URL, DEFAULT_MODEL, chatJson, type LlmConfig, type UserPart } from "./llm";
-import { matchCandidates } from "./matching";
+import { coversFullName, matchCandidates } from "./matching";
 import { checkQuantity, isValidIsoDate, normalizeUnit } from "./rules";
 
-const READ_VERSION = "cp1-read@v3";
+const READ_VERSION = "cp1-read@v3.1";
 const PICK_VERSION = "cp1-pick@v3b"; // v3 rules, one batched call per order + fast path
 // Fast path: when one candidate is clearly ahead, match it by code and skip the model for that line.
 const FAST_TOP_SCORE = 0.9;
@@ -49,6 +49,7 @@ const ReadResult = z
     notes: z.string().nullable(),
     order_flags: z.array(z.enum(["not_an_order", "embedded_instructions"])),
     order_flag_notes: z.array(z.string()),
+    photo_blurry: z.boolean().default(false),
     lines: z.array(ReadLine),
   })
   .superRefine((r, ctx) => {
@@ -130,7 +131,10 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
       continue;
     }
     const product = options.catalog.find((x) => x.sku === top.sku);
-    const clear = top.score >= FAST_TOP_SCORE && (!second || top.score - second.score >= FAST_MARGIN);
+    // Exactly one candidate has its whole name written in the line ("Cement 25 kg"): no variant is left to guess.
+    const covered = p.candidates.filter((c) => coversFullName(p.line.product_text, c.nameSv));
+    const wholeName = covered.length === 1 && covered[0]?.sku === top.sku;
+    const clear = wholeName || (top.score >= FAST_TOP_SCORE && (!second || top.score - second.score >= FAST_MARGIN));
     if (clear && product && options.fastPath !== false) decisions.set(p.idx, { kind: "matched", product });
     else needPick.push(p);
   }
@@ -171,9 +175,10 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
   const lines = prelim.map(({ line, idx, candidates }) => {
     const flags = new Set<LineFlag>();
     for (const f of line.flags) {
-      if (f === "illegible" || f === "crossed_out_value") flags.add("ILLEGIBLE");
+      if (f === "illegible") flags.add("ILLEGIBLE"); // a clearly legible crossed-out correction is not a reason for review
     }
     if (injected) flags.add("SUSPECTED_INJECTION");
+    if (read.photo_blurry) flags.add("ILLEGIBLE"); // blurry photo: a person must check every line, even if the model read it
 
     const d = decisions.get(idx) ?? { kind: "ambiguous" };
     const matched = d.kind === "matched" ? d.product : null;
