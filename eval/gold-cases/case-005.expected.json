@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T11:30",
+  "deliveryDate": "2026-11-05",
+  "deliveryAddress": "Lindvägen 2, Nacka",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "2 innerdörrar 9x21",
+      "sku": null,
+      "qty": 2,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "1 badkar",
+      "sku": null,
+      "qty": 1,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "4 säckar kakelfix 20 kg",
+      "sku": "KAK-FIX-20",
+      "qty": 4,
+      "shouldFlag": false
+    }
+  ]
+}

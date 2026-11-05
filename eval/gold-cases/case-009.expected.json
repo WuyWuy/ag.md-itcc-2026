@@ -1,0 +1,39 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T06:55",
+  "deliveryDate": "2026-11-11",
+  "deliveryAddress": "Dalarövägen 21, Haninge",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "isol 95 x 12 pkt",
+      "sku": "ISO-95",
+      "qty": 12,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "isol 145 x 8 pkt",
+      "sku": "ISO-145",
+      "qty": 8,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "läkt 25x48 30st",
+      "sku": "LAKT-25-48-4800",
+      "qty": 30,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "folie 0,2 1 rulle",
+      "sku": "FOL-PLAST-02",
+      "qty": 1,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "vindduk 1 rulle",
+      "sku": "FOL-VIND-1500",
+      "qty": 1,
+      "shouldFlag": false 
+    }
+  ]
+}

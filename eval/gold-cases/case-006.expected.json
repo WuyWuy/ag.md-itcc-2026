@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T13:02",
+  "deliveryDate": "2026-11-09",
+  "deliveryAddress": null,
+  "orderFlags": ["MISSING_DELIVERY_ADDRESS"],
+  "lines": [
+    {
+      "rawText": "10 OSB 12",
+      "sku": "OSB-12",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "10 OSB 18",
+      "sku": "OSB-18",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "4 förp skruv 4,2x55",
+      "sku": null,
+      "qty": 4,
+      "shouldFlag": true
+    }
+  ]
+}

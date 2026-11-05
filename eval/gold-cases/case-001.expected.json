@@ -1,0 +1,15 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T07:10",
+  "deliveryDate": "2026-11-04",
+  "deliveryAddress": "Hammarbyvägen 12",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "20 säckar cement",
+      "sku": null,
+      "qty": 20,
+      "shouldFlag": true
+    }
+  ]
+}
