@@ -33,6 +33,16 @@
   --color-on-bad: oklch(1 0 0);
   --color-bad-tint: oklch(0.965 0.025 27);
 
+  /* Scan feedback on the Pick screen (SCAN_FEEDBACK, D-006). The flash colours cover the whole screen for a moment,
+     so they are the same in both themes. Orange means "read twice" and is not the review amber. */
+  --color-flash-green: oklch(0.72 0.19 150);
+  --color-flash-red: oklch(0.6 0.23 27);
+  --color-flash-orange: oklch(0.76 0.17 55);
+  --color-dup-ink: oklch(0.5 0.13 50);
+  --color-dup-tint: oklch(0.96 0.04 60);
+  --color-viewfinder: oklch(0.18 0.004 260);
+  --color-on-viewfinder: oklch(1 0 0);
+
   --radius-sheet: 20px;
   --radius-inner: 12px;
 
@@ -63,6 +73,9 @@
   --color-ok: oklch(0.76 0.13 155);
   --color-bad: oklch(0.71 0.16 27);
   --color-on-bad: oklch(0.2 0.03 27);
+  --color-bad-tint: oklch(0.27 0.05 27);
+  --color-dup-ink: oklch(0.82 0.13 60);
+  --color-dup-tint: oklch(0.28 0.05 55);
   --shadow-sheet: 0 0 0 1px oklch(1 0 0 / 0.06), 0 6px 20px -8px oklch(0 0 0 / 0.5);
   --shadow-float: 0 0 0 1px oklch(1 0 0 / 0.08), 0 16px 40px -12px oklch(0 0 0 / 0.7);
 }
@@ -601,6 +614,79 @@ select {
     #000 calc(var(--vt-r) - var(--vt-feather)),
     transparent var(--vt-r)
   );
+}
+
+/* ---------- Pick screen ----------
+   The flash is the one authored moment on this screen: a picker scanning twenty bags sees it twenty times, so a good
+   scan passes quickly and only a problem holds on. The result panel keeps the colour afterwards. */
+:root {
+  --flash-pass: 350ms;
+  --flash-alert: 900ms;
+}
+.scan-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  animation: scan-flash var(--flash-alert) var(--ease-smooth-out) both;
+}
+.scan-flash[data-color='green'] {
+  background: var(--color-flash-green);
+  animation-duration: var(--flash-pass);
+}
+.scan-flash[data-color='red'] {
+  background: var(--color-flash-red);
+}
+.scan-flash[data-color='orange'] {
+  background: var(--color-flash-orange);
+}
+@keyframes scan-flash {
+  0%,
+  20% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The colour is the signal, so it stays. It appears and disappears without fading. */
+@media (prefers-reduced-motion: reduce) {
+  .scan-flash {
+    animation-duration: var(--flash-pass) !important;
+    animation-timing-function: step-end;
+  }
+}
+
+/* Corner marks and a centre line, showing where to hold the barcode. The shadow keeps them visible on a white label. */
+.scan-guide {
+  --mark: var(--color-on-viewfinder);
+  --long: 26px;
+  --thick: 3px;
+  position: absolute;
+  inset: 16% 10%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px var(--color-viewfinder));
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark));
+  background-size:
+    var(--long) var(--thick), var(--thick) var(--long), var(--long) var(--thick), var(--thick) var(--long),
+    var(--long) var(--thick), var(--thick) var(--long), var(--long) var(--thick), var(--thick) var(--long);
+  background-position:
+    0 0, 0 0, 100% 0, 100% 0,
+    0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+.scan-guide::after {
+  content: '';
+  position: absolute;
+  inset: 50% 6% auto;
+  height: 1px;
+  background: var(--mark);
+  opacity: 0.6;
 }
 
 /* Native select menus are drawn by the browser; give their options the theme's colours explicitly,

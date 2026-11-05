@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Country } from '@agmd/shared'
 import { mockCountryConfigs } from '@agmd/shared'
-import { ChevronDown, Inbox, Moon, Settings, Sun, X } from 'lucide-react'
+import { ChevronDown, Inbox, Moon, ScanBarcode, Settings, Sun, X } from 'lucide-react'
 import { DEPOTS } from '../data/demo'
 import { actions, PEOPLE, useStore } from '../data/store'
 import { LANGS, setLang, useLang, useT } from '../lib/i18n'
@@ -134,26 +134,33 @@ export function TopBar() {
   const t = useT()
   const { country, person } = useStore()
   const route = useRoute()
+  const picker = person.role === 'PICKER'
+  const home = href(picker ? { name: 'pick' } : { name: 'inbox' })
+  const atHome = picker ? route.name !== 'picking' : route.name === 'inbox'
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-shell/85 text-ink backdrop-blur-md vt-topbar">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
-        <a href={href({ name: 'inbox' })} className="flex items-baseline gap-2.5 rounded-md">
+        <a href={home} className="flex items-baseline gap-2.5 rounded-md">
           <span className="text-[17px] font-bold tracking-[-0.02em]">ag.md</span>
           <span className="hidden text-sm text-ink-2 sm:inline">{DEPOTS[country]}</span>
         </a>
 
         <nav className="hidden items-center gap-1 sm:flex" aria-label="Main">
           <a
-            href={href({ name: 'inbox' })}
-            aria-current={route.name === 'inbox' ? 'page' : undefined}
+            href={home}
+            aria-current={atHome ? 'page' : undefined}
             className={cx(
               'inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors duration-150',
-              route.name === 'inbox' ? 'bg-ink/[0.07] text-ink' : 'text-ink-2 hover:text-ink',
+              atHome ? 'bg-ink/[0.07] text-ink' : 'text-ink-2 hover:text-ink',
             )}
           >
-            <Inbox className="size-4" strokeWidth={2} aria-hidden />
-            <span className="max-sm:sr-only">{t.inbox}</span>
+            {picker ? (
+              <ScanBarcode className="size-4" strokeWidth={2} aria-hidden />
+            ) : (
+              <Inbox className="size-4" strokeWidth={2} aria-hidden />
+            )}
+            <span className="max-sm:sr-only">{picker ? t.pickList : t.inbox}</span>
           </a>
         </nav>
 

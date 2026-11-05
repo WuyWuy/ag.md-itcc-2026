@@ -1,20 +1,27 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-// Hash routes: #/inbox, #/review/:orderId
+// Hash routes: #/inbox, #/review/:orderId, #/pick, #/pick/:orderId
 
-export type Route = { name: 'inbox' } | { name: 'review'; orderId: string }
+export type Route =
+  | { name: 'inbox' }
+  | { name: 'review'; orderId: string }
+  | { name: 'pick' }
+  | { name: 'picking'; orderId: string }
 
 const parse = (hash: string): Route => {
-  const m = hash.match(/^#\/review\/(.+)$/)
-  return m ? { name: 'review', orderId: decodeURIComponent(m[1]!) } : { name: 'inbox' }
+  const review = hash.match(/^#\/review\/(.+)$/)
+  if (review) return { name: 'review', orderId: decodeURIComponent(review[1]!) }
+  const picking = hash.match(/^#\/pick\/(.+)$/)
+  if (picking) return { name: 'picking', orderId: decodeURIComponent(picking[1]!) }
+  return hash === '#/pick' ? { name: 'pick' } : { name: 'inbox' }
 }
 
 let current = parse(window.location.hash)
 const listeners = new Set<() => void>()
 
 // Route changes run inside a view transition (transitions-dev "Page side-by-side"), so the old page
-// slides out while the new one slides in. Opening a review is "forward", anything else is "back".
+// slides out while the new one slides in. Opening one order is "forward", anything else is "back".
 window.addEventListener('hashchange', () => {
   const next = parse(window.location.hash)
   const commit = () => {
@@ -24,7 +31,7 @@ window.addEventListener('hashchange', () => {
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (!document.startViewTransition || reduced) return commit()
-  document.documentElement.dataset.nav = next.name === 'review' ? 'forward' : 'back'
+  document.documentElement.dataset.nav = next.name === 'review' || next.name === 'picking' ? 'forward' : 'back'
   document.startViewTransition(() => flushSync(commit))
 })
 
@@ -35,7 +42,18 @@ const subscribe = (l: () => void) => {
 
 export const useRoute = () => useSyncExternalStore(subscribe, () => current)
 
-export const href = (r: Route) => (r.name === 'review' ? `#/review/${encodeURIComponent(r.orderId)}` : '#/inbox')
+export const href = (r: Route) => {
+  switch (r.name) {
+    case 'inbox':
+      return '#/inbox'
+    case 'review':
+      return `#/review/${encodeURIComponent(r.orderId)}`
+    case 'pick':
+      return '#/pick'
+    case 'picking':
+      return `#/pick/${encodeURIComponent(r.orderId)}`
+  }
+}
 
 export const navigate = (r: Route) => {
   window.location.hash = href(r)
