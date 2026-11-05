@@ -5,10 +5,10 @@ import type { LineFlag } from "@agmd/shared";
 const UNIT_ALIASES: Record<string, string> = {
   st: "st", styck: "st", stycken: "st",
   "förp": "förp", forp: "förp", "förpackning": "förp", paket: "förp", pkt: "förp", ask: "förp", askar: "förp",
-  "säck": "säck", "säckar": "säck", sack: "säck", sk: "säck",
+  "säck": "säck", "säckar": "säck", sack: "säck", sackar: "säck", sk: "säck",
   "låda": "låda", "lådor": "låda", kartong: "låda", kartonger: "låda", kart: "låda",
   hink: "hink", hinkar: "hink",
-  rulle: "rulle", rullar: "rulle",
+  rulle: "rulle", rullar: "rulle", rul: "rulle", rull: "rulle",
   m: "m", m2: "m2", "m²": "m2", kg: "kg", l: "l",
   pall: "pall", pallar: "pall",
 };
