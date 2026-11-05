@@ -9,10 +9,11 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), ...(mode === 'phone' ? [basicSsl()] : [])],
   server: {
     allowedHosts: ['.trycloudflare.com'], // fallback when a phone refuses the self-signed certificate (see README)
-    // The web app calls relative paths (/api/...); Vite forwards them to the API (npm run dev:api).
+    // The web app calls relative paths (/api/..., /files/...); Vite forwards them to the API (npm run dev:api).
     proxy: {
       '/api': 'http://localhost:4000',
       '/health': 'http://localhost:4000',
+      '/files': 'http://localhost:4000', // stored photos: order images on Review, pallet photos
     },
   },
 }))
