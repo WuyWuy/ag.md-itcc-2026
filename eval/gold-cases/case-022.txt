@@ -1,0 +1,23 @@
+Från: Inköp Nordbyggen <inkop@nordbyggen.example>
+Ämne: Inköpsorder 4471
+
+Hej,
+
+Inköpsorder 4471 enligt nedan. Märk godset Projekt 46.
+
+Art.nr | Benämning | Antal
+CEM-35 | Cement 35 kg | 18
+7310000000430 | Mineralull 95 | 14
+REG-45-120-4800 | Regel 45x120 | 32
+SKR-42-75-200 | Träskruv 4,2x75 | 6
+7310000000980 | Rörböj 110 | 8
+ROR-AVL-110-3000 | Avloppsrör 110 | 12
+7310000000348 | OSB 18 | 10
+SKR-99-120 | Specialskruv 9x120 | 5
+7310000001024 | Lättbetong 100 | 60
+REG-45-95-LPM | Regel 45x95 kapad | 24 lpm
+
+Leverans 12 november före kl 7 till Industrivägen 14, 175 62 Järfälla.
+
+Med vänlig hälsning
+Inköp, Nordbyggen AB

@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-04T10:33",
+  "deliveryDate": null,
+  "deliveryAddress": null,
+  "orderFlags": ["MISSING_DELIVERY_DATE", "MISSING_DELIVERY_ADDRESS"],
+  "lines": [
+    {
+      "rawText": "8 sk putsbruk",
+      "sku": "BRK-PUTS-25",
+      "qty": 8,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "5 sk fogsand",
+      "sku": "SAND-FOG-15",
+      "qty": 5,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "3 askar skruv 5,0x80",
+      "sku": "SKR-50-80-200",
+      "qty": 3,
+      "shouldFlag": false
+    }
+  ]
+}

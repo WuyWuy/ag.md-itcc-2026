@@ -1,0 +1,33 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-04T17:30",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Parkvägen 3, Sigtuna",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "gipsskiva våtrum 20 st",
+      "sku": "GIPS-VR-13-900",
+      "qty": 20,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "spik 2,8x75 8 förp",
+      "sku": null,
+      "qty": 8,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "2 st murbalja",
+      "sku": "VERK-MURBALJA-65",
+      "qty": 2,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "kantsten 12 st",
+      "sku": "MARK-KANT-1000",
+      "qty": 12,
+      "shouldFlag": false
+    }
+  ]
+}

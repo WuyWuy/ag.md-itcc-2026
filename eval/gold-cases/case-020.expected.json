@@ -1,0 +1,33 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T07:22",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Vasagatan 9, Sollentuna",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "12 st, nej förlåt 15 st regel 45x95 3,6 (inte 4,8)",
+      "sku": "REG-45-95-3600",
+      "qty": 15,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "10 st var av OSB 12",
+      "sku": "OSB-12",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "plywood 12",
+      "sku": "PLY-12",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "Fogskum 2 burkar",
+      "sku": "FOG-PU-750",
+      "qty": 2,
+      "shouldFlag": false
+    }
+  ]
+}

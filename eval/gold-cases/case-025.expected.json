@@ -1,0 +1,27 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-05T13:15",
+  "deliveryDate": "2026-11-09",
+  "deliveryAddress": null,
+  "orderFlags": ["MISSING_DELIVERY_ADDRESS"],
+  "lines": [
+    {
+      "rawText": "5 förp frigolit",
+      "sku": "EPS-100",
+      "qty": 5,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "2 rullar silvertejp",
+      "sku": "TEJ-VAV-50",
+      "qty": 2,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "8 st plyfa 18",
+      "sku": "PLY-18",
+      "qty": 8,
+      "shouldFlag": false
+    }
+  ]
+}
