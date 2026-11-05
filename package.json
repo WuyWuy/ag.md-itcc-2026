@@ -24,7 +24,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "dev:web:phone": "npm run dev:phone -w @agmd/web",
-    "test:manual-entry": "npm run db:up && npm run test -w @agmd/web && npm run check:manual-entry -w @agmd/api"
+    "test:manual-entry": "npm run db:up && npm run test -w @agmd/web && npm run check:manual-entry -w @agmd/api",
+    "test:webshop": "npm run db:up && npm run check:webshop -w @agmd/api"
   },
   "devDependencies": {
     "typescript": "^5.8.0"

@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "check:manual-entry": "tsx scripts/manual-entry-check.ts",
+    "check:webshop": "tsx scripts/webshop-check.ts",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
