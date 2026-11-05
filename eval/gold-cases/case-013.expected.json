@@ -7,9 +7,9 @@
   "lines": [
     {
       "rawText": "gipsskiva 13 900x2400 40st",
-      "sku": "GIPS-STD-13-900",
+      "sku": null,
       "qty": 40,
-      "shouldFlag": false 
+      "shouldFlag": true  
     },
     {
       "rawText": "gipsskruv 41 3 pkt",
