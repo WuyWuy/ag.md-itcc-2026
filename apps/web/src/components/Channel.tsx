@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Image, Mail, MessageSquareText, ShoppingCart } from 'lucide-react'
+import { ArrowLeftRight, Image, Mail, MessageSquareText, PenLine, ShoppingCart } from 'lucide-react'
 import type { SourceMessage } from '../data/demo'
 import { useT } from '../lib/i18n'
 
@@ -11,6 +11,7 @@ export function channelOf(source: SourceMessage) {
     case 'photo':
       return { Icon: Image, key: 'photo' as const }
     case 'structured':
+      if (source.system === 'Manual') return { Icon: PenLine, key: 'manual' as const }
       return source.system === 'Webshop'
         ? { Icon: ShoppingCart, key: 'webshop' as const }
         : { Icon: ArrowLeftRight, key: 'edi' as const }
