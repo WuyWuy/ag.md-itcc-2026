@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T08:42",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Solnavägen 3, Solna",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "40 st reglar 45x95 3,6",
+      "sku": "REG-45-95-3600",
+      "qty": 40,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "2 rullar byggplast",
+      "sku": "FOL-PLAST-02",
+      "qty": 2,
+      "shouldFlag": false
+    }
+  ]
+}

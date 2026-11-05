@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T09:05",
+  "deliveryDate": null,
+  "deliveryAddress": "Ekgatan 5, Sundbyberg",
+  "orderFlags": ["MISSING_DELIVERY_DATE"],
+  "lines": [
+    {
+      "rawText": "15 gips 13",
+      "sku": null,
+      "qty": 15,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "2 pkt gipsskruv 25",
+      "sku": "GIPS-SKR-25-1000",
+      "qty": 2,
+      "shouldFlag": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-03T10:17",
+  "deliveryDate": "2026-11-10",
+  "deliveryAddress": "Björkvägen 9, Täby",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "6 sackar murbruk",
+      "sku": "BRK-MUR-25",
+      "qty": 6,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "3 fogskumm",
+      "sku": "FOG-PU-750",
+      "qty": 3,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "10 rul vävtejp",
+      "sku": "TEJ-VAV-50",
+      "qty": 10,
+      "shouldFlag": false
+    }
+  ]
+}

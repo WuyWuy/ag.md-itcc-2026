@@ -1,0 +1,27 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-03T15:20",
+  "deliveryDate": null,
+  "deliveryAddress": "Tallbacken 4, Tyresö",
+  "orderFlags": ["MISSING_DELIVERY_DATE"],
+  "lines": [
+    {
+      "rawText": "lättbetong 100 60 st",
+      "sku": "MUR-BLOCK-LB-100",
+      "qty": 60,
+      "shouldFlag": false 
+    },
+    {
+      "rawText": "murbruk 10 säckar",
+      "sku": "BRK-MUR-25",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "murbalja 1",
+      "sku": "VERK-MURBALJA-65",
+      "qty": 1,
+      "shouldFlag": false 
+    }
+  ]
+}

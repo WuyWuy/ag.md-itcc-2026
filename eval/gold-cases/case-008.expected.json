@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-02T16:45",
+  "deliveryDate": null,
+  "deliveryAddress": "Industrigatan 3, Märsta",
+  "orderFlags": ["MISSING_DELIVERY_DATE"],
+  "lines": [
+    {
+      "rawText": "800 säckar betong K30",
+      "sku": "BET-K30-25",
+      "qty": 800,
+      "shouldFlag": true 
+    },
+    {
+      "rawText": "2 pallar",
+      "sku": null,
+      "qty": 2,
+      "shouldFlag": true 
+    }
+  ]
+}
