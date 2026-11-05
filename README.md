@@ -31,7 +31,8 @@ npm run db:seed:demo                          # 7 demo orders for the Inbox/Revi
 npm run dev:api                               # http://localhost:4000/health -> { ok: true, db: "up" }
 npm run dev:web                               # second terminal: http://localhost:5173 (calls the API via Vite proxy)
 npm run check:mocks -w @agmd/shared           # mock data matches the contract
-npm test                                      # unit tests (rules)
+npm test                                      # unit tests, no database needed
+npm run test:api                              # API tests: real API + temporary database, removed afterwards (needs Docker)
 ```
 
 Step-by-step guide for first-time Git/GitHub users (Vietnamese): [`docs/SETUP.md`](docs/SETUP.md).
