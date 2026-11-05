@@ -31,7 +31,7 @@ export function writeAudit(db: Db, e: AuditInput) {
 
 /** Timeline for one order, oldest first (GET /api/orders/:id/timeline). */
 export async function listTimeline(orderId: string): Promise<AuditEvent[]> {
-  const rows = await prisma.auditEvent.findMany({ where: { orderId }, orderBy: { createdAt: "asc" } });
+  const rows = await prisma.auditEvent.findMany({ where: { orderId }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
   return rows.map(toAuditEvent);
 }
 
