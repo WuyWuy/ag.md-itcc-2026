@@ -35,7 +35,7 @@ export async function attachLoadingPhoto(orderId: string, input: PhotoInput): Pr
 
   let written: string | null = null;
   try {
-    return await prisma.$transaction(async (tx) => {
+    const outcome = await prisma.$transaction(async (tx): Promise<LoadingPhoto | HttpError> => {
       await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
       const order = await loadOrder(tx, orderId);
       await requireCheckpoint(tx, order.country, "CP3");
@@ -44,7 +44,10 @@ export async function attachLoadingPhoto(orderId: string, input: PhotoInput): Pr
       const cp2 = (await enabledCheckpoints(tx, order.country)).includes("CP2");
       const ready = order.status === "PICKED" || (order.status === "APPROVED" && !cp2);
       if (!ready) {
-        throw new HttpError(
+        if (order.status !== "LOADED") {
+          await writeAudit(tx, { orderId, checkpoint: "CP3", actor: input.actor, type: "LOAD_BLOCKED", payload: { status: order.status } });
+        }
+        return new HttpError(
           409,
           "INVALID_TRANSITION",
           order.status === "LOADED"
@@ -84,6 +87,9 @@ export async function attachLoadingPhoto(orderId: string, input: PhotoInput): Pr
       });
       return toLoadingPhoto(photo);
     });
+    // Thrown after the transaction so the LOAD_BLOCKED event is kept.
+    if (outcome instanceof HttpError) throw outcome;
+    return outcome;
   } catch (err) {
     if (written) await unlink(path.join(STORAGE_DIR, written)).catch(() => {}); // no orphan files
     throw err;

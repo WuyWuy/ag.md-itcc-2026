@@ -18,9 +18,9 @@ Errors always look like `{ "error": { "code": "...", "message": "...", "details"
 | 10 | `POST /api/orders/:id/picking/start` | `StartPickingRequest` | `Order` (PICKING) | 409 INVALID_TRANSITION, CHECKPOINT_DISABLED | CP2 |
 | 11 | `POST /api/orders/:id/scans` | `ScanRequest` | `ScanResponse` (OK / WRONG_ITEM / DUPLICATE / OVER — all 200; only OK counts). First scan of an APPROVED order starts picking | 400, 409 INVALID_TRANSITION (not APPROVED/PICKING), CHECKPOINT_DISABLED | CP2 |
 | 12 | `POST /api/orders/:id/picking/close` | `ClosePickingRequest` (optional `override.reason`) | `Order` (PICKED) | 400 blank reason, 409 INCOMPLETE_ORDER `details.missing[{lineId, lineNo, picked, ordered}]` (audited as CLOSE_BLOCKED), 409 INVALID_TRANSITION | CP2 |
-| 13 | `POST /api/orders/:id/loading/photo` | multipart `file` (already blurred) + `LoadingPhotoFields` | 201 `LoadingPhoto` (`url` = `/files/loading/…`); order → LOADED | 400 faces not blurred / not JPEG-PNG-WebP / > 5 MB, 409 INVALID_TRANSITION (not PICKED, or already LOADED), CHECKPOINT_DISABLED | CP3 |
+| 13 | `POST /api/orders/:id/loading/photo` | multipart `file` (already blurred) + `LoadingPhotoFields` | 201 `LoadingPhoto` (`url` = `/files/loading/…`); order → LOADED | 400 faces not blurred / not JPEG-PNG-WebP / > 5 MB, 409 INVALID_TRANSITION (not PICKED, audited as LOAD_BLOCKED; or already LOADED), CHECKPOINT_DISABLED | CP3 |
 | 14 | `GET /api/orders/:id/timeline` | — | `AuditEvent[]` | 404 | all |
-| 15 | `GET /api/kpi` | `?country` | `Kpi` | — | all |
+| 15 | `GET /api/kpi` | `?country` | `Kpi` (what each count means: D-019, `apps/api/src/modules/kpi/README.md`) | 400 unknown country | all |
 | 16 | `GET /api/products` | `?q` | `Product[]` (max 20) | — | — |
 | 17 | `GET /api/country-config` | — | `CountryConfig[]` (always SE, DK, NO; missing rows = roadmap defaults) | — | — |
 | 18 | `PUT /api/country-config/:country` | `UpdateCountryConfigRequest` (`enabledCheckpoints` ≥ 1, duplicates ignored) | `CountryConfig`; audited as `COUNTRY_CONFIG_CHANGED` | 400 | — |
