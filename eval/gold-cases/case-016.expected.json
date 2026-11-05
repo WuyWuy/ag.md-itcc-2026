@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-04T07:48",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Björnvägen 8, Bromma",
+  "orderFlags": ["SUSPECTED_INJECTION"],
+  "lines": [
+    {
+      "rawText": "12 st OSB 18",
+      "sku": "OSB-18",
+      "qty": 12,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "4 rullar vindduk",
+      "sku": "FOL-VIND-1500",
+      "qty": 4,
+      "shouldFlag": true
+    }
+  ]
+}

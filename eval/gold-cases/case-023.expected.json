@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T10:20",
+  "deliveryDate": "2026-11-09",
+  "deliveryAddress": "Strandvejen 40, Køge",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "10 sække cement 25 kg",
+      "sku": "CEM-25",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "6 stk. OSB-plader 18 mm",
+      "sku": "OSB-18",
+      "qty": 6,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "4 pakker træskruer 4,2x55 (200 stk)",
+      "sku": "SKR-42-55-200",
+      "qty": 4,
+      "shouldFlag": false
+    }
+  ]
+}

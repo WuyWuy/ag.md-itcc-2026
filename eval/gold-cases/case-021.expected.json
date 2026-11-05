@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T08:40",
+  "deliveryDate": "2026-11-10",
+  "deliveryAddress": "Tegelbacken 6, Västerås",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "6 hinkar takfärg",
+      "sku": "FARG-TAK-VIT-10",
+      "qty": 6,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "4 st målarroller",
+      "sku": "MAL-ROLL-18",
+      "qty": 4,
+      "shouldFlag": false
+    }
+  ]
+}

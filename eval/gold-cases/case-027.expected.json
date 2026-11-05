@@ -1,0 +1,63 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-06T08:15",
+  "deliveryDate": "2026-11-18",
+  "deliveryAddress": "Kvarnholmsvägen 52, Nacka",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "30 st Läkt 34x70",
+      "sku": "LAKT-34-70-4200",
+      "qty": 30,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "12 st Ytterpanel 22x145",
+      "sku": "PANEL-22-145-5400",
+      "qty": 12,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "1 rulle Underlagspapp",
+      "sku": "TAK-PAPP-UND-15",
+      "qty": 1,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "2 rulle Ytpapp",
+      "sku": "TAK-PAPP-YT-10",
+      "qty": 2,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "4 st Takplåt svart",
+      "sku": "TAK-PLAT-SV-3000",
+      "qty": 4,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "7 burk Träolja 3 l",
+      "sku": "OLJA-TRA-3",
+      "qty": 7,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "9 st Golvlist vit",
+      "sku": "LIST-GOLV-12-56",
+      "qty": 9,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "2 par Arbetshandskar",
+      "sku": "SKYD-HANDSKE-10",
+      "qty": 2,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "3 förp Takskruv 4,8x35",
+      "sku": null,
+      "qty": 3,
+      "shouldFlag": true
+    }
+  ]
+}

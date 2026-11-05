@@ -1,0 +1,45 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-04T11:05",
+  "deliveryDate": "2026-11-05",
+  "deliveryAddress": "Ringvägen 31, Farsta",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "några säckar cement 25 kg",
+      "sku": "CEM-25",
+      "qty": null,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "½ pall gips 13x900x2400",
+      "sku": null,
+      "qty": null,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "1,5 ton sand 0-8",
+      "sku": "SAND-08-LOS",
+      "qty": null,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "ca 20 st regel 45x70 3,6",
+      "sku": "REG-45-70-3600",
+      "qty": 20,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "10-15 st OSB 12",
+      "sku": "OSB-12",
+      "qty": null,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "5 st OSB 18",
+      "sku": "OSB-18",
+      "qty": 5,
+      "shouldFlag": false
+    }
+  ]
+}
