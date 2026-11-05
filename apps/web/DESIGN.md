@@ -12,6 +12,14 @@ colors:
   ok: "oklch(0.5 0.11 155)"
   bad: "oklch(0.52 0.17 27)"
   on-bad: "oklch(1 0 0)"
+  bad-tint: "oklch(0.965 0.025 27)"
+  dup-ink: "oklch(0.5 0.13 50)"
+  dup-tint: "oklch(0.96 0.04 60)"
+  flash-green: "oklch(0.72 0.19 150)"
+  flash-red: "oklch(0.6 0.23 27)"
+  flash-orange: "oklch(0.76 0.17 55)"
+  viewfinder: "oklch(0.18 0.004 260)"
+  on-viewfinder: "oklch(1 0 0)"
   ground: "oklch(0.955 0.004 250)"
   ground-deep: "oklch(0.925 0.005 250)"
   shell: "oklch(0.955 0.004 250)"
@@ -33,6 +41,9 @@ colors:
   dark-ok: "oklch(0.76 0.13 155)"
   dark-bad: "oklch(0.71 0.16 27)"
   dark-on-bad: "oklch(0.2 0.03 27)"
+  dark-bad-tint: "oklch(0.27 0.05 27)"
+  dark-dup-ink: "oklch(0.82 0.13 60)"
+  dark-dup-tint: "oklch(0.28 0.05 55)"
   dark-ground: "oklch(0.165 0.004 260)"
   dark-ground-deep: "oklch(0.225 0.005 260)"
   dark-shell: "oklch(0.165 0.004 260)"
@@ -71,6 +82,17 @@ typography:
     fontSize: "1rem"
     fontWeight: 500
     lineHeight: 1.5
+  scan-count:
+    fontFamily: "'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif"
+    fontSize: "4.5rem"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+  phone-title:
+    fontFamily: "'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 600
+    lineHeight: 1.25
   message:
     fontFamily: "'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
@@ -370,7 +392,9 @@ Translucent ink does the quiet work, and because it is mixed from ink it turns i
 
 **The Roles Not Values Rule.** Components read role tokens and never a literal colour, because Graphite redefines the same names.
 
-Some literals in the build stay fixed across themes and fall outside the system: the shadow colours of the button elevation (`oklch(0.2 0.01 260)` at several opacities, and the primary's `oklch(1 0 0 / 0.14)` top highlight) and the photo outline `oklch(0 0 0 / 0.1)`. `--color-ok-tint` and `--color-bad-tint` are defined and unused.
+**The Scan Flash Rule.** The Pick screen is the one place where green, red and orange fill the whole screen, because a picker has to notice a scan without looking at the phone (D-006). The flash colours are `--color-flash-green`, `--color-flash-red` and `--color-flash-orange`, the same in both themes. Orange means "read twice". It is not the review amber and never stands for an open decision.
+
+Some literals in the build stay fixed across themes and fall outside the system: the shadow colours of the button elevation (`oklch(0.2 0.01 260)` at several opacities, and the primary's `oklch(1 0 0 / 0.14)` top highlight) and the photo outline `oklch(0 0 0 / 0.1)`. `--color-ok-tint` is defined and unused.
 
 ## Typography
 
@@ -389,12 +413,14 @@ The hierarchy leans on weight (400, 500, 600, and 700 for the wordmark) more tha
 - Label (500, 13px) heads table columns and names fields, always in Pencil Grey and sentence case.
 - Button (500, 15px) is the label inside every button.
 - Code (JetBrains Mono, 400, 13px) shows SKUs under product names and in candidate options, and the prompt version.
+- Scan count (600, 4.5rem, line height 1, tracking -0.03em, tabular) is the "18/20" on the Pick screen, sized to read at arm's length. Phone title (600, 22px) is the customer's name above it, which leaves more of a phone screen to the count.
+- Fields on the Pick screen set 16px, because iPhone Safari zooms the whole page when a smaller field takes focus.
 
 ### Named rules
 
 **The Mono For Codes Rule.** JetBrains Mono appears only on machine identifiers: SKUs, EANs and prompt versions. Quantities, dates and counts stay in the grotesk.
 
-**The Tabular Figures Rule.** Numbers that line up in a column or change in place use tabular figures: quantities, line counts, order numbers, delivery dates, match percentages and tab counts.
+**The Tabular Figures Rule.** Numbers that line up in a column or change in place use tabular figures: quantities, line counts, order numbers, delivery dates, match percentages and tab counts. In Schibsted Grotesk the feature also widens periods and colons, so a sentence or a clock time that does not line up with anything stays out of it.
 
 ## Layout
 
@@ -501,6 +527,18 @@ A sheet-coloured 20px panel with the float shadow that closes the draft column. 
 The count is a Number pop-in, and when the last decision closes the status line and its hint change with the transitions-dev Text states swap. The old text lifts 4px out of view with a 2px blur over 150ms, then the new text rises 4px into place, both on ease-in-out.
 
 After a decision the bar becomes a plain sheet. An order a person approved shows a green check and its status, a rejected one shows Rejected in Reject Red with the reason below, and a structured order shows its status in ink with a Lead Grey note and no icon.
+
+### Pick screen
+
+The picker's screen in `src/screens/Pick.tsx`, in a column up to `max-w-xl`. One sheet holds the result panel, the viewfinder and the code field, a second sheet lists the order lines, and a sticky bar with the float shadow holds the whole-order count and Close order. Buttons on this screen stand 45px tall (`h-12`), because the phone is used one-handed on the warehouse floor.
+
+The result panel shows the last scan: an icon and headline, the product name, then the scan count. A good scan stays plain, with a green check. Red and orange results keep their tint (`--color-bad-tint`, `--color-dup-tint`) and ink (`--color-bad`, `--color-dup-ink`) until the next scan, so a picker who looks up late still sees what happened. A short line in the list stays in ink, and a finished line turns green with a check.
+
+Every scan also flashes the whole screen through `.scan-flash`, with `pointer-events: none` so it never blocks a tap. The flash starts at 88% opacity and fades on the smooth-out curve: `--flash-pass` (350ms) for green, `--flash-alert` (900ms) for red and orange, since a picker sees the green one twenty times per order. Under reduced motion each flash lasts 350ms and ends without a fade, because the colour is the signal. The element leaves the page when the animation ends, because iPhone Safari tints its toolbar from a fixed element at the screen edge, even a transparent one. Counts on this screen do not use the Number pop-in, because they change on every scan.
+
+The viewfinder is `--color-viewfinder` with the video on top, white corner marks and a centre line (`.scan-guide`). Until the camera runs, the same area holds the Start scanning button on the ground colour.
+
+Close order stays enabled while the order is short, as a secondary button, because the tap has to reach the API to be logged as a blocked attempt. It turns primary with a check when every counted line is full. A blocked close opens a modal built on the transitions-dev Modal recipe, aligned to the top on phones so the keyboard opens below its buttons. Short lines sit in Amber Wash with their count in Amber Ink, which fits the Open Decision Rule. Below them are an inset reason field and Close with this reason, disabled until the trimmed reason has 5 characters.
 
 ### Number pop-in
 

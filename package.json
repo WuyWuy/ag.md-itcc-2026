@@ -22,7 +22,8 @@
     "dev:web": "npm run dev -w @agmd/web",
     "dev": "npm run dev:api",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "dev:web:phone": "npm run dev:phone -w @agmd/web"
   },
   "devDependencies": {
     "typescript": "^5.8.0"
