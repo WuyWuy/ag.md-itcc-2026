@@ -157,7 +157,7 @@ const table = (s: Summary, t: Summary) => [
 const model = process.env.AI_MODEL ?? "default";
 const md = [
   `# Eval run ${new Date().toISOString()}`,
-  `Model: ${model} · endpoint: ${process.env.AI_BASE_URL ?? "default"} · prompt: cp1-read@v3.1 + cp1-pick@v3b · fast path: ${fastPath} · cache: ${useCache}`,
+  `Model: ${model} · endpoint: ${process.env.AI_BASE_URL ?? "default"} · prompt: cp1-read@v3.2 + cp1-pick@v3b · fast path: ${fastPath} · cache: ${useCache}`,
   `Cases: ${ids.length} (${cases} answered, ${reports.length - cases} failed) · ${all.length} lines`,
   "",
   table(ai, base),

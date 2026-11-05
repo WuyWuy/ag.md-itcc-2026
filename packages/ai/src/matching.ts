@@ -76,6 +76,37 @@ export function matchCandidates(productText: string, catalog: Product[], limit =
     .slice(0, limit);
 }
 
+export interface CodeScan {
+  /** Catalog products named by an EAN-13 or SKU written in the line. */
+  found: Product[];
+  /** Code-looking tokens (13-digit number or SKU-style "ABC-12-3") that are not in the catalog. */
+  unknown: string[];
+}
+
+/** Finds product codes written in a line (tables often have an "Art.nr" column). Plain code, no model. */
+export function scanCodes(text: string, catalog: Product[]): CodeScan {
+  const found = new Map<string, Product>();
+  const unknown: string[] = [];
+  const eans = text.match(/(?<!\d)\d{13}(?!\d)/g) ?? [];
+  const skus = text.match(/\b[A-Za-z]{2,}(?:-[A-Za-z0-9]+)+\b/g) ?? [];
+  for (const e of eans) {
+    const p = catalog.find((x) => x.ean === e);
+    if (p) found.set(p.sku, p);
+    else unknown.push(e);
+  }
+  for (const s of skus) {
+    const p = catalog.find((x) => x.sku.toLowerCase() === s.toLowerCase());
+    if (p) found.set(p.sku, p);
+    else unknown.push(s);
+  }
+  return { found: [...found.values()], unknown };
+}
+
+/** "ca 20", "cirka", "några", "ett par", or a range like "10-15 st": the exact quantity is not known. */
+export function isApproximateQty(rawLine: string): boolean {
+  return /\b(ca|c:a|cirka|circa|ungefär|ungefar|några|nagra|ett par)\b\.?/i.test(rawLine) || /^\s*\d+\s*[-–]\s*\d+\b(?!\s*(mm|cm|m|x))/i.test(rawLine);
+}
+
 /**
  * True when every word and size of the product name appears in the line ("Cement 25 kg" covers the
  * product "Cement 25 kg" but not "Vit cement 25 kg", which has an extra word the customer did not write).

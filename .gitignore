@@ -26,3 +26,7 @@ Thumbs.db
 # Competition case material is confidential: do not commit any PDF.
 # Final deliverables (diagram, journey, journal) go to Google Drive, not here.
 *.pdf
+
+# MediaPipe binaries (see apps/web/public/mediapipe/README.md)
+apps/web/public/mediapipe/wasm/
+apps/web/public/mediapipe/*.tflite

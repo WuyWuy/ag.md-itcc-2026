@@ -5,10 +5,10 @@ import { DraftOrder, TimeOfDay, type LineFlag, type OrderFlag, type Product } fr
 import { z } from "zod";
 import type { ExtractInput, ExtractOptions, ExtractOrder } from "./index";
 import { DEFAULT_BASE_URL, DEFAULT_MODEL, chatJson, type LlmConfig, type UserPart } from "./llm";
-import { coversFullName, matchCandidates } from "./matching";
+import { coversFullName, isApproximateQty, matchCandidates, scanCodes } from "./matching";
 import { checkQuantity, isValidIsoDate, normalizeUnit } from "./rules";
 
-const READ_VERSION = "cp1-read@v3.1";
+const READ_VERSION = "cp1-read@v3.2";
 const PICK_VERSION = "cp1-pick@v3b"; // v3 rules, one batched call per order + fast path
 // Fast path: when one candidate is clearly ahead, match it by code and skip the model for that line.
 const FAST_TOP_SCORE = 0.9;
@@ -158,7 +158,15 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
       const r = batch.results.find((x) => x.line_no === p.idx + 1);
       const shown = shownBy.get(p.idx) ?? [];
       const chosen = r?.code ? shown.find((x) => codeOf(x) === r.code) : undefined;
-      if (r?.decision === "matched" && chosen) decisions.set(p.idx, { kind: "matched", product: chosen });
+      // "matched" while the model itself lists more than one fitting product = it is really ambiguous.
+      // Same when another candidate has the same search score as the chosen one and the line does not spell out
+      // the chosen product's whole name ("2 primer" fits both a paint primer and a wet-room primer).
+      const chosenScore = p.candidates.find((c) => c.sku === chosen?.sku)?.score ?? 0;
+      const tied = chosen
+        ? p.candidates.some((c) => c.sku !== chosen.sku && c.score >= chosenScore) && !coversFullName(p.line.product_text, chosen.nameSv)
+        : false;
+      const multiFit = (r?.fitting_codes.length ?? 0) > 1 || tied;
+      if (r?.decision === "matched" && chosen && !multiFit) decisions.set(p.idx, { kind: "matched", product: chosen });
       else if (r?.decision === "no_match" && r.code === null) decisions.set(p.idx, { kind: "none" });
       else {
         // Ambiguous: if exactly one of the fitting products is sold in the unit the customer wrote
@@ -180,13 +188,23 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
     if (injected) flags.add("SUSPECTED_INJECTION");
     if (read.photo_blurry) flags.add("ILLEGIBLE"); // blurry photo: a person must check every line, even if the model read it
 
-    const d = decisions.get(idx) ?? { kind: "ambiguous" };
+    let d: Decision = decisions.get(idx) ?? { kind: "ambiguous" };
+    // Cross-check any EAN/SKU written in the line against the product we chose (code, not model).
+    const codes = scanCodes(`${line.raw_line} ${line.product_text}`, options.catalog);
+    if (codes.unknown.length > 0) {
+      flags.add("UNKNOWN_SKU");
+      d = { kind: "ambiguous" };
+    } else if (d.kind === "matched" && codes.found.length > 0 && !codes.found.some((c) => c.sku === (d as { product: Product }).product.sku)) {
+      flags.add("UNKNOWN_SKU"); // the written code and the description point at different products
+      d = { kind: "ambiguous" };
+    }
     const matched = d.kind === "matched" ? d.product : null;
     if (d.kind === "none") flags.add("NO_MATCH");
     if (d.kind === "ambiguous") flags.add("AMBIGUOUS_MATCH");
 
     const unit = normalizeUnit(line.unit_raw);
     const qtyCheck = checkQuantity(line.quantity);
+    if (isApproximateQty(line.raw_line)) qtyCheck.flags.push("QTY_OUT_OF_RANGE");
     qtyCheck.flags.forEach((f) => flags.add(f));
     if (unit === "pall") flags.add("UNIT_MISMATCH"); // code decides, not the model
     if (matched && unit && unit !== matched.unit) flags.add("UNIT_MISMATCH");
