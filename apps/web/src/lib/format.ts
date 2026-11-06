@@ -7,6 +7,11 @@ export function clock(iso: string, country: Country, locale: string) {
   return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: TZ[country] }).format(new Date(iso))
 }
 
+/** "5 Nov", in the depot's time zone. */
+export function shortDay(iso: string, country: Country, locale: string) {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: TZ[country] }).format(new Date(iso))
+}
+
 export function received(iso: string, country: Country, locale: string, yesterdayWord: string, today = new Date()) {
   const fmt = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ[country] }).format(d)
   const day = fmt(new Date(iso))
