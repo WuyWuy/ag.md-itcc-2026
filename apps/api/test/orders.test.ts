@@ -100,7 +100,7 @@ test("PATCH line: a person fixing a flagged line clears the flag, and an unknown
   const fixed = assertOk(await patch(url, { sku: "CEM-25", actor: anna }));
   assert.deepEqual(fixed.flags, []);
   assert.equal(fixed.needsReview, false);
-  assert.ok(assertOk(await patch(url, { qty: null, actor: anna })).flags.includes("QTY_OUT_OF_RANGE"));
+  assert.ok(assertOk(await patch(url, { qty: null, actor: anna })).flags.includes("MISSING_QTY"));
   assertError(await post(`/api/orders/${draft.id}/approve`, { actor: anna }), 409, "INVALID_TRANSITION");
 });
 

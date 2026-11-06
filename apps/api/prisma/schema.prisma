@@ -50,6 +50,8 @@ enum LineFlag {
   UNKNOWN_SKU // rule: SKU does not exist
   UNIT_MISMATCH // rule: unit differs from catalog unit
   QTY_OUT_OF_RANGE // rule: quantity outside threshold
+  MISSING_QTY // no quantity written
+  NON_INTEGER_QTY // quantity is not a whole number (e.g. half a pallet)
   SUSPECTED_INJECTION // text looks like instructions to the AI
 }
 
@@ -57,6 +59,7 @@ enum OrderFlag {
   MISSING_DELIVERY_DATE
   MISSING_DELIVERY_ADDRESS
   SUSPECTED_INJECTION
+  NOT_AN_ORDER // the message holds no product order (question, invoice, unrelated photo)
 }
 
 enum ScanResult {

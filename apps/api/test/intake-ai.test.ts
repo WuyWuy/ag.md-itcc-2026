@@ -60,7 +60,7 @@ test("text: the rules run on the AI's answer", async () => {
   assert.deepEqual(order.flags, ["MISSING_DELIVERY_DATE", "MISSING_DELIVERY_ADDRESS"]);
   assert.ok(order.lines[0].flags.includes("QTY_OUT_OF_RANGE"));
   assert.ok(order.lines[1].flags.includes("NO_MATCH"));
-  assert.ok(order.lines[1].flags.includes("QTY_OUT_OF_RANGE"));
+  assert.ok(order.lines[1].flags.includes("MISSING_QTY"));
 });
 
 test("text: instructions hidden in a message are flagged on the order and on every line", async () => {
@@ -165,3 +165,14 @@ async function fetchOrders() {
   const res = await fetch(`${API}/api/orders`);
   return { status: res.status, body: await res.json() };
 }
+
+test("text: a message with no order is flagged NOT_AN_ORDER and an empty order cannot be approved", async () => {
+  await setModel("ok", {
+    read: readAnswer([], { order_flags: ["not_an_order"], order_flag_notes: ["Asks a question, no products."] }),
+    pick: { results: [] },
+  });
+  const order = assertOk(await post("/api/intake/text", text()), 201);
+  assert.ok(order.flags.includes("NOT_AN_ORDER"));
+  assert.equal(order.lines.length, 0);
+  assertError(await post(`/api/orders/${order.id}/approve`, { actor: anna }), 409, "INVALID_TRANSITION");
+});

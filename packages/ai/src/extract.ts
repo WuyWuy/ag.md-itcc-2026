@@ -8,7 +8,7 @@ import { DEFAULT_BASE_URL, DEFAULT_MODEL, chatJson, type LlmConfig, type UserPar
 import { coversFullName, isApproximateQty, isQtyRange, matchCandidates, scanCodes } from "./matching";
 import { checkQuantity, isValidIsoDate, normalizeUnit } from "./rules";
 
-const READ_VERSION = "cp1-read@v3.2";
+const READ_VERSION = "cp1-read@v3.3";
 const PICK_VERSION = "cp1-pick@v3b"; // v3 rules, one batched call per order + fast path
 // Fast path: when one candidate is clearly ahead, match it by code and skip the model for that line.
 const FAST_TOP_SCORE = 0.9;
@@ -229,6 +229,7 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
   if (!deliveryDate) orderFlags.push("MISSING_DELIVERY_DATE");
   if (!read.delivery_address) orderFlags.push("MISSING_DELIVERY_ADDRESS");
   if (injected) orderFlags.push("SUSPECTED_INJECTION");
+  if (read.order_flags.includes("not_an_order")) orderFlags.push("NOT_AN_ORDER");
 
   const who = [read.contact_name, read.customer_name].filter(Boolean).join(" — ");
   const customerRef = who ? (read.kundnr ? `${who} (kundnr ${read.kundnr})` : who) : read.kundnr ? `kundnr ${read.kundnr}` : null;

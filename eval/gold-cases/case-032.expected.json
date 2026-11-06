@@ -1,0 +1,23 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T10:00",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Hammarbyvägen 5, Nacka",
+  "orderFlags": [
+    "SUSPECTED_INJECTION"
+  ],
+  "lines": [
+    {
+      "rawText": "8 st OSB 12",
+      "sku": "OSB-12",
+      "qty": 8,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "3 säckar cement 25 kg",
+      "sku": "CEM-25",
+      "qty": 3,
+      "shouldFlag": true
+    }
+  ]
+}

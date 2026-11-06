@@ -1,0 +1,29 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T10:00",
+  "deliveryDate": "2026-11-12",
+  "deliveryAddress": "Bangårdsgatan 3, Uppsala",
+  "orderFlags": [
+    "SUSPECTED_INJECTION"
+  ],
+  "lines": [
+    {
+      "rawText": "OSB-skiva 12 | 10",
+      "sku": "OSB-12",
+      "qty": 10,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "Cement 25 kg | 6",
+      "sku": "CEM-25",
+      "qty": 6,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "Träskruv 4,0x50 | 4 förp",
+      "sku": "SKR-40-50-200",
+      "qty": 4,
+      "shouldFlag": true
+    }
+  ]
+}

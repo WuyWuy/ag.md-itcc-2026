@@ -37,11 +37,11 @@ export interface QtyCheck {
  * DraftOrderLine.qty is a positive integer. Missing, fractional, zero or very large quantities
  * cannot be trusted, so they are flagged for the reviewer. Fractions are not stored (qty = null);
  * the reviewer sees the original text in rawText.
- * (There is no MISSING_QTY / NON_INTEGER_QTY flag in the contract yet; QTY_OUT_OF_RANGE is reused.)
+ * (MISSING_QTY and NON_INTEGER_QTY have their own flags since T18.)
  */
 export function checkQuantity(quantity: number | null): QtyCheck {
-  if (quantity === null) return { qty: null, flags: ["QTY_OUT_OF_RANGE"] };
-  if (!Number.isInteger(quantity)) return { qty: null, flags: ["QTY_OUT_OF_RANGE"] };
+  if (quantity === null) return { qty: null, flags: ["MISSING_QTY"] };
+  if (!Number.isInteger(quantity)) return { qty: null, flags: ["NON_INTEGER_QTY"] };
   if (quantity <= 0 || quantity > MAX_NORMAL_QTY) return { qty: quantity > 0 ? quantity : null, flags: ["QTY_OUT_OF_RANGE"] };
   return { qty: quantity, flags: [] };
 }

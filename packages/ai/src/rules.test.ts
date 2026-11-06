@@ -23,8 +23,10 @@ test("checkQuantity: a normal whole number passes, including both ends of the ra
   assert.deepEqual(checkQuantity(500), { qty: 500, flags: [] });
 });
 
-test("checkQuantity: a missing, fractional, zero or negative quantity is not stored and is flagged", () => {
-  for (const q of [null, 2.5, 0, -3]) {
+test("checkQuantity: a missing quantity gets MISSING_QTY, a fraction NON_INTEGER_QTY, zero or negative QTY_OUT_OF_RANGE", () => {
+  assert.deepEqual(checkQuantity(null), { qty: null, flags: ["MISSING_QTY"] });
+  assert.deepEqual(checkQuantity(2.5), { qty: null, flags: ["NON_INTEGER_QTY"] });
+  for (const q of [0, -3]) {
     assert.deepEqual(checkQuantity(q), { qty: null, flags: ["QTY_OUT_OF_RANGE"] }, String(q));
   }
 });

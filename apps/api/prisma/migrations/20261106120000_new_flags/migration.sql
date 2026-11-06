@@ -1,0 +1,6 @@
+-- AlterEnum
+ALTER TYPE "LineFlag" ADD VALUE 'MISSING_QTY';
+ALTER TYPE "LineFlag" ADD VALUE 'NON_INTEGER_QTY';
+
+-- AlterEnum
+ALTER TYPE "OrderFlag" ADD VALUE 'NOT_AN_ORDER';

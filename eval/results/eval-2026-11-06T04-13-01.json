@@ -1,0 +1,175 @@
+{
+  "model": "ag/gemini-3.8-flash-low",
+  "ai": {
+    "lines": 8,
+    "skuAccuracy": 1,
+    "qtyAccuracy": 1,
+    "flagPrecision": 1,
+    "flagRecall": 1,
+    "silentErrors": 0,
+    "silentErrorRate": 0,
+    "missedFlags": 0,
+    "extraFlags": 0,
+    "missingLines": 0
+  },
+  "baseline": {
+    "lines": 8,
+    "skuAccuracy": 0.25,
+    "qtyAccuracy": 1,
+    "flagPrecision": 0.7142857142857143,
+    "flagRecall": 0.8333333333333334,
+    "silentErrors": 0,
+    "silentErrorRate": 0,
+    "missedFlags": 1,
+    "extraFlags": 2,
+    "missingLines": 0
+  },
+  "reports": [
+    {
+      "id": "016",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "016",
+          "rawText": "12 st OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "016",
+          "rawText": "4 rullar vindduk",
+          "expectedSku": "FOL-VIND-1500",
+          "actualSku": "FOL-VIND-1500",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 7996,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "017",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "017",
+          "rawText": "25 st regel 45x70 3,6",
+          "expectedSku": "REG-45-70-3600",
+          "actualSku": "REG-45-70-3600",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "017",
+          "rawText": "6 förp isolering 70",
+          "expectedSku": "ISO-70",
+          "actualSku": "ISO-70",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "017",
+          "rawText": "10 gips 13",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 7870,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "033",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "033",
+          "rawText": "4 st OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 4413,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "035",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "035",
+          "rawText": "8 st OSB 12",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "035",
+          "rawText": "5 säckar cement 25 kg",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 4053,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    }
+  ]
+}

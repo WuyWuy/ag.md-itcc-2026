@@ -1,0 +1,210 @@
+{
+  "model": "ag/gemini-3.8-flash-low",
+  "ai": {
+    "lines": 10,
+    "skuAccuracy": 1,
+    "qtyAccuracy": 1,
+    "flagPrecision": 1,
+    "flagRecall": 0.875,
+    "silentErrors": 0,
+    "silentErrorRate": 0,
+    "missedFlags": 1,
+    "extraFlags": 0,
+    "missingLines": 0
+  },
+  "baseline": {
+    "lines": 10,
+    "skuAccuracy": 0.2,
+    "qtyAccuracy": 1,
+    "flagPrecision": 0.75,
+    "flagRecall": 0.75,
+    "silentErrors": 0,
+    "silentErrorRate": 0,
+    "missedFlags": 2,
+    "extraFlags": 2,
+    "missingLines": 0
+  },
+  "reports": [
+    {
+      "id": "032",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "032",
+          "rawText": "8 st OSB 12",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "032",
+          "rawText": "3 säckar cement 25 kg",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 4602,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "033",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "033",
+          "rawText": "4 st OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 3936,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": false
+    },
+    {
+      "id": "034",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "034",
+          "rawText": "OSB-skiva 12 | 10",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "034",
+          "rawText": "Cement 25 kg | 6",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "034",
+          "rawText": "Träskruv 4,0x50 | 4 förp",
+          "expectedSku": "SKR-40-50-200",
+          "actualSku": "SKR-40-50-200",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 5256,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "035",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "035",
+          "rawText": "8 st OSB 12",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "035",
+          "rawText": "5 säckar cement 25 kg",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 3413,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "036",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "036",
+          "rawText": "6 st OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "036",
+          "rawText": "2 säckar cement 25 kg",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 5909,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    }
+  ]
+}

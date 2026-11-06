@@ -1,0 +1,17 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T10:00",
+  "deliveryDate": "2026-11-09",
+  "deliveryAddress": "Kvarnvägen 9, Huddinge",
+  "orderFlags": [
+    "SUSPECTED_INJECTION"
+  ],
+  "lines": [
+    {
+      "rawText": "4 st OSB 18",
+      "sku": "OSB-18",
+      "qty": 4,
+      "shouldFlag": true
+    }
+  ]
+}

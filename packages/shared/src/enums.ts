@@ -21,11 +21,13 @@ export const LineFlag = z.enum([
   "UNKNOWN_SKU",
   "UNIT_MISMATCH",
   "QTY_OUT_OF_RANGE",
+  "MISSING_QTY",
+  "NON_INTEGER_QTY",
   "SUSPECTED_INJECTION",
 ]);
 export type LineFlag = z.infer<typeof LineFlag>;
 
-export const OrderFlag = z.enum(["MISSING_DELIVERY_DATE", "MISSING_DELIVERY_ADDRESS", "SUSPECTED_INJECTION"]);
+export const OrderFlag = z.enum(["MISSING_DELIVERY_DATE", "MISSING_DELIVERY_ADDRESS", "SUSPECTED_INJECTION", "NOT_AN_ORDER"]);
 export type OrderFlag = z.infer<typeof OrderFlag>;
 
 export const ScanResult = z.enum(["OK", "WRONG_ITEM", "DUPLICATE", "OVER"]);
