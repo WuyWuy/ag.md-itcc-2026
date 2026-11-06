@@ -1,7 +1,7 @@
 import type { Actor, Country, DraftOrder, LineAiValue, SourceMessage } from "@agmd/shared";
 import { prisma } from "../../lib/prisma";
 import { writeAudit } from "../audit/service";
-import { checkLine, checkOrder, mergeFlags } from "../rules/service";
+import { checkLine, checkOrder, dropRedundantQtyFlags, mergeFlags } from "../rules/service";
 import { loadOrder } from "../orders/service";
 
 // Turns the AI's draft into a stored DRAFT order. The AI never approves: every AI order waits for a
@@ -39,7 +39,7 @@ export async function saveAiDraft(
               productId: product?.id ?? null,
               qty: l.qty,
               unit,
-              flags: mergeFlags(l.flags, checkLine({ product, skuGivenButUnknown: false, qty: l.qty, unit })),
+              flags: dropRedundantQtyFlags(mergeFlags(l.flags, checkLine({ product, skuGivenButUnknown: false, qty: l.qty, unit }))),
               aiValue,
             };
           }),

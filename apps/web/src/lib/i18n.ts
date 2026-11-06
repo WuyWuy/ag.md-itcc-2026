@@ -130,6 +130,7 @@ const en = {
     MISSING_DELIVERY_DATE: 'No delivery date in the message.',
     MISSING_DELIVERY_ADDRESS: 'No full delivery address in the message.',
     SUSPECTED_INJECTION: 'The message contains instructions to the system.',
+    NOT_AN_ORDER: 'This message does not look like an order. Reject it or write the lines yourself.',
   } as Record<OrderFlag, string>,
   lineFlag: {
     NO_MATCH: 'No product in the catalogue matches. Choose one.',
@@ -138,6 +139,8 @@ const en = {
     UNKNOWN_SKU: 'That product code is not in the catalogue. Choose a product.',
     UNIT_MISMATCH: 'The unit written does not match how this product is sold. Check the quantity.',
     QTY_OUT_OF_RANGE: 'This quantity is unusual for this customer. Confirm it.',
+    MISSING_QTY: 'No quantity was written. Enter it.',
+    NON_INTEGER_QTY: 'The quantity is not a whole number (for example half a pallet). Enter the number of units.',
     SUSPECTED_INJECTION: 'This line contains instructions to the system, not an order. Remove or rewrite it.',
   } as Record<LineFlag, string>,
   productForLine: (n: number) => `Product for line ${n}`,
@@ -343,6 +346,7 @@ const sv: Dict = {
     MISSING_DELIVERY_DATE: 'Inget leveransdatum i meddelandet.',
     MISSING_DELIVERY_ADDRESS: 'Ingen fullständig leveransadress i meddelandet.',
     SUSPECTED_INJECTION: 'Meddelandet innehåller instruktioner till systemet.',
+    NOT_AN_ORDER: 'Meddelandet ser inte ut som en beställning. Avvisa det eller skriv raderna själv.',
   },
   lineFlag: {
     NO_MATCH: 'Ingen artikel i sortimentet matchar. Välj en.',
@@ -351,6 +355,8 @@ const sv: Dict = {
     UNKNOWN_SKU: 'Artikelnumret finns inte i sortimentet. Välj en artikel.',
     UNIT_MISMATCH: 'Enheten stämmer inte med hur artikeln säljs. Kontrollera antalet.',
     QTY_OUT_OF_RANGE: 'Antalet är ovanligt för den här kunden. Bekräfta det.',
+    MISSING_QTY: 'Inget antal angavs. Fyll i det.',
+    NON_INTEGER_QTY: 'Antalet är inte ett heltal (till exempel en halv pall). Ange antal enheter.',
     SUSPECTED_INJECTION: 'Raden innehåller instruktioner till systemet, inte en beställning. Ta bort eller skriv om den.',
   },
   productForLine: (n: number) => `Artikel för rad ${n}`,

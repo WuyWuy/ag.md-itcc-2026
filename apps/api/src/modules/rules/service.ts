@@ -41,7 +41,8 @@ export function checkLine(line: LineRuleInput): LineFlag[] {
   if (line.product && line.unit && normalizeUnit(line.unit) !== normalizeUnit(line.product.unit)) {
     flags.push("UNIT_MISMATCH");
   }
-  if (line.qty === null || line.qty < QTY_RANGE.min || line.qty > QTY_RANGE.max) flags.push("QTY_OUT_OF_RANGE");
+  if (line.qty === null) flags.push("MISSING_QTY");
+  else if (line.qty < QTY_RANGE.min || line.qty > QTY_RANGE.max) flags.push("QTY_OUT_OF_RANGE");
   return flags;
 }
 
@@ -52,6 +53,11 @@ export function checkOrder(order: OrderRuleInput): OrderFlag[] {
   if (!order.deliveryDate) flags.push("MISSING_DELIVERY_DATE");
   if (!order.deliveryAddress?.trim()) flags.push("MISSING_DELIVERY_ADDRESS");
   return flags;
+}
+
+/** A quantity that is not a whole number already has its own flag; do not also say it is "missing". */
+export function dropRedundantQtyFlags(flags: LineFlag[]): LineFlag[] {
+  return flags.includes("NON_INTEGER_QTY") ? flags.filter((f) => f !== "MISSING_QTY") : flags;
 }
 
 /** Keeps the order of `a`, adds anything new from `b`. Used to merge AI flags with rule flags. */

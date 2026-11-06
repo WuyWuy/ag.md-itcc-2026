@@ -101,7 +101,7 @@ export async function editOrder(orderId: string, body: EditOrderRequest) {
       });
     }
     const flags = mergeFlags(
-      order.flags.filter((f) => f === "SUSPECTED_INJECTION"),
+      order.flags.filter((f) => f === "SUSPECTED_INJECTION" || f === "NOT_AN_ORDER"),
       checkOrder(after),
     );
     await tx.order.update({
@@ -185,6 +185,9 @@ export async function approveOrder(orderId: string, actor: Actor) {
   return prisma.$transaction(async (tx) => {
     const order = await loadOrder(tx, orderId);
     const blocked = unpickableLines(order);
+    if (order.status === "DRAFT" && order.lines.length === 0) {
+      throw new HttpError(409, "INVALID_TRANSITION", "An order with no lines cannot be approved", { lines: [] });
+    }
     if (order.status === "DRAFT" && blocked.length > 0) {
       throw new HttpError(409, "INVALID_TRANSITION", "Every line needs a product and a quantity before approval", {
         lines: blocked,

@@ -229,6 +229,7 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
   if (!deliveryDate) orderFlags.push("MISSING_DELIVERY_DATE");
   if (!read.delivery_address) orderFlags.push("MISSING_DELIVERY_ADDRESS");
   if (injected) orderFlags.push("SUSPECTED_INJECTION");
+  if (read.order_flags.includes("not_an_order")) orderFlags.push("NOT_AN_ORDER");
 
   const who = [read.contact_name, read.customer_name].filter(Boolean).join(" — ");
   const customerRef = who ? (read.kundnr ? `${who} (kundnr ${read.kundnr})` : who) : read.kundnr ? `kundnr ${read.kundnr}` : null;

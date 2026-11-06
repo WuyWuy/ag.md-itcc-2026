@@ -31,7 +31,7 @@ test("qty outside range or missing", () => {
   const base = { product: cement, skuGivenButUnknown: false, unit: "säck" };
   assert.deepEqual(checkLine({ ...base, qty: QTY_RANGE.max + 1 }), ["QTY_OUT_OF_RANGE"]);
   assert.deepEqual(checkLine({ ...base, qty: 0 }), ["QTY_OUT_OF_RANGE"]);
-  assert.deepEqual(checkLine({ ...base, qty: null }), ["QTY_OUT_OF_RANGE"]);
+  assert.deepEqual(checkLine({ ...base, qty: null }), ["MISSING_QTY"]);
   assert.deepEqual(checkLine({ ...base, qty: QTY_RANGE.max }), []);
 });
 
