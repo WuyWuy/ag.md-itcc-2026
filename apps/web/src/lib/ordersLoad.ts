@@ -77,6 +77,12 @@ export async function loadOrders(
   }
 }
 
+/** Settles when `work` does, but not before `ms` have passed. */
+export async function atLeast<T>(work: Promise<T>, ms: number): Promise<T> {
+  const [result] = await Promise.all([work, new Promise((resolve) => setTimeout(resolve, ms))])
+  return result
+}
+
 /**
  * Loads overlap, because the lists poll and a slow one can outlast the next. Each load asks for a ticket when it
  * starts and checks it when it ends. An answer is dropped only once a newer one has been used, so a slow network that

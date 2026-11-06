@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ApiRequestError } from './api.ts'
-import { createLoadTickets, loadFailureOf, loadOrders, loadView, type LoadProgress } from './ordersLoad.ts'
+import { atLeast, createLoadTickets, loadFailureOf, loadOrders, loadView, type LoadProgress } from './ordersLoad.ts'
 
 const firstLoad: LoadProgress = { loaded: false, loadFailure: null }
 const worked: LoadProgress = { loaded: true, loadFailure: null }
@@ -103,6 +103,20 @@ test('an order that is not an order is unreadable, instead of crashing the scree
 test('a request that never answers ends as unreachable', async () => {
   const result = await loadOrders(() => new Promise(() => {}), 5)
   assert.deepEqual(result, { loadFailure: 'unreachable' })
+})
+
+// ---------- Try again ----------
+
+test('a quick answer still waits for the minimum time, so "Trying…" can be read', async () => {
+  const start = Date.now()
+  assert.equal(await atLeast(Promise.resolve('done'), 40), 'done')
+  assert.ok(Date.now() - start >= 35)
+})
+
+test('a slow answer is not delayed further', async () => {
+  const start = Date.now()
+  await atLeast(new Promise((resolve) => setTimeout(resolve, 60)), 10)
+  assert.ok(Date.now() - start < 200)
 })
 
 // ---------- Loads that overlap ----------

@@ -3,12 +3,16 @@ import { ArrowLeft } from 'lucide-react'
 import { Button, cx, Sheet, Swap } from './ui'
 import { actions, useStore } from '../data/store'
 import { useT, type Dict } from '../lib/i18n'
-import type { LoadFailure } from '../lib/ordersLoad'
+import { atLeast, type LoadFailure } from '../lib/ordersLoad'
 
 // What the screens built on the order store show while it loads and when it fails. The look is the Overview's and the
 // Timeline's: .t-skel-bar placeholders, a title in Reject Red in a sheet, a full page for one order, and Try again.
 
 const failureText = (failure: LoadFailure, t: Dict) => (failure === 'unreadable' ? t.unexpectedData : t.loadFailure[failure])
+
+// With the API off the failure comes back within milliseconds, and the press would seem to do nothing. The text swap
+// takes about 300 ms of this, which leaves "Trying…" on screen long enough to read.
+const MIN_BUSY_MS = 700
 
 /** `phone`: 45px tall, like every other action on the warehouse screens. */
 function RetryButton({ phone, className }: { phone?: boolean; className?: string }) {
@@ -16,7 +20,7 @@ function RetryButton({ phone, className }: { phone?: boolean; className?: string
   const [busy, setBusy] = useState(false)
   const retry = () => {
     setBusy(true)
-    void actions.reload().finally(() => setBusy(false))
+    void atLeast(actions.reload(), MIN_BUSY_MS).finally(() => setBusy(false))
   }
   return (
     <Button

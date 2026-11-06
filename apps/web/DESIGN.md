@@ -615,7 +615,7 @@ A failed load with nothing to show gets the same treatment as the Overview's num
 
 These states carry no amber, because nobody has a decision to make, and no toast, because a list's 5-second poll would repeat it. A load with no answer becomes a failure after 15 seconds.
 
-Try again changes to "Trying…" through the Text states swap and stays disabled until the answer comes back. Its minimum width holds both labels in both languages, and on the Pick and Load screens it stands 45px tall. A list that polls also recovers without the button.
+Try again changes to "Trying…" through the Text states swap and stays disabled until the answer comes back, for at least 700 ms, because a failure with the API off returns within milliseconds and the press would seem to do nothing. Its minimum width holds both labels in both languages, and on the Pick and Load screens it stands 45px tall. A list that polls also recovers without the button.
 
 ### Number pop-in
 
