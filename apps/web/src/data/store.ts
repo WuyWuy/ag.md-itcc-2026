@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { mockCountryConfigs, type Country, type CountryConfig, type Order, type OrderLine, type OrderSummary, type Role, type ScanResponse } from '@agmd/shared'
+import { mockCountryConfigs, type Country, type CountryConfig, type LoadingPhoto, type Order, type OrderLine, type OrderSummary, type Role, type ScanResponse } from '@agmd/shared'
 import { showToast } from '../components/ui'
 import { api, ApiRequestError } from '../lib/api'
+import type { PreparedPhoto } from '../lib/loadPhoto'
 import type { ManualFields } from '../lib/manualOrder'
 import { DEPOTS, type DemoOrder, type SourceMessage } from './demo'
 
@@ -18,6 +19,9 @@ export const PEOPLE: Person[] = [
 ]
 
 const PERSON_KEY = 'agmd.person'
+
+// A dropped warehouse Wi-Fi can leave a request hanging for minutes. A send that really arrived answers 409 on retry.
+const UPLOAD_TIMEOUT_MS = 30_000
 
 // Remembered per device: the phone stays Johan and the laptop stays Anna across reloads.
 const savedPerson = (): Person => {
@@ -233,6 +237,32 @@ export const actions = {
     }
   },
 
+  /**
+   * POST /api/orders/:id/loading/photo. Takes a PreparedPhoto, never the camera's file (see createPhotoFlow).
+   * Throws when the API refuses or cannot be reached, because the Load screen has to say what happened to the photo.
+   */
+  async attachLoadingPhoto(orderId: string, photo: PreparedPhoto) {
+    const form = new FormData()
+    form.append('file', photo.blob, 'pallet.jpg')
+    form.append('actor', JSON.stringify(actor()))
+    form.append('facesDetected', String(photo.facesDetected))
+    form.append('blurred', String(photo.blurred))
+    let res: Response
+    try {
+      res = await fetch(`/api/orders/${orderId}/loading/photo`, {
+        method: 'POST',
+        body: form,
+        signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      })
+    } catch {
+      throw new ApiRequestError(0, 'NETWORK', 'Cannot reach the API.')
+    }
+    if (!res.ok) throw await intakeError(res)
+    const saved = (await res.json()) as LoadingPhoto
+    await reloadOrder(orderId).catch(() => {}) // the photo is saved either way, and the next reload catches up
+    return saved
+  },
+
   /** POST /api/intake/text (SMS/email text) or /api/intake/image (photo). Needs the AI pipeline in the API. */
   async intake(source: Exclude<SourceMessage, { kind: 'structured' }>, label: string, file?: File) {
     const id = `incoming_${Date.now()}`
@@ -296,7 +326,7 @@ export const actions = {
 async function intakeError(res: Response) {
   const json = await res.json().catch(() => null)
   const e = json?.error
-  return new ApiRequestError(res.status, e?.code ?? 'INTERNAL', e?.message ?? `HTTP ${res.status}`)
+  return new ApiRequestError(res.status, e?.code ?? 'INTERNAL', e?.message ?? `HTTP ${res.status}`, e?.details)
 }
 
 export const openDecisions = (o: DemoOrder) =>
