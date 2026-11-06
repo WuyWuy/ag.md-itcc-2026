@@ -98,6 +98,18 @@ test("the model is down: 503 after one retry, and no order is created", async ()
   assert.equal(assertOk(await fetchOrders()).length, before);
 });
 
+test("the model hangs: each call times out, then 503 after one retry, and no order is created", async () => {
+  await setModel("hang");
+  const before = assertOk(await fetchOrders()).length;
+  const started = Date.now();
+  const res = await post("/api/intake/text", text());
+  assert.ok(Date.now() - started < 15_000, "AI_TIMEOUT_MS must reach the model call"); // test-api.ts sets 2 s per call
+  assertError(res, 503, "AI_UNAVAILABLE");
+  assert.match(res.body.error.message, /enter it manually/);
+  assert.deepEqual(await modelCalls(), ["cp1_read", "cp1_read"]);
+  assert.equal(assertOk(await fetchOrders()).length, before);
+});
+
 test("the model rejects the key: 503 with a message that says so", async () => {
   await setModel("rejected");
   const res = await post("/api/intake/text", text());

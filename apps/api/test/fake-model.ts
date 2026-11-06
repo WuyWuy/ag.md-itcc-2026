@@ -2,7 +2,7 @@
 // Tests choose how it behaves and read how often it was called through POST/GET /__control.
 import { createServer, type IncomingMessage } from "node:http";
 
-export type ModelMode = "ok" | "down" | "rejected" | "garbage";
+export type ModelMode = "ok" | "down" | "hang" | "rejected" | "garbage";
 type Script = { mode: ModelMode; read?: unknown; pick?: unknown };
 
 const readBody = async (req: IncomingMessage) => {
@@ -32,6 +32,7 @@ export async function startFakeModel(port: number) {
 
     const name = (JSON.parse(body) as { response_format?: { json_schema?: { name?: string } } }).response_format?.json_schema?.name ?? "unknown";
     calls.push(name);
+    if (script.mode === "hang") return; // never answers: the API has to give up by itself
     if (script.mode === "down") return send(500, { error: { message: "fake model is down" } });
     if (script.mode === "rejected") return send(401, { error: { message: "invalid_api_key" } });
     const content = script.mode === "garbage" ? "this is not JSON" : JSON.stringify(name === "cp1_read" ? script.read : script.pick);
@@ -41,6 +42,10 @@ export async function startFakeModel(port: number) {
   await new Promise<void>((resolve) => server.listen(port, resolve));
   return {
     url: `http://localhost:${port}`,
-    close: () => new Promise((resolve) => server.close(resolve)),
+    close: () =>
+      new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections();
+      }),
   };
 }

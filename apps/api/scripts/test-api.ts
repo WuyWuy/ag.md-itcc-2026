@@ -22,7 +22,7 @@ async function main() {
       {
         dbName: "agmd_api_test",
         port: API_PORT,
-        env: { AI_API_KEY: "fake-key", GEMINI_API_KEY: "", AI_BASE_URL: `${model.url}/v1`, AI_MODEL: "fake-model", SIMULATED_ERP_DK_DOWN: "0", ERP_DK_API_URL: `http://localhost:${API_PORT}/simulated/erp-dk` },
+        env: { AI_API_KEY: "fake-key", GEMINI_API_KEY: "", AI_BASE_URL: `${model.url}/v1`, AI_MODEL: "fake-model", AI_TIMEOUT_MS: "2000", SIMULATED_ERP_DK_DOWN: "0", ERP_DK_API_URL: `http://localhost:${API_PORT}/simulated/erp-dk` },
       },
       async (api) => {
         // One file at a time: the tests share one database, and some change a country's settings.

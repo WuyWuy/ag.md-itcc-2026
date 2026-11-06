@@ -94,6 +94,7 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
   const cfg: LlmConfig = {
     apiKey: options.apiKey,
     baseUrl: options.baseUrl ?? DEFAULT_BASE_URL,
+    timeoutMs: options.timeoutMs,
     model: options.model ?? DEFAULT_MODEL,
   };
   const receivedAt = options.receivedAt ?? new Date().toISOString().slice(0, 16);
