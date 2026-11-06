@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import type { Country, Order, OrderLine, OrderSummary, Role } from '@agmd/shared'
+import { mockCountryConfigs, type Country, type CountryConfig, type Order, type OrderLine, type OrderSummary, type Role, type ScanResponse } from '@agmd/shared'
 import { showToast } from '../components/ui'
 import { api, ApiRequestError } from '../lib/api'
+import type { ManualFields } from '../lib/manualOrder'
 import { DEPOTS, type DemoOrder, type SourceMessage } from './demo'
 
 // App state backed by the real API (apps/api). Each action calls one endpoint in @agmd/shared's ENDPOINTS,
@@ -16,13 +17,35 @@ export const PEOPLE: Person[] = [
   { name: 'Maria', role: 'SUPERVISOR' },
 ]
 
+const PERSON_KEY = 'agmd.person'
+
+// Remembered per device: the phone stays Johan and the laptop stays Anna across reloads.
+const savedPerson = (): Person => {
+  try {
+    return PEOPLE.find((p) => p.name === localStorage.getItem(PERSON_KEY)) ?? PEOPLE[0]!
+  } catch {
+    return PEOPLE[0]!
+  }
+}
+
 export type Incoming = { id: string; country: Country; label: string; kind: SourceMessage['kind'] }
+
+/** One short line in 409 INCOMPLETE_ORDER (details.missing, endpoint 12 in docs/api-contract.md). */
+export type MissingLine = { lineId: string; lineNo: number; picked: number; ordered: number }
+
+/** The AI could not read a message: the Inbox offers manual entry and keeps the text to copy from. */
+export type ManualOffer = { country: Country; label: string; message: string | null }
+
+export type CloseOutcome = { kind: 'closed' } | { kind: 'blocked'; missing: MissingLine[] } | { kind: 'failed' }
 
 type State = {
   orders: DemoOrder[]
   incoming: Incoming[]
   country: Country
   person: Person
+  /** Live settings per country; the roadmap defaults until the API answers. */
+  configs: CountryConfig[]
+  manualOffer: ManualOffer | null
   /** false until the first load from the API finished (Review shows nothing instead of "not found"). */
   loaded: boolean
 }
@@ -31,7 +54,9 @@ let state: State = {
   orders: [],
   incoming: [],
   country: 'SE',
-  person: PEOPLE[0]!,
+  person: savedPerson(),
+  configs: mockCountryConfigs,
+  manualOffer: null,
   loaded: false,
 }
 
@@ -65,6 +90,9 @@ async function reloadOrder(id: string) {
 
 /** GET /api/orders, then each order in full (the Inbox needs lines and the source message). */
 async function loadAll() {
+  void api<CountryConfig[]>('GET', '/api/country-config')
+    .then((configs) => set({ configs }))
+    .catch(() => {}) // keeps the last known settings; a real outage shows below when the orders fail
   try {
     const list = await api<OrderSummary[]>('GET', '/api/orders')
     const orders = await Promise.all(list.map((s) => api<Order>('GET', `/api/orders/${s.id}`)))
@@ -81,7 +109,14 @@ window.addEventListener('focus', () => void loadAll())
 
 export const actions = {
   setCountry: (country: Country) => set({ country }),
-  setPerson: (person: Person) => set({ person }),
+  setPerson: (person: Person) => {
+    try {
+      localStorage.setItem(PERSON_KEY, person.name)
+    } catch {
+      // storage blocked: the choice lasts for this page only
+    }
+    set({ person })
+  },
   reload: loadAll,
 
   /** PATCH /api/orders/:id/lines/:lineId */
@@ -138,6 +173,66 @@ export const actions = {
     }
   },
 
+  /** POST /api/orders/:id/picking/start */
+  async startPicking(orderId: string) {
+    try {
+      await api<Order>('POST', `/api/orders/${orderId}/picking/start`, { actor: actor() })
+      await reloadOrder(orderId)
+      return true
+    } catch (err) {
+      return fail(err, 'Picking not started')
+    }
+  },
+
+  /**
+   * POST /api/orders/:id/scans. Throws when the API refuses or cannot be reached, because the Pick screen then has
+   * to warn the picker that nothing was counted. Patches the store from the response instead of reloading the
+   * order: scans come fast, and the response already holds the new count.
+   */
+  async scan(orderId: string, code: string) {
+    const res = await api<ScanResponse>('POST', `/api/orders/${orderId}/scans`, { code, actor: actor() })
+    const counted = res.line
+    set({
+      orders: state.orders.map((o) =>
+        o.id !== orderId
+          ? o
+          : {
+              ...o,
+              status: 'PICKING', // the first scan of an APPROVED order starts picking (D-013)
+              lines: counted ? o.lines.map((l) => (l.id === counted.id ? counted : l)) : o.lines,
+            },
+      ),
+    })
+    return res
+  },
+
+  /**
+   * POST /api/orders/:id/picking/close, with a written reason when `reason` is given. The API refuses a short order
+   * without one (409 INCOMPLETE_ORDER) and keeps that attempt as CLOSE_BLOCKED for the KPI, which is why the screen
+   * always sends the request and never decides on its own that the order is short.
+   */
+  async closePicking(orderId: string, reason?: string): Promise<CloseOutcome> {
+    try {
+      // An order with nothing to scan (only items without barcode) can be closed without ever being started.
+      if (state.orders.find((o) => o.id === orderId)?.status === 'APPROVED') {
+        await api<Order>('POST', `/api/orders/${orderId}/picking/start`, { actor: actor() })
+      }
+      await api<Order>('POST', `/api/orders/${orderId}/picking/close`, {
+        actor: actor(),
+        ...(reason && { override: { reason } }),
+      })
+      await reloadOrder(orderId)
+      return { kind: 'closed' }
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.code === 'INCOMPLETE_ORDER') {
+        await reloadOrder(orderId).catch(() => {})
+        return { kind: 'blocked', missing: (err.details as { missing: MissingLine[] }).missing }
+      }
+      fail(err, 'Order not closed')
+      return { kind: 'failed' }
+    }
+  },
+
   /** POST /api/intake/text (SMS/email text) or /api/intake/image (photo). Needs the AI pipeline in the API. */
   async intake(source: Exclude<SourceMessage, { kind: 'structured' }>, label: string, file?: File) {
     const id = `incoming_${Date.now()}`
@@ -168,8 +263,32 @@ export const actions = {
       set({ orders: [order, ...state.orders.filter((o) => o.id !== order.id)] })
     } catch (err) {
       fail(err, 'Order not read')
+      if (err instanceof ApiRequestError && err.code === 'AI_UNAVAILABLE') {
+        set({ manualOffer: { country, label, message: source.kind === 'photo' ? null : source.body } })
+      }
     } finally {
       set({ incoming: state.incoming.filter((i) => i.id !== id) })
+    }
+  },
+
+  dismissManualOffer: () => set({ manualOffer: null }),
+
+  /** POST /api/intake/structured, channel MANUAL. Returns null when it failed (the form keeps what was typed). */
+  async manualOrder(fields: ManualFields) {
+    const country = state.country
+    try {
+      const order = await api<Order>('POST', '/api/intake/structured', {
+        ...fields,
+        country,
+        depot: DEPOTS[country],
+        channel: 'MANUAL',
+        actor: actor(),
+      })
+      set({ orders: [order, ...state.orders.filter((o) => o.id !== order.id)] })
+      return order
+    } catch (err) {
+      fail(err, 'Order not saved')
+      return null
     }
   },
 }

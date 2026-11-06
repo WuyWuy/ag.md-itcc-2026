@@ -1,0 +1,27 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-06T15:38",
+  "deliveryDate": "2026-11-07",
+  "deliveryAddress": "Hamngatan 5, Nynäshamn",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "20 säckar cement 35 kg",
+      "sku": "CEM-35",
+      "qty": 30,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "3 rullar målartejp",
+      "sku": "TEJ-MASK-50",
+      "qty": 3,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "1 rulle täckpapp",
+      "sku": "MAL-TACKPAPP-25",
+      "qty": 1,
+      "shouldFlag": false
+    }
+  ]
+}

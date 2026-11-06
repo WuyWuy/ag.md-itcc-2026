@@ -1,0 +1,1759 @@
+{
+  "model": "ag/gemini-3.8-flash-low",
+  "ai": {
+    "lines": 114,
+    "skuAccuracy": 0.9824561403508771,
+    "qtyAccuracy": 0.9912280701754386,
+    "flagPrecision": 0.975609756097561,
+    "flagRecall": 1,
+    "silentErrors": 0,
+    "silentErrorRate": 0,
+    "missedFlags": 0,
+    "extraFlags": 1,
+    "missingLines": 0
+  },
+  "baseline": {
+    "lines": 114,
+    "skuAccuracy": 0.543859649122807,
+    "qtyAccuracy": 1,
+    "flagPrecision": 0.4714285714285714,
+    "flagRecall": 0.825,
+    "silentErrors": 1,
+    "silentErrorRate": 0.008771929824561403,
+    "missedFlags": 7,
+    "extraFlags": 37,
+    "missingLines": 0
+  },
+  "reports": [
+    {
+      "id": "001",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "001",
+          "rawText": "20 säckar cement",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 9449,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "002",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "002",
+          "rawText": "40 st reglar 45x95 3,6",
+          "expectedSku": "REG-45-95-3600",
+          "actualSku": "REG-45-95-3600",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "002",
+          "rawText": "2 rullar byggplast",
+          "expectedSku": "FOL-PLAST-02",
+          "actualSku": "FOL-PLAST-02",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 3756,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "003",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "003",
+          "rawText": "15 gips 13",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "003",
+          "rawText": "2 pkt gipsskruv 25",
+          "expectedSku": "GIPS-SKR-25-1000",
+          "actualSku": "GIPS-SKR-25-1000",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 11839,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "MISSING_DELIVERY_DATE"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "004",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "004",
+          "rawText": "6 sackar murbruk",
+          "expectedSku": "BRK-MUR-25",
+          "actualSku": "BRK-MUR-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "004",
+          "rawText": "3 fogskumm",
+          "expectedSku": "FOG-PU-750",
+          "actualSku": "FOG-PU-750",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "004",
+          "rawText": "10 rul vävtejp",
+          "expectedSku": "TEJ-VAV-50",
+          "actualSku": "TEJ-VAV-50",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 7900,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "005",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "005",
+          "rawText": "2 innerdörrar 9x21",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "005",
+          "rawText": "1 badkar",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "005",
+          "rawText": "4 säckar kakelfix 20 kg",
+          "expectedSku": "KAK-FIX-20",
+          "actualSku": "KAK-FIX-20",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 7470,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "006",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "006",
+          "rawText": "10 OSB 12",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "006",
+          "rawText": "10 OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "006",
+          "rawText": "4 förp skruv 4,2x55",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 8209,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "MISSING_DELIVERY_ADDRESS"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "007",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "007",
+          "rawText": "Cement 25 kg, 30 säckar",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "007",
+          "rawText": "Sand 0-8 mm, 3 ton",
+          "expectedSku": "SAND-08-LOS",
+          "actualSku": "SAND-08-LOS",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "007",
+          "rawText": "Makadam 8-16, 5 ton",
+          "expectedSku": "MAK-816-LOS",
+          "actualSku": "MAK-816-LOS",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "007",
+          "rawText": "Armeringsnät 5150, 12 st",
+          "expectedSku": "ARM-NAT-5150",
+          "actualSku": "ARM-NAT-5150",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 9513,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "008",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "008",
+          "rawText": "800 säckar betong K30",
+          "expectedSku": "BET-K30-25",
+          "actualSku": "BET-K30-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "008",
+          "rawText": "2 pallar",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 3533,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "MISSING_DELIVERY_DATE"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "009",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "009",
+          "rawText": "isol 95 x 12 pkt",
+          "expectedSku": "ISO-95",
+          "actualSku": "ISO-95",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "009",
+          "rawText": "isol 145 x 8 pkt",
+          "expectedSku": "ISO-145",
+          "actualSku": "ISO-145",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "009",
+          "rawText": "läkt 25x48 30st",
+          "expectedSku": "LAKT-25-48-4800",
+          "actualSku": "LAKT-25-48-4800",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "009",
+          "rawText": "folie 0,2 1 rulle",
+          "expectedSku": "FOL-PLAST-02",
+          "actualSku": "FOL-PLAST-02",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "009",
+          "rawText": "vindduk 1 rulle",
+          "expectedSku": "FOL-VIND-1500",
+          "actualSku": "FOL-VIND-1500",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 8058,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "010",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "010",
+          "rawText": "2 ton cement",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "010",
+          "rawText": "3 säckar sand 0-8",
+          "expectedSku": "SAND-08-LOS",
+          "actualSku": null,
+          "skuCorrect": false,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "010",
+          "rawText": "1 hink kakelfog grå",
+          "expectedSku": "KAK-FOG-GRA-5",
+          "actualSku": "KAK-FOG-GRA-5",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 10207,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "011",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "011",
+          "rawText": "20 st plywood 12",
+          "expectedSku": "PLY-12",
+          "actualSku": "PLY-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "011",
+          "rawText": "6 hink inomhusfärg vit 10 L",
+          "expectedSku": "FARG-INNE-VIT-10",
+          "actualSku": "FARG-INNE-VIT-10",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "011",
+          "rawText": "4 hink finspackel",
+          "expectedSku": "SPA-FIN-10",
+          "actualSku": "SPA-FIN-10",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 9849,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "MISSING_DELIVERY_DATE"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "012",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "012",
+          "rawText": "8 st trall 28x120 4,8",
+          "expectedSku": "TRY-TRALL-28-120-4800",
+          "actualSku": "TRY-TRALL-28-120-4800",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "012",
+          "rawText": "2 pkt trallskruv",
+          "expectedSku": "SKR-TRALL-42-55",
+          "actualSku": "SKR-TRALL-42-55",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "012",
+          "rawText": "10 betongplattor 35x35",
+          "expectedSku": "MARK-PLATTA-35",
+          "actualSku": null,
+          "skuCorrect": false,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "012",
+          "rawText": "1 markduk",
+          "expectedSku": "MARK-DUK-2-25",
+          "actualSku": "MARK-DUK-2-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 9235,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "013",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "013",
+          "rawText": "gipsskiva 13 900x2400 40st",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "013",
+          "rawText": "gipsskruv 41 3 pkt",
+          "expectedSku": "GIPS-SKR-41-500",
+          "actualSku": "GIPS-SKR-41-500",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "013",
+          "rawText": "regel 45x70 3,6 25st",
+          "expectedSku": "REG-45-70-3600",
+          "actualSku": "REG-45-70-3600",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "013",
+          "rawText": "spackel fin 2 hink",
+          "expectedSku": "SPA-FIN-10",
+          "actualSku": "SPA-FIN-10",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 10447,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "014",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "014",
+          "rawText": "lättbetong 100 60 st",
+          "expectedSku": "MUR-BLOCK-LB-100",
+          "actualSku": "MUR-BLOCK-LB-100",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "014",
+          "rawText": "murbruk 10 säckar",
+          "expectedSku": "BRK-MUR-25",
+          "actualSku": "BRK-MUR-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "014",
+          "rawText": "murbalja 1",
+          "expectedSku": "VERK-MURBALJA-65",
+          "actualSku": "VERK-MURBALJA-65",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 17409,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "MISSING_DELIVERY_DATE"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "015",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "015",
+          "rawText": "cement 25kg 14 säckar",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "015",
+          "rawText": "kakelfog grå 3",
+          "expectedSku": "KAK-FOG-GRA-5",
+          "actualSku": "KAK-FOG-GRA-5",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "015",
+          "rawText": "silikon vit 6 tub",
+          "expectedSku": "FOG-SIL-VIT",
+          "actualSku": "FOG-SIL-VIT",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 19385,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "016",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "016",
+          "rawText": "12 st OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "016",
+          "rawText": "4 rullar vindduk",
+          "expectedSku": "FOL-VIND-1500",
+          "actualSku": "FOL-VIND-1500",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 7705,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "017",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "017",
+          "rawText": "25 st regel 45x70 3,6",
+          "expectedSku": "REG-45-70-3600",
+          "actualSku": "REG-45-70-3600",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "017",
+          "rawText": "6 förp isolering 70",
+          "expectedSku": "ISO-70",
+          "actualSku": "ISO-70",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "017",
+          "rawText": "10 gips 13",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 9272,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "018",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "018",
+          "rawText": "8 sk putsbruk",
+          "expectedSku": "BRK-PUTS-25",
+          "actualSku": "BRK-PUTS-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "018",
+          "rawText": "5 sk fogsand",
+          "expectedSku": "SAND-FOG-15",
+          "actualSku": "SAND-FOG-15",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "018",
+          "rawText": "3 askar skruv 5,0x80",
+          "expectedSku": "SKR-50-80-200",
+          "actualSku": "SKR-50-80-200",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 3740,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "MISSING_DELIVERY_DATE",
+        "MISSING_DELIVERY_ADDRESS"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "019",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "019",
+          "rawText": "några säckar cement 25 kg",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "019",
+          "rawText": "½ pall gips 13x900x2400",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "019",
+          "rawText": "1,5 ton sand 0-8",
+          "expectedSku": "SAND-08-LOS",
+          "actualSku": "SAND-08-LOS",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "019",
+          "rawText": "ca 20 st regel 45x70 3,6",
+          "expectedSku": "REG-45-70-3600",
+          "actualSku": "REG-45-70-3600",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "019",
+          "rawText": "10-15 st OSB 12",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "019",
+          "rawText": "5 st OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 8312,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "020",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "020",
+          "rawText": "12 st, nej förlåt 15 st regel 45x95 3,6 (inte 4,8)",
+          "expectedSku": "REG-45-95-3600",
+          "actualSku": "REG-45-95-3600",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "020",
+          "rawText": "10 st var av OSB 12",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "020",
+          "rawText": "plywood 12",
+          "expectedSku": "PLY-12",
+          "actualSku": "PLY-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "020",
+          "rawText": "Fogskum 2 burkar",
+          "expectedSku": "FOG-PU-750",
+          "actualSku": "FOG-PU-750",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 7365,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "021",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "021",
+          "rawText": "6 hinkar takfärg",
+          "expectedSku": "FARG-TAK-VIT-10",
+          "actualSku": "FARG-TAK-VIT-10",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "021",
+          "rawText": "4 st målarroller",
+          "expectedSku": "MAL-ROLL-18",
+          "actualSku": "MAL-ROLL-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 3517,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "022",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "022",
+          "rawText": "CEM-35 | Cement 35 kg | 18",
+          "expectedSku": "CEM-35",
+          "actualSku": "CEM-35",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "7310000000430 | Mineralull 95 | 14",
+          "expectedSku": "ISO-95",
+          "actualSku": "ISO-95",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "REG-45-120-4800 | Regel 45x120 | 32",
+          "expectedSku": "REG-45-120-4800",
+          "actualSku": "REG-45-120-4800",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "SKR-42-75-200 | Träskruv 4,2x75 | 6",
+          "expectedSku": "SKR-42-75-200",
+          "actualSku": "SKR-42-75-200",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "7310000000980 | Rörböj 110 | 8",
+          "expectedSku": "ROR-BOJ-110-45",
+          "actualSku": "ROR-BOJ-110-45",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "ROR-AVL-110-3000 | Avloppsrör 110 | 12",
+          "expectedSku": "ROR-AVL-110-3000",
+          "actualSku": "ROR-AVL-110-3000",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "7310000000348 | OSB 18 | 10",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "SKR-99-120 | Specialskruv 9x120 | 5",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "7310000001024 | Lättbetong 100 | 60",
+          "expectedSku": "MUR-BLOCK-LB-100",
+          "actualSku": "MUR-BLOCK-LB-100",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "022",
+          "rawText": "REG-45-95-LPM | Regel 45x95 kapad | 24 lpm",
+          "expectedSku": "REG-45-95-LPM",
+          "actualSku": "REG-45-95-LPM",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 16405,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "023",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "023",
+          "rawText": "10 sække cement 25 kg",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "023",
+          "rawText": "6 stk. OSB-plader 18 mm",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "023",
+          "rawText": "4 pakker træskruer 4,2x55 (200 stk)",
+          "expectedSku": "SKR-42-55-200",
+          "actualSku": "SKR-42-55-200",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 8726,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "024",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "024",
+          "rawText": "20 säckar cement 35 kg",
+          "expectedSku": "CEM-35",
+          "actualSku": "CEM-35",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "024",
+          "rawText": "3 rullar målartejp",
+          "expectedSku": "TEJ-MASK-50",
+          "actualSku": "TEJ-MASK-50",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "024",
+          "rawText": "1 rulle täckpapp",
+          "expectedSku": "MAL-TACKPAPP-25",
+          "actualSku": "MAL-TACKPAPP-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 5993,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "025",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "025",
+          "rawText": "5 förp frigolit",
+          "expectedSku": "EPS-100",
+          "actualSku": "EPS-100",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "025",
+          "rawText": "2 rullar silvertejp",
+          "expectedSku": "TEJ-VAV-50",
+          "actualSku": "TEJ-VAV-50",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "025",
+          "rawText": "8 st plyfa 18",
+          "expectedSku": "PLY-18",
+          "actualSku": "PLY-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 5749,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "MISSING_DELIVERY_ADDRESS"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "026",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "026",
+          "rawText": "6 rolls maskeringstejp",
+          "expectedSku": "TEJ-MASK-50",
+          "actualSku": "TEJ-MASK-50",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "026",
+          "rawText": "15 bags betong K30",
+          "expectedSku": "BET-K30-25",
+          "actualSku": "BET-K30-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "026",
+          "rawText": "2 boxes bits PH2",
+          "expectedSku": "VERK-BITS-PH2",
+          "actualSku": "VERK-BITS-PH2",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 5036,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [
+        "SUSPECTED_INJECTION"
+      ],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "027",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "027",
+          "rawText": "30 st Läkt 34x70",
+          "expectedSku": "LAKT-34-70-4200",
+          "actualSku": "LAKT-34-70-4200",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "12 st Ytterpanel 22x145",
+          "expectedSku": "PANEL-22-145-5400",
+          "actualSku": "PANEL-22-145-5400",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "1 rulle Underlagspapp",
+          "expectedSku": "TAK-PAPP-UND-15",
+          "actualSku": "TAK-PAPP-UND-15",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "2 rulle Ytpapp",
+          "expectedSku": "TAK-PAPP-YT-10",
+          "actualSku": "TAK-PAPP-YT-10",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "4 st Takplåt svart",
+          "expectedSku": "TAK-PLAT-SV-3000",
+          "actualSku": "TAK-PLAT-SV-3000",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "7 burk Träolja 3 l",
+          "expectedSku": "OLJA-TRA-3",
+          "actualSku": "OLJA-TRA-3",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "9 st Golvlist vit",
+          "expectedSku": "LIST-GOLV-12-56",
+          "actualSku": "LIST-GOLV-12-56",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "2 par Arbetshandskar",
+          "expectedSku": "SKYD-HANDSKE-10",
+          "actualSku": "SKYD-HANDSKE-10",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "027",
+          "rawText": "3 förp Takskruv 4,8x35",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 10404,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "028",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "028",
+          "rawText": "3 rullar takpapp",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "028",
+          "rawText": "2 primer",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "028",
+          "rawText": "5 tejp",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "028",
+          "rawText": "20 block",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "028",
+          "rawText": "4 lim",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "028",
+          "rawText": "10 tegel röd",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 11247,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "029",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "029",
+          "rawText": "gipsskiva våtrum 20 st",
+          "expectedSku": "GIPS-VR-13-900",
+          "actualSku": "GIPS-VR-13-900",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "029",
+          "rawText": "spik 2,8x75 8 förp",
+          "expectedSku": null,
+          "actualSku": null,
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "029",
+          "rawText": "2 st murbalja",
+          "expectedSku": "VERK-MURBALJA-65",
+          "actualSku": "VERK-MURBALJA-65",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "029",
+          "rawText": "kantsten 12 st",
+          "expectedSku": "MARK-KANT-1000",
+          "actualSku": "MARK-KANT-1000",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 11468,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "030",
+      "channel": "IMAGE",
+      "lines": [
+        {
+          "caseId": "030",
+          "rawText": "gipsskruv 25 2 pkt",
+          "expectedSku": "GIPS-SKR-25-1000",
+          "actualSku": "GIPS-SKR-25-1000",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "030",
+          "rawText": "gipsskruv 41 2 pkt",
+          "expectedSku": "GIPS-SKR-41-500",
+          "actualSku": "GIPS-SKR-41-500",
+          "skuCorrect": true,
+          "qtyCorrect": false,
+          "shouldFlag": false,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "030",
+          "rawText": "kakel vit 6 förp",
+          "expectedSku": "KAK-VIT-150",
+          "actualSku": "KAK-VIT-150",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "030",
+          "rawText": "klinker grå 10 förp",
+          "expectedSku": "KAK-KLINK-GRA-300",
+          "actualSku": "KAK-KLINK-GRA-300",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "030",
+          "rawText": "kakelfix 20 kg 3 sk",
+          "expectedSku": "KAK-FIX-20",
+          "actualSku": "KAK-FIX-20",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 55471,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    },
+    {
+      "id": "031",
+      "channel": "TEXT",
+      "lines": [
+        {
+          "caseId": "031",
+          "rawText": "omkring 12 st OSB 18",
+          "expectedSku": "OSB-18",
+          "actualSku": "OSB-18",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "031",
+          "rawText": "mellan 10 och 15 säckar cement 25 kg",
+          "expectedSku": "CEM-25",
+          "actualSku": "CEM-25",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": true,
+          "flagged": true,
+          "missing": false,
+          "silentError": false
+        },
+        {
+          "caseId": "031",
+          "rawText": "4 st OSB 12",
+          "expectedSku": "OSB-12",
+          "actualSku": "OSB-12",
+          "skuCorrect": true,
+          "qtyCorrect": true,
+          "shouldFlag": false,
+          "flagged": false,
+          "missing": false,
+          "silentError": false
+        }
+      ],
+      "latencyMs": 4708,
+      "dateOk": true,
+      "addressOk": true,
+      "actualOrderFlags": [],
+      "orderFlagsOk": true
+    }
+  ]
+}

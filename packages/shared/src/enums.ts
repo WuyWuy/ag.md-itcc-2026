@@ -51,6 +51,7 @@ export const AuditEventType = z.enum([
   "CLOSE_BLOCKED",
   "OVERRIDE",
   "PICKING_CLOSED",
+  "LOAD_BLOCKED", // loading photo refused because the order is not ready yet (409)
   "PHOTO_ATTACHED",
   "COUNTRY_CONFIG_CHANGED",
   "ORDER_EDITED", // delivery date/address or customer changed at review

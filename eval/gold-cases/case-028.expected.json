@@ -1,0 +1,45 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-04T16:20",
+  "deliveryDate": "2026-11-17",
+  "deliveryAddress": "Örnvägen 9, Huddinge",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "3 rullar takpapp",
+      "sku": null,
+      "qty": 3,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "2 primer",
+      "sku": null,
+      "qty": 2,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "5 tejp",
+      "sku": null,
+      "qty": 5,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "20 block",
+      "sku": null,
+      "qty": 20,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "4 lim",
+      "sku": null,
+      "qty": 4,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "10 tegel röd",
+      "sku": null,
+      "qty": 10,
+      "shouldFlag": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-05T16:45",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Solrosvägen 2, Vällingby",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "gipsskruv 25 2 pkt",
+      "sku": "GIPS-SKR-25-1000",
+      "qty": 2,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "gipsskruv 41 2 pkt",
+      "sku": "GIPS-SKR-41-500",
+      "qty": 2,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "kakel vit 6 förp",
+      "sku": "KAK-VIT-150",
+      "qty": 6,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "klinker grå 10 förp",
+      "sku": "KAK-KLINK-GRA-300",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "kakelfix 20 kg 3 sk",
+      "sku": "KAK-FIX-20",
+      "qty": 3,
+      "shouldFlag": false
+    }
+  ]
+}

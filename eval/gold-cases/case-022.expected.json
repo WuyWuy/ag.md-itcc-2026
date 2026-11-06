@@ -1,0 +1,69 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T09:55",
+  "deliveryDate": "2026-11-12",
+  "deliveryAddress": "Industrivägen 14, 175 62 Järfälla",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "CEM-35 | Cement 35 kg | 18",
+      "sku": "CEM-35",
+      "qty": 18,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "7310000000430 | Mineralull 95 | 14",
+      "sku": "ISO-95",
+      "qty": 14,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "REG-45-120-4800 | Regel 45x120 | 32",
+      "sku": "REG-45-120-4800",
+      "qty": 32,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "SKR-42-75-200 | Träskruv 4,2x75 | 6",
+      "sku": "SKR-42-75-200",
+      "qty": 6,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "7310000000980 | Rörböj 110 | 8",
+      "sku": "ROR-BOJ-110-45",
+      "qty": 8,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "ROR-AVL-110-3000 | Avloppsrör 110 | 12",
+      "sku": "ROR-AVL-110-3000",
+      "qty": 12,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "7310000000348 | OSB 18 | 10",
+      "sku": null,
+      "qty": 10,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "SKR-99-120 | Specialskruv 9x120 | 5",
+      "sku": null,
+      "qty": 5,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "7310000001024 | Lättbetong 100 | 60",
+      "sku": "MUR-BLOCK-LB-100",
+      "qty": 60,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "REG-45-95-LPM | Regel 45x95 kapad | 24 lpm",
+      "sku": "REG-45-95-LPM",
+      "qty": 24,
+      "shouldFlag": false
+    }
+  ]
+}

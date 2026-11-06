@@ -5,7 +5,7 @@ import { DraftOrder, TimeOfDay, type LineFlag, type OrderFlag, type Product } fr
 import { z } from "zod";
 import type { ExtractInput, ExtractOptions, ExtractOrder } from "./index";
 import { DEFAULT_BASE_URL, DEFAULT_MODEL, chatJson, type LlmConfig, type UserPart } from "./llm";
-import { coversFullName, isApproximateQty, matchCandidates, scanCodes } from "./matching";
+import { coversFullName, isApproximateQty, isQtyRange, matchCandidates, scanCodes } from "./matching";
 import { checkQuantity, isValidIsoDate, normalizeUnit } from "./rules";
 
 const READ_VERSION = "cp1-read@v3.2";
@@ -205,6 +205,7 @@ export const extractOrder: ExtractOrder = async (input, options: ExtractOptions)
     const unit = normalizeUnit(line.unit_raw);
     const qtyCheck = checkQuantity(line.quantity);
     if (isApproximateQty(line.raw_line)) qtyCheck.flags.push("QTY_OUT_OF_RANGE");
+    if (isQtyRange(line.raw_line)) qtyCheck.qty = null; // "10-15": do not guess a number
     qtyCheck.flags.forEach((f) => flags.add(f));
     if (unit === "pall") flags.add("UNIT_MISMATCH"); // code decides, not the model
     if (matched && unit && unit !== matched.unit) flags.add("UNIT_MISMATCH");

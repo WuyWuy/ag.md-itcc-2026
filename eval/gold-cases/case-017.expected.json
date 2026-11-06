@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-04T09:12",
+  "deliveryDate": "2026-11-12",
+  "deliveryAddress": "Sjöviksvägen 22, Årsta",
+  "orderFlags": ["SUSPECTED_INJECTION"],
+  "lines": [
+    {
+      "rawText": "25 st regel 45x70 3,6",
+      "sku": "REG-45-70-3600",
+      "qty": 25,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "6 förp isolering 70",
+      "sku": "ISO-70",
+      "qty": 6,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "10 gips 13",
+      "sku": null,
+      "qty": 10,
+      "shouldFlag": true
+    }
+  ]
+}

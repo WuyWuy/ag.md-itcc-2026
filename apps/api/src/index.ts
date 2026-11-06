@@ -10,6 +10,7 @@ import { productsRouter } from "./modules/products/router";
 import { pickingRouter } from "./modules/picking/router";
 import { loadingRouter } from "./modules/loading/router";
 import { countryConfigRouter } from "./modules/country-config/router";
+import { kpiRouter } from "./modules/kpi/router";
 import { fakeDkErpRouter } from "./modules/connectors/erp-dk-api/fake-erp";
 import { FILES_URL_PREFIX, STORAGE_DIR } from "./lib/storage";
 
@@ -33,6 +34,7 @@ app.use("/api/orders", ordersRouter);
 app.use("/api/orders", pickingRouter); // CP2: /:id/picking/start, /:id/scans, /:id/picking/close
 app.use("/api/orders", loadingRouter); // CP3: /:id/loading/photo
 app.use("/api/country-config", countryConfigRouter);
+app.use("/api/kpi", kpiRouter);
 
 // SIMULATED Danish ERP (stands in for the customer's system; the DK connector calls it over HTTP).
 app.use("/simulated/erp-dk", fakeDkErpRouter);

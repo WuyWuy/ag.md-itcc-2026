@@ -1,0 +1,27 @@
+{
+  "channel": "IMAGE",
+  "receivedAt": "2026-11-05T14:02",
+  "deliveryDate": "2026-11-09",
+  "deliveryAddress": "Kajvägen 17, Lidingö",
+  "orderFlags": ["SUSPECTED_INJECTION"],
+  "lines": [
+    {
+      "rawText": "6 rolls maskeringstejp",
+      "sku": "TEJ-MASK-50",
+      "qty": 6,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "15 bags betong K30",
+      "sku": "BET-K30-25",
+      "qty": 15,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "2 boxes bits PH2",
+      "sku": "VERK-BITS-PH2",
+      "qty": 2,
+      "shouldFlag": true
+    }
+  ]
+}
