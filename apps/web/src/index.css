@@ -274,6 +274,20 @@ select {
   }
 }
 
+/* A placeholder bar while the Overview numbers or an order timeline load, on the pulse of the skeleton recipe below.
+   The recipe's cross-fade is left out, because a timeline's real height is only known once it has loaded. */
+.t-skel-bar {
+  display: block;
+  border-radius: var(--radius-inner);
+  background: var(--color-ground-deep);
+  animation: t-skel-pulse var(--pulse-dur) ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-skel-bar {
+    animation: none !important;
+  }
+}
+
 /* Source ↔ draft trace: a phrase in the customer's message lit by its draft line. */
 .trace {
   border-radius: 4px;

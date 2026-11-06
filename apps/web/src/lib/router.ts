@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-// Hash routes: #/inbox, #/review/:orderId, #/pick, #/pick/:orderId, #/load, #/load/:orderId
+// Hash routes: #/overview, #/timeline/:orderId, #/inbox, #/review/:orderId, #/pick, #/pick/:orderId, #/load, #/load/:orderId
 
 export type Route =
+  | { name: 'overview' }
+  | { name: 'timeline'; orderId: string }
   | { name: 'inbox' }
   | { name: 'review'; orderId: string }
   | { name: 'pick' }
@@ -12,6 +14,9 @@ export type Route =
   | { name: 'loading'; orderId: string }
 
 const parse = (hash: string): Route => {
+  if (hash === '#/overview') return { name: 'overview' }
+  const timeline = hash.match(/^#\/timeline\/(.+)$/)
+  if (timeline) return { name: 'timeline', orderId: decodeURIComponent(timeline[1]!) }
   const review = hash.match(/^#\/review\/(.+)$/)
   if (review) return { name: 'review', orderId: decodeURIComponent(review[1]!) }
   const picking = hash.match(/^#\/pick\/(.+)$/)
@@ -36,7 +41,7 @@ window.addEventListener('hashchange', () => {
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (!document.startViewTransition || reduced) return commit()
-  document.documentElement.dataset.nav = next.name === 'review' || next.name === 'picking' || next.name === 'loading' ? 'forward' : 'back'
+  document.documentElement.dataset.nav = next.name === 'review' || next.name === 'picking' || next.name === 'loading' || next.name === 'timeline' ? 'forward' : 'back'
   document.startViewTransition(() => flushSync(commit))
 })
 
@@ -49,6 +54,10 @@ export const useRoute = () => useSyncExternalStore(subscribe, () => current)
 
 export const href = (r: Route) => {
   switch (r.name) {
+    case 'overview':
+      return '#/overview'
+    case 'timeline':
+      return `#/timeline/${encodeURIComponent(r.orderId)}`
     case 'inbox':
       return '#/inbox'
     case 'review':

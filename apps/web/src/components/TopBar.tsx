@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Country } from '@agmd/shared'
 import { mockCountryConfigs } from '@agmd/shared'
-import { ChevronDown, Inbox, Moon, ScanBarcode, Settings, Sun, Truck, X } from 'lucide-react'
+import { ChartNoAxesColumn, ChevronDown, Inbox, Moon, ScanBarcode, Settings, Sun, Truck, X } from 'lucide-react'
 import { DEPOTS } from '../data/demo'
 import { actions, PEOPLE, useStore } from '../data/store'
 import { LANGS, setLang, useLang, useT } from '../lib/i18n'
@@ -136,8 +136,9 @@ export function TopBar() {
   const route = useRoute()
   const picker = person.role === 'PICKER'
   const loader = person.role === 'LOADER'
-  const home = href(picker ? { name: 'pick' } : loader ? { name: 'load' } : { name: 'inbox' })
-  const atHome = picker ? route.name !== 'picking' : loader ? route.name !== 'loading' : route.name === 'inbox'
+  const supervisor = person.role === 'SUPERVISOR'
+  const home = href(picker ? { name: 'pick' } : loader ? { name: 'load' } : supervisor ? { name: 'overview' } : { name: 'inbox' })
+  const atHome = picker ? route.name !== 'picking' : loader ? route.name !== 'loading' : supervisor ? route.name !== 'timeline' : route.name === 'inbox'
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-shell/85 text-ink backdrop-blur-md vt-topbar">
@@ -160,10 +161,12 @@ export function TopBar() {
               <ScanBarcode className="size-4" strokeWidth={2} aria-hidden />
             ) : loader ? (
               <Truck className="size-4" strokeWidth={2} aria-hidden />
+            ) : supervisor ? (
+              <ChartNoAxesColumn className="size-4" strokeWidth={2} aria-hidden />
             ) : (
               <Inbox className="size-4" strokeWidth={2} aria-hidden />
             )}
-            <span className="max-sm:sr-only">{picker ? t.pickList : loader ? t.loadList : t.inbox}</span>
+            <span className="max-sm:sr-only">{picker ? t.pickList : loader ? t.loadList : supervisor ? t.overview : t.inbox}</span>
           </a>
         </nav>
 

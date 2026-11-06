@@ -49,6 +49,11 @@ export function Sheet({ className, ...props }: HTMLAttributes<HTMLElement>) {
   return <section className={cx('rounded-[var(--radius-sheet)] bg-sheet shadow-[var(--shadow-sheet)]', className)} {...props} />
 }
 
+/** A neutral wash, like the Demo data tag: a fact about the data, not a status (SIMULATED, Sample). */
+export function DataTag({ children }: { children: ReactNode }) {
+  return <span className="rounded-full bg-ink/[0.06] px-2 py-0.5 text-xs font-medium text-ink-2">{children}</span>
+}
+
 type TabOption<T extends string> = { value: T; label: ReactNode; title?: string }
 
 /** transitions-dev "Tabs sliding": the active pill slides between options. */

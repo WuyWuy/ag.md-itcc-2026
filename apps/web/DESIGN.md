@@ -206,6 +206,11 @@ components:
     textColor: "{colors.ink-2}"
     rounded: "{rounded.full}"
     padding: "0.25rem 0.5rem"
+  data-tag:
+    backgroundColor: "oklch(0.21 0.012 260 / 0.06)"
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.full}"
+    padding: "0.125rem 0.5rem"
   theme-toggle:
     textColor: "{colors.ink-2}"
     rounded: "{rounded.full}"
@@ -304,6 +309,24 @@ components:
     backgroundColor: "{colors.sheet}"
     rounded: "{rounded.sheet}"
     padding: "1rem 1.25rem"
+  override-panel:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.sheet}"
+    padding: "1.25rem"
+  timeline-row:
+    padding: "0.75rem 1.25rem"
+  timeline-row-override:
+    backgroundColor: "oklch(0.21 0.012 260 / 0.05)"
+    rounded: "{rounded.inner}"
+    padding: "0.75rem"
+  status-bar:
+    backgroundColor: "{colors.ink-2}"
+    rounded: "{rounded.mark}"
+    height: "0.5rem"
+  skeleton-bar:
+    backgroundColor: "{colors.ground-deep}"
+    rounded: "{rounded.inner}"
   toast:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.sheet}"
@@ -361,7 +384,7 @@ The review amber. Its four steps appear only where a decision is open.
 
 Outcome colours. They appear once something has been decided.
 
-- Confirmed Green (`oklch(0.5 0.11 155)`, Graphite `oklch(0.76 0.13 155)`) marks "Checked by" and the person's name under a resolved line, an approved or later order in the Inbox, and the settled decision bar of an order a person approved. Each of these carries a check icon.
+- Confirmed Green (`oklch(0.5 0.11 155)`, Graphite `oklch(0.76 0.13 155)`) marks "Checked by" and the person's name under a resolved line, an approved or later order in the Inbox, the settled decision bar of an order a person approved, and on the Timeline an approval by a person and a picking close with every item counted. Each of these carries a check icon.
 - Reject Red (`oklch(0.52 0.17 27)`, Graphite `oklch(0.71 0.16 27)`) fills the final Reject order button and colours the word Rejected. Text on it uses on-bad, which is white in Slate and a dark red-brown (`oklch(0.2 0.03 27)`) in Graphite. On hover the fill drops to 88% opacity.
 
 Webshop and EDI orders arrive already approved, with no person in the loop. They stay neutral: "Approved, no review needed" in the Inbox and a plain status line on Review, both in Lead Grey.
@@ -371,14 +394,14 @@ Webshop and EDI orders arrive already approved, with no person in the loop. They
 - Desk Grey, the ground (`oklch(0.955 0.004 250)`, Graphite `oklch(0.165 0.004 260)`), is the page background, the SMS bubble, the photo backdrop and the fill of inset text fields. The shell token holds the same value in each theme and colours the top bar.
 - Deep Desk Grey (`oklch(0.925 0.005 250)`, Graphite `oklch(0.225 0.005 260)`) is the segmented tab track and the scrollbar thumb.
 - Sheet White (`oklch(1 0 0)`, Graphite `oklch(0.205 0.005 260)`) is every sheet, the decision bar, outlined fields, product candidates, the secondary button, the person picker, the sliding tab pill and the text on the toast.
-- Order Ink (`oklch(0.21 0.012 260)`, Graphite `oklch(0.96 0.003 260)`) is the text colour, the focus ring and the toast background.
+- Order Ink (`oklch(0.21 0.012 260)`, Graphite `oklch(0.96 0.003 260)`) is the text colour, the focus ring, and the background of the toast and the override panel.
 - Lead Grey, ink-2 (`oklch(0.45 0.012 260)`, Graphite `oklch(0.79 0.006 260)`), is secondary text: subtitles, channel labels, the customer's raw words in the line table, inactive tabs and ghost buttons.
 - Pencil Grey, ink-3 (`oklch(0.55 0.01 260)`, Graphite `oklch(0.67 0.008 260)`), is tertiary text: column headers, field labels, codes, line numbers, timestamps, placeholders and chevrons.
 - Hairline (`oklch(0.925 0.004 250)`, Graphite `oklch(0.27 0.005 260)`) divides content inside sheets, such as table rows, sheet headers and the AI provenance line. The top bar's bottom edge is the one hairline outside a sheet.
 - Hover Wash (`oklch(0.972 0.003 250)`, Graphite `oklch(0.24 0.006 260)`) is the hover fill of table rows, the secondary button and the person picker.
 - Edge (`oklch(0.21 0.012 260 / 0.13)`, Graphite `oklch(1 0 0 / 0.14)`) is the 1px ring around fields, product candidates, the secondary button, the person picker and the tab pill. Strong Edge (`oklch(0.21 0.012 260 / 0.3)`, Graphite `oklch(1 0 0 / 0.32)`) is a candidate's ring on hover.
 
-Translucent ink does the quiet work, and because it is mixed from ink it turns into a light wash in Graphite. The steps are 5% on a lit draft line, 6% on the Demo data tag and on ghost and icon-button hover, 7% on the current nav link and theme-toggle hover, 8% on a disabled primary button, 10% on a lit source phrase and 14% on text selection.
+Translucent ink does the quiet work, and because it is mixed from ink it turns into a light wash in Graphite. The steps are 5% on a lit draft line and the override row on the Timeline, 6% on the Demo data tag, the other data tags, the sample banner and ghost and icon-button hover, 7% on the current nav link and theme-toggle hover, 8% on a disabled primary button, 10% on a lit source phrase and 14% on text selection.
 
 ### Named rules
 
@@ -413,12 +436,12 @@ The hierarchy leans on weight (400, 500, 600, and 700 for the wordmark) more tha
 - Label (500, 13px) heads table columns and names fields, always in Pencil Grey and sentence case.
 - Button (500, 15px) is the label inside every button.
 - Code (JetBrains Mono, 400, 13px) shows SKUs under product names and in candidate options, and the prompt version.
-- Scan count (600, 4.5rem, line height 1, tracking -0.03em, tabular) is the "18/20" on the Pick screen, sized to read at arm's length. Phone title (600, 22px) is the customer's name above it, which leaves more of a phone screen to the count.
+- Scan count (600, 4.5rem, line height 1, tracking -0.03em, tabular) is the "18/20" on the Pick screen, sized to read at arm's length. The Overview uses the same size for errors blocked per checkpoint, at 3rem below 640px. Phone title (600, 22px) is the customer's name above it, which leaves more of a phone screen to the count.
 - Fields on the Pick screen set 16px, because iPhone Safari zooms the whole page when a smaller field takes focus.
 
 ### Named rules
 
-**The Mono For Codes Rule.** JetBrains Mono appears only on machine identifiers: SKUs, EANs and prompt versions. Quantities, dates and counts stay in the grotesk.
+**The Mono For Codes Rule.** JetBrains Mono appears only on machine identifiers: SKUs, EANs, prompt versions and ERP references. Quantities, dates and counts stay in the grotesk.
 
 **The Tabular Figures Rule.** Numbers that line up in a column or change in place use tabular figures: quantities, line counts, order numbers, delivery dates, match percentages and tab counts. In Schibsted Grotesk the feature also widens periods and colons, so a sentence or a clock time that does not line up with anything stays out of it.
 
@@ -429,6 +452,8 @@ Pages sit in a centred container up to 1440px wide, with a 1rem side gutter on p
 Sheets stack 1rem apart. Inside a sheet, content starts 1.25rem from the edge, table rows take 0.75rem of vertical padding, and buttons in a group sit 0.5rem apart. Draft line rows are inset 0.5rem from the sheet edge so their 12px wash has room to round.
 
 Breakpoints are Tailwind's defaults at 640px, 768px and 1024px. The Inbox table shows all seven columns from 768px and folds to customer, check state and chevron below that. On the Review screen a 12-column grid starts at 1024px, with the source message in 5 columns (sticky 6rem from the top) and the draft in 7. Below 1024px the two stack with the source first. The decision bar sticks 1rem above the viewport bottom from 640px and sits inline below it.
+
+The Timeline uses the same 12-column grid from 1024px, with the answer and the order details in 5 columns (sticky 6rem from the top) and the record in 7. Below 1024px the order is answer, record, order details, so a long list of lines never pushes the record down. The Overview's checkpoint sheet has three columns from 640px, and Overrides and Orders by status sit side by side from 1024px.
 
 ## Elevation & Depth
 
@@ -474,7 +499,9 @@ Pill-shaped, 2.5rem tall with 1rem side padding and 15px medium labels. Backgrou
 
 ### Chips
 
-The Demo data tag is the only chip: a pill with a 6% ink wash and Lead Grey text at 0.75rem medium. It shortens to "Demo" below 1024px.
+The Demo data tag is a pill with a 6% ink wash and Lead Grey text at 0.75rem medium. It shortens to "Demo" below 1024px.
+
+Data tags (`DataTag` in `src/components/ui.tsx`) have the same look and say something about the data: SIMULATED on ERP events, Sample on KPI numbers while `/api/kpi` is missing, and "Off in Norway" on a checkpoint that holds events while the country does not run it. They are neutral in both themes and never stand for a status.
 
 ### Cards / containers
 
@@ -490,7 +517,7 @@ A delivery field the AI could not fill sits in an Amber Wash panel with its hint
 
 ### Navigation
 
-A sticky 4rem top bar in the shell colour (the ground) at 85% opacity with a medium backdrop blur and a hairline bottom edge. It reads the ordinary role tokens in both themes. The ag.md wordmark sits at the left with the depot name in Lead Grey, then the Inbox link. The right side holds the Demo data tag, the SE/DK/NO segmented tabs, the theme toggle and the person picker.
+A sticky 4rem top bar in the shell colour (the ground) at 85% opacity with a medium backdrop blur and a hairline bottom edge. It reads the ordinary role tokens in both themes. The ag.md wordmark sits at the left with the depot name in Lead Grey, then the link to the acting role's home: Inbox, Pick list, Load list or Overview. The right side holds the Demo data tag, the SE/DK/NO segmented tabs, the theme toggle and the person picker.
 
 Nav links are 2.25rem pills in Lead Grey that turn ink on hover. The current link is ink on a 7% ink wash. The person picker is a Sheet White pill with the Edge ring, an ink-black avatar disc with a white letter, and a native select laid over it. Below 640px the Inbox link, the depot name and the theme toggle drop away, and the picker shows only the avatar and chevron. Review pages open with a small Lead Grey back link to the Inbox.
 
@@ -552,13 +579,39 @@ Errors use the same wash below the frame, with a circled X and `role="alert"`, a
 
 A saved photo shows a Success check and "Order N loaded" in Confirmed Green, because a person took and sent it. The check uses the toast's scaled values (8px bob, 4px blur), set on its parent. A line closed short shows picked over ordered with "Closed short" in ink and grey, and stays out of amber because the person who closed it has already decided.
 
+### Overview
+
+The supervisor's home in `src/screens/Overview.tsx`. The title block states the total errors blocked in the chosen country. Below it, one sheet holds a column per checkpoint, split by hairlines, with the count in the scan count size. Below 640px each checkpoint folds into a row with the count on the right. A checkpoint the country does not run, with nothing counted, is left out, and the space left over says which checkpoints the country runs.
+
+The next row holds Overrides in 4 columns and Orders by status in 8. Orders by status is a one-series bar chart in Lead Grey: a 1px Edge baseline, bars about 8px thick with a 4px rounded end, and the count at the end of each row. The statuses keep the order an order moves through, with Rejected last, because that sequence means something and a ranking would lose it. Only the word Rejected takes a colour. Bars change width over `--duration-fast` on the smooth-out curve when the country changes.
+
+The orders list uses the Inbox grid with a status word in place of the check column. Nothing on this page is amber, because the supervisor has no decision to make on these orders.
+
+While another country loads, the old numbers stay in place at 60% opacity. When `GET /api/kpi` answers 404, the numbers come from `src/data/mockKpi.ts`: a banner row on a 6% ink wash at the top of the checkpoint sheet says "Sample data, waiting for /api/kpi", and the total, Overrides and Orders by status each carry a Sample tag. The orders list holds real data and carries no tag. Any other failure replaces the numbers with an error and Try again (D-021).
+
+### Order timeline
+
+The record of one order in `src/screens/Timeline.tsx`, read when a customer complains. It has no actions.
+
+The override panel answers the question first: the checkpoint and time, the reason in quotation marks at 22px semibold, the person and role, then each short line with its count. It inverts the page like the toast, with an ink background, sheet-coloured text and a 70% detail line, on the sheet shadow with 20px corners. An override is settled, so the Open Decision Rule rules out amber. It is neither an error nor a confirmation, so red and green do not fit either, and the inversion gives it weight with no new hue. An order without an override shows a plain sheet that says so.
+
+The record has one sheet per checkpoint, CP1 to CP3, then Other events for events with no checkpoint. A sheet shows when the country runs that checkpoint or when it holds events. A running checkpoint with no events yet says so in Pencil Grey, or says it was not reached when the order was rejected. The header shows the errors blocked there in Reject Red, counted as in D-019 so the orders of a country add up to its KPI number.
+
+A row has the time in Pencil Grey, tabular because the times line up, then the event, then the person and role at the right. Below 640px the person and role move under the event. When a timeline spans several days, the first row of each day shows the date above the time. All good scans by one person become one count row, and a result that cannot be read is never counted in it. Wrong items, too many scans, blocked closes, refused loading photos and failed ERP exports use Reject Red with a circled X. Read twice uses `--color-dup-ink` with the repeat icon, as on the Pick screen. An automatic approval and a close with missing items stay in ink. The override row takes a 5% ink wash and a 1px inset ink ring, the same as a lit draft line, and is inset 0.5rem from the sheet edge.
+
+A pallet photo is a 9rem by 6rem thumbnail with 12px corners and the photo outline, and it opens the full file in a new tab. A missing or broken file shows "Photo not available".
+
+### Skeleton bars
+
+The first load of the Overview numbers and of a timeline shows `.t-skel-bar` placeholders on Deep Desk Grey, using the pulse from the transitions-dev Skeleton recipe (1000ms, ease-in-out, down to 50% opacity, looping until the data arrives). The recipe's cross-fade is left out, because a timeline's height is only known once it has loaded. Reduced motion stops the pulse.
+
 ### Number pop-in
 
-Counts that change in place use the transitions-dev Number pop-in: the Inbox's "orders need a decision" count, the To review tab count and the decision bar's open count. Each digit rises 8px out of a 2px blur over 500ms on the recipe's overshoot curve `cubic-bezier(0.34, 1.45, 0.64, 1)`. In a multi-digit number the last two digits start 70ms and 140ms late. Each counter remembers the last value it showed by id, so a count that changed while its screen was closed still pops on return, and a first render never animates. Figures stay tabular.
+Counts that change in place use the transitions-dev Number pop-in: the Inbox's "orders need a decision" count, the To review tab count, the decision bar's open count and the Overview's total, per-checkpoint and override counts. Each digit rises 8px out of a 2px blur over 500ms on the recipe's overshoot curve `cubic-bezier(0.34, 1.45, 0.64, 1)`. In a multi-digit number the last two digits start 70ms and 140ms late. Each counter remembers the last value it showed by id, so a count that changed while its screen was closed still pops on return, and a first render never animates. Figures stay tabular.
 
 ### Page transition
 
-Route changes run through the View Transitions API with the transitions-dev Page side-by-side recipe. The old page fades out, sliding 8px and blurring 3px, while the new page slides 8px in from the other side, both over 250ms on the smooth-out curve. Opening a review sets `data-nav="forward"` and the new page enters from the right. Any other route sets `data-nav="back"` and reverses the direction. The top bar and the toast carry their own view-transition names (through the `.vt-topbar` and `.vt-toast` classes) and do not animate, so they stay pinned while the page moves. Browsers without the API, and viewers who prefer reduced motion, get an instant swap.
+Route changes run through the View Transitions API with the transitions-dev Page side-by-side recipe. The old page fades out, sliding 8px and blurring 3px, while the new page slides 8px in from the other side, both over 250ms on the smooth-out curve. Opening a review, an order to pick or a timeline sets `data-nav="forward"` and the new page enters from the right. Any other route sets `data-nav="back"` and reverses the direction. The top bar and the toast carry their own view-transition names (through the `.vt-topbar` and `.vt-toast` classes) and do not animate, so they stay pinned while the page moves. Browsers without the API, and viewers who prefer reduced motion, get an instant swap.
 
 ### Shimmer row
 
@@ -577,6 +630,7 @@ Built on the transitions-dev Toast recipe and centred 1.5rem above the bottom of
 - Do pair Confirmed Green with a check icon and keep it for outcomes a person settled. Keep Reject Red for rejection and errors.
 - Do style components through role tokens (ink, sheet, primary, edge, amber, on-bad) so Slate and Graphite both restyle them.
 - Do round sheets, the decision bar and the toast at 20px, nested elements at 12px, segmented tabs at the 48px pill radius and other controls fully.
+- Do mark sample numbers on each block that shows them, and leave real data unmarked.
 - Do separate sheets from the ground with `--shadow-sheet` and tone, and use `--shadow-float` only for the sticky decision bar and the toast.
 - Do outline fields and secondary controls with the 1px Edge ring, and show focus as a 2px ink ring or outline.
 - Do set SKUs, EANs and prompt versions in JetBrains Mono at 13px, and use tabular figures for numbers that line up in a column.
