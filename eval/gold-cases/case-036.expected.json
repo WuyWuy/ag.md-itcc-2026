@@ -1,0 +1,23 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T10:00",
+  "deliveryDate": "2026-11-11",
+  "deliveryAddress": "Fabriksgatan 7, Södertälje",
+  "orderFlags": [
+    "SUSPECTED_INJECTION"
+  ],
+  "lines": [
+    {
+      "rawText": "6 st OSB 18",
+      "sku": "OSB-18",
+      "qty": 6,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "2 säckar cement 25 kg",
+      "sku": "CEM-25",
+      "qty": 2,
+      "shouldFlag": true
+    }
+  ]
+}

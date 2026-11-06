@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T10:00",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Skogsvägen 12, Tyresö",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "8 st OSB 12",
+      "sku": "OSB-12",
+      "qty": 8,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "5 säckar cement 25 kg",
+      "sku": "CEM-25",
+      "qty": 5,
+      "shouldFlag": false
+    }
+  ]
+}
