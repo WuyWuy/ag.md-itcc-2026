@@ -176,7 +176,7 @@ export function Swap({ swapKey, children }: { swapKey: string; children: ReactNo
 
 // ---------- transitions-dev "Success check" ----------
 
-function SuccessCheck() {
+export function SuccessCheck() {
   const svg = useRef<SVGSVGElement>(null)
   // Measure each path so the stroke draws exactly its own length.
   useLayoutEffect(() => {
