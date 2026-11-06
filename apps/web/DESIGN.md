@@ -517,7 +517,7 @@ A delivery field the AI could not fill sits in an Amber Wash panel with its hint
 
 ### Navigation
 
-A sticky 4rem top bar in the shell colour (the ground) at 85% opacity with a medium backdrop blur and a hairline bottom edge. It reads the ordinary role tokens in both themes. The ag.md wordmark sits at the left with the depot name in Lead Grey, then the link to the acting role's home: Inbox, Pick list or Overview. The right side holds the Demo data tag, the SE/DK/NO segmented tabs, the theme toggle and the person picker.
+A sticky 4rem top bar in the shell colour (the ground) at 85% opacity with a medium backdrop blur and a hairline bottom edge. It reads the ordinary role tokens in both themes. The ag.md wordmark sits at the left with the depot name in Lead Grey, then the link to the acting role's home: Inbox, Pick list, Load list or Overview. The right side holds the Demo data tag, the SE/DK/NO segmented tabs, the theme toggle and the person picker.
 
 Nav links are 2.25rem pills in Lead Grey that turn ink on hover. The current link is ink on a 7% ink wash. The person picker is a Sheet White pill with the Edge ring, an ink-black avatar disc with a white letter, and a native select laid over it. Below 640px the Inbox link, the depot name and the theme toggle drop away, and the picker shows only the avatar and chevron. Review pages open with a small Lead Grey back link to the Inbox.
 

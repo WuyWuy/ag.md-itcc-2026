@@ -274,27 +274,13 @@ select {
   }
 }
 
-/* ---------- transitions-dev: Skeleton loader (the pulse) ----------
-   A placeholder bar while the Overview numbers or an order timeline load. The recipe's cross-fade is left out, because
-   a timeline's real height is only known once it has loaded. */
-:root {
-  --pulse-dur: 1000ms;
-  --pulse-min: 0.5;
-}
+/* A placeholder bar while the Overview numbers or an order timeline load, on the pulse of the skeleton recipe below.
+   The recipe's cross-fade is left out, because a timeline's real height is only known once it has loaded. */
 .t-skel-bar {
   display: block;
   border-radius: var(--radius-inner);
   background: var(--color-ground-deep);
   animation: t-skel-pulse var(--pulse-dur) ease-in-out infinite;
-}
-@keyframes t-skel-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: var(--pulse-min);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .t-skel-bar {
