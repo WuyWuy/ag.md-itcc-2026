@@ -336,7 +336,7 @@ The world refuses coloured status pills and KPI tiles on rows. A status is a wor
 - Green only for outcomes a person confirmed, always with a check icon. Red only for reject and errors.
 - 20px outer corners, 12px inner corners, pill-shaped controls.
 - Short colour, opacity and shadow transitions of 150 to 250 ms. transitions-dev recipe values win where a recipe sets its own, such as the toast's 350ms open.
-- Motion built from transitions-dev recipes: page slide, tab slide, number pop-in, accordion, text swap, success check, toast, shimmer and icon swap.
+- Motion built from transitions-dev recipes: page slide, tab slide, number pop-in, accordion, text swap, success check, toast, shimmer, skeleton reveal and icon swap.
 
 ## Colors
 
@@ -539,6 +539,18 @@ Every scan also flashes the whole screen through `.scan-flash`, with `pointer-ev
 The viewfinder is `--color-viewfinder` with the video on top, white corner marks and a centre line (`.scan-guide`). Until the camera runs, the same area holds the Start scanning button on the ground colour.
 
 Close order stays enabled while the order is short, as a secondary button, because the tap has to reach the API to be logged as a blocked attempt. It turns primary with a check when every counted line is full. A blocked close opens a modal built on the transitions-dev Modal recipe, aligned to the top on phones so the keyboard opens below its buttons. Short lines sit in Amber Wash with their count in Amber Ink, which fits the Open Decision Rule. Below them are an inset reason field and Close with this reason, disabled until the trimmed reason has 5 characters.
+
+### Load screen
+
+The loader's screen in `src/screens/Load.tsx`, at `#/load` and `#/load/:orderId`. The list uses the Pick list's rows and its 5-second poll, with the line count and status on the right. One order is a column up to `max-w-xl`: a sheet with the photo, a sheet with the lines and a sticky bar with the float shadow. Every action sits in that bar at every step, on 45px buttons: Take photo, then Retake and Send photo, then Back to the load list.
+
+The photo frame keeps one height (`h-[44dvh]`, at least `min-h-56`) through all steps, so nothing jumps. It is inset 8px in the sheet, which keeps its 12px corners concentric with the sheet's 20px. Empty, it holds a drawn pallet between viewfinder corners (`PalletGuide`, authored SVG with a 1.5px stroke) and one line saying what the photo should show. While a photo is prepared it shows "Preparing photo…" as Shimmer text. The photo then arrives through the transitions-dev Skeleton reveal: both layers cross-fade with a 2px blur over 400ms on ease-in-out, and reduced motion switches the fade off. After sending, the same `<img>` moves its `src` to the stored file.
+
+The photo goes through `src/lib/blurFaces.ts` before the frame shows it. A blurred face is a soft rectangle: the area is reduced to 6 pixels across and drawn back, which also works on iPhone Safari. A line below the frame says "3 faces blurred." or "No faces found." in Lead Grey, and until the photo is sent it also asks the loader to retake it if a face still shows. If `FACE_BLUR_READY` is set to false, a `--color-bad-tint` wash at the top of the sheet reads "Face blur not connected yet" in Reject Red with a warning triangle, and `faceNote()` in `src/lib/loadPhoto.ts` returns nothing, so no text can suggest a blur.
+
+Errors use the same wash below the frame, with a circled X and `role="alert"`, and they stay until the next action. The bar then shows what can help: Take photo after a refused photo, Retake and Send again after a network or server failure, Back to the load list after a 409.
+
+A saved photo shows a Success check and "Order N loaded" in Confirmed Green, because a person took and sent it. The check uses the toast's scaled values (8px bob, 4px blur), set on its parent. A line closed short shows picked over ordered with "Closed short" in ink and grey, and stays out of amber because the person who closed it has already decided.
 
 ### Number pop-in
 
