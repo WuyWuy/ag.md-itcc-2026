@@ -8,6 +8,8 @@ export interface LlmConfig {
   apiKey: string;
   baseUrl: string;
   model: string;
+  /** Limit for one model call. Default: 45 s. */
+  timeoutMs?: number;
 }
 
 export type UserPart =
@@ -17,7 +19,7 @@ export type UserPart =
 export const DEFAULT_BASE_URL = "https://trammay.xyz/v1";
 export const DEFAULT_MODEL = "ag/gemini-3.8-flash-low";
 
-const TIMEOUT_MS = 45_000;
+const DEFAULT_TIMEOUT_MS = 45_000;
 
 export function aiUnavailable(message: string, cause?: unknown): Error {
   const err = new Error(message, { cause });
@@ -39,7 +41,7 @@ async function post(cfg: LlmConfig, body: unknown): Promise<Response> {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.apiKey}` },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(cfg.timeoutMs ?? DEFAULT_TIMEOUT_MS),
   });
 }
 

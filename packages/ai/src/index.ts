@@ -16,6 +16,8 @@ export interface ExtractOptions {
   baseUrl?: string;
   /** Model name. Default: ag/gemini-3.8-flash-low (env AI_MODEL in the CLI). */
   model?: string;
+  /** Limit for one model call, in ms. A call that times out is retried once. Default: 45 000. */
+  timeoutMs?: number;
   /** When the order was received (ISO). Used to resolve "fredag", "i morgon". Default: now. */
   receivedAt?: string;
   /** Depot code passed to the model for context, e.g. "SE-VST". */

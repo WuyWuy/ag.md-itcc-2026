@@ -12,6 +12,8 @@ import { toProduct } from "../orders/mapper";
 // is served from the replay cache (storage/ai-cache), labelled replayed: true. Decision: D-010.
 
 const CACHE_DIR = path.join(STORAGE_DIR, "ai-cache");
+// Slowest real order so far: 23 s. A hung model reaches manual entry after two of these (D-026).
+const DEFAULT_TIMEOUT_MS = 25_000;
 
 // The model resolves "fredag" / "i morgon" from the time the order arrived, in the depot's own time zone.
 const TZ: Record<Country, string> = { SE: "Europe/Stockholm", DK: "Europe/Copenhagen", NO: "Europe/Oslo" };
@@ -47,6 +49,7 @@ export async function readOrder(input: ExtractInput, ctx: { country: Country; de
       apiKey,
       baseUrl: process.env.AI_BASE_URL || undefined,
       model: process.env.AI_MODEL || undefined,
+      timeoutMs: Number(process.env.AI_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS,
       receivedAt: localReceivedAt(ctx.country),
       depot: `${ctx.country}-${ctx.depot}`,
       cacheDir: CACHE_DIR,
