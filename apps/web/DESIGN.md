@@ -603,7 +603,19 @@ A pallet photo is a 9rem by 6rem thumbnail with 12px corners and the photo outli
 
 ### Skeleton bars
 
-The first load of the Overview numbers and of a timeline shows `.t-skel-bar` placeholders on Deep Desk Grey, using the pulse from the transitions-dev Skeleton recipe (1000ms, ease-in-out, down to 50% opacity, looping until the data arrives). The recipe's cross-fade is left out, because a timeline's height is only known once it has loaded. Reduced motion stops the pulse.
+The first load of the Overview numbers, a timeline and the orders shows `.t-skel-bar` placeholders on Deep Desk Grey, using the pulse from the transitions-dev Skeleton recipe (1000ms, ease-in-out, down to 50% opacity, looping until the data arrives). The recipe's cross-fade is left out, because a timeline's height is only known once it has loaded. Reduced motion stops the pulse.
+
+### Order load states
+
+`loadView()` in `src/lib/ordersLoad.ts` decides what a screen built on the order store may say, and `src/components/LoadStates.tsx` holds the pieces. A list with no rows reads as empty, and a missing order reads as not found, only after a load that worked.
+
+During the first load, a list shows skeleton rows under its own column headers and a one-order screen shows a skeleton of its layout. The Inbox also holds back "No open decisions" and the To review count.
+
+A failed load with nothing to show gets the same treatment as the Overview's numbers and the Timeline. A list shows a sheet with the title in Reject Red, the cause in Lead Grey and Try again. One order gets a page with the title, the cause and Try again. Both use `role="alert"`. Older data stays on screen when a reload fails, with a compact sheet above it that says "Could not refresh", the same title colour and Try again. That sheet uses `role="status"`, since a list that polls can stay in this state for long.
+
+These states carry no amber, because nobody has a decision to make, and no toast, because a list's 5-second poll would repeat it. A load with no answer becomes a failure after 15 seconds.
+
+Try again changes to "Trying…" through the Text states swap and stays disabled until the answer comes back. Its minimum width holds both labels in both languages, and on the Pick and Load screens it stands 45px tall. A list that polls also recovers without the button.
 
 ### Number pop-in
 
