@@ -1,0 +1,12 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T09:30",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Industrivägen 14, Järfälla",
+  "orderFlags": [],
+  "lines": [
+    { "rawText": "omkring 12 st OSB 18", "sku": "OSB-18", "qty": 12, "shouldFlag": true },
+    { "rawText": "mellan 10 och 15 säckar cement 25 kg", "sku": "CEM-25", "qty": null, "shouldFlag": true },
+    { "rawText": "4 st OSB 12", "sku": "OSB-12", "qty": 4, "shouldFlag": false }
+  ]
+}

@@ -76,6 +76,56 @@ export function matchCandidates(productText: string, catalog: Product[], limit =
     .slice(0, limit);
 }
 
+export interface CodeScan {
+  /** Catalog products named by an EAN-13 or SKU written in the line. */
+  found: Product[];
+  /** Code-looking tokens (13-digit number or SKU-style "ABC-12-3") that are not in the catalog. */
+  unknown: string[];
+}
+
+/** Finds product codes written in a line (tables often have an "Art.nr" column). Plain code, no model. */
+export function scanCodes(text: string, catalog: Product[]): CodeScan {
+  const found = new Map<string, Product>();
+  const unknown: string[] = [];
+  const eans = text.match(/(?<!\d)\d{13}(?!\d)/g) ?? [];
+  // A SKU contains a digit ("CEM-35", "SKR-99-120"). Hyphenated words ("OSB-skiva", "OSB-plader") are not codes.
+  const skus = (text.match(/\b[A-Za-z]{2,}(?:-[A-Za-z0-9]+)+\b/g) ?? []).filter((t) => /\d/.test(t));
+  for (const e of eans) {
+    const p = catalog.find((x) => x.ean === e);
+    if (p) found.set(p.sku, p);
+    else unknown.push(e);
+  }
+  for (const s of skus) {
+    const p = catalog.find((x) => x.sku.toLowerCase() === s.toLowerCase());
+    if (p) found.set(p.sku, p);
+    else unknown.push(s);
+  }
+  return { found: [...found.values()], unknown };
+}
+
+const QTY_UNITS =
+  "st|stk|styck|stycken|säck\\w*|sack\\w*|sæk|sække|sk|förp\\w*|forp|paket|pakke|pakker|pkt|pk|ask\\w*|hink\\w*|burk\\w*|rull\\w*|ruller|pall\\w*|kart\\w*|låda|lådor|kasse|kasser|m2|m²|m|kg|l|lpm";
+const APPROX_WORDS = /(?<!\p{L})(ca|c:a|cirka|circa|omkring|ungefär|ungefar|några|nagra|nogle|et par|ett par|runt)(?!\p{L})/iu;
+const BETWEEN = /\bmellan\s+\d+([.,]\d+)?\s+och\s+\d+/i;
+const RANGE_WITH_UNIT = new RegExp(
+  `(?<![\\p{L}\\d,.x-])\\d+([.,]\\d+)?\\s*[-–]\\s*\\d+([.,]\\d+)?\\s*(${QTY_UNITS})(?![\\p{L}\\d])`,
+  "iu",
+);
+const RANGE_AT_START = /^\s*\d+\s*[-–]\s*\d+\b(?!\s*(mm|cm|x))/i;
+
+/** "10-15 säckar", "10-15 m2", "mellan 10 och 15": a range. The quantity is unknown, so code stores none. */
+export function isQtyRange(rawLine: string): boolean {
+  return BETWEEN.test(rawLine) || RANGE_WITH_UNIT.test(rawLine) || RANGE_AT_START.test(rawLine);
+}
+
+/**
+ * "ca 20", "cirka", "omkring", "några", "nogle", "ett par", "~20", or a range: the exact quantity is not
+ * known, so a person confirms it. A size such as "sand 0-8" has no unit after it and is not a range.
+ */
+export function isApproximateQty(rawLine: string): boolean {
+  return APPROX_WORDS.test(rawLine) || /~\s*\d/.test(rawLine) || isQtyRange(rawLine);
+}
+
 /**
  * True when every word and size of the product name appears in the line ("Cement 25 kg" covers the
  * product "Cement 25 kg" but not "Vit cement 25 kg", which has an extra word the customer did not write).
