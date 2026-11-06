@@ -17,6 +17,7 @@
     "db:migrate": "npm run db:migrate -w @agmd/api",
     "db:seed": "npm run db:seed -w @agmd/api",
     "db:seed:demo": "npm run db:seed:demo -w @agmd/api",
+    "demo:reset": "npm run db:up && npm run demo:reset -w @agmd/api",
     "db:studio": "npm run db:studio -w @agmd/api",
     "dev:api": "npm run dev -w @agmd/api",
     "dev:web": "npm run dev -w @agmd/web",
