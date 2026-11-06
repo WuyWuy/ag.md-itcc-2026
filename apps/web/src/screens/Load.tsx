@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { mockCountryConfigs, type Country, type LoadingPhoto, type Order, type OrderLine } from '@agmd/shared'
 import { ArrowLeft, Camera, ChevronRight, CircleX, TriangleAlert } from 'lucide-react'
+import { ListRowsSkeleton, OrderFailed, OrderSkeleton, OrdersFailed, StaleNotice } from '../components/LoadStates'
 import { Button, cx, Sheet, SuccessCheck, Swap } from '../components/ui'
 import { actions, useStore } from '../data/store'
 import { blurFaces, FACE_BLUR_READY } from '../lib/blurFaces'
@@ -15,6 +16,7 @@ import {
   type PhotoFailure,
   type PreparedPhoto,
 } from '../lib/loadPhoto'
+import { loadView } from '../lib/ordersLoad'
 import { href, navigate } from '../lib/router'
 import { isCounted, orderNo } from './Pick'
 
@@ -28,7 +30,7 @@ const checkpointsOf = (c: Country) => mockCountryConfigs.find((x) => x.country =
 const POLL_MS = 5000
 
 export function LoadList() {
-  const { orders, country, loaded } = useStore()
+  const { orders, country, loaded, loadFailure } = useStore()
   const t = useT()
   const checkpoints = checkpointsOf(country)
 
@@ -57,17 +59,21 @@ export function LoadList() {
   const queue = orders
     .filter((o) => o.country === country && readyToLoad(o.status, checkpoints))
     .sort((a, b) => (a.deliveryDate ?? '9999').localeCompare(b.deliveryDate ?? '9999') || a.createdAt.localeCompare(b.createdAt))
+  const view = loadView(queue.length > 0, { loaded, loadFailure })
 
   return (
     <main className="mx-auto max-w-2xl touch-pan-y touch-pinch-zoom px-4 py-6 select-none [-webkit-touch-callout:none] sm:px-6 sm:py-10">
       <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">{t.loadList}</h1>
-      {loaded && queue.length > 0 && <p className="mt-1 text-ink-2">{t.toLoad(queue.length)}</p>}
+      {queue.length > 0 && <p className="mt-1 text-ink-2">{t.toLoad(queue.length)}</p>}
 
-      {loaded && (
-        <Sheet className="mt-5 overflow-hidden" aria-label={t.loadList}>
-          {queue.length === 0 ? (
-            <p className="px-5 py-12 text-center text-ink-2">{t.nothingToLoad}</p>
-          ) : (
+      {view === 'stale' && <StaleNotice about="orders" phone className="mt-5" />}
+      {view === 'failed' && loadFailure ? (
+        <OrdersFailed failure={loadFailure} phone className="mt-5" />
+      ) : (
+        <Sheet className={cx('overflow-hidden', view === 'stale' ? 'mt-3' : 'mt-5')} aria-label={t.loadList} aria-busy={view === 'loading'}>
+          {view === 'loading' && <ListRowsSkeleton />}
+          {view === 'none' && <p className="px-5 py-12 text-center text-ink-2">{t.nothingToLoad}</p>}
+          {queue.length > 0 && (
             <ul role="list">
               {queue.map((o) => (
                 <LoadRow key={o.id} order={o} />
@@ -115,10 +121,14 @@ function LoadRow({ order }: { order: Order }) {
 // ---------- One order ----------
 
 export function Loading({ orderId }: { orderId: string }) {
-  const { orders, loaded } = useStore()
+  const { orders, loaded, loadFailure } = useStore()
+  const t = useT()
   const order = orders.find((o) => o.id === orderId)
+  const view = loadView(Boolean(order), { loaded, loadFailure })
+  const page = { backHref: href({ name: 'load' }), backLabel: t.loadList }
 
-  if (!order && !loaded) return null // first load from the API still running
+  if (view === 'loading') return <OrderSkeleton {...page} />
+  if (view === 'failed' && loadFailure) return <OrderFailed failure={loadFailure} {...page} />
   if (!order) return <NotLoadable order={null} />
   return <LoadingOrder key={order.id} order={order} />
 }
@@ -148,6 +158,7 @@ function NotLoadable({ order }: { order: Order | null }) {
           {t.backToLoadList}
         </a>
       </p>
+      <StaleNotice about="order" phone className="mt-4" />
     </main>
   )
 }
@@ -238,6 +249,8 @@ function LoadingOrder({ order }: { order: Order }) {
           {slot && ` · ${slot}`}
         </p>
       </div>
+
+      <StaleNotice about="order" phone className="mt-3" />
 
       <Sheet className="mt-3 overflow-hidden">
         {!FACE_BLUR_READY && <FaceBlurWarning />}

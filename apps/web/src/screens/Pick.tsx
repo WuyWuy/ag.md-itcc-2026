@@ -9,12 +9,14 @@ import {
   type ScanResult,
 } from '@agmd/shared'
 import { ArrowLeft, Check, ChevronRight, CircleX, Repeat, VideoOff, type LucideIcon } from 'lucide-react'
+import { ListRowsSkeleton, OrderFailed, OrderSkeleton, OrdersFailed, StaleNotice } from '../components/LoadStates'
 import { Button, cx, Sheet, showToast } from '../components/ui'
 import { CATALOG } from '../data/demo'
 import { actions, useStore, type MissingLine } from '../data/store'
 import { giveFeedback, useAudioUnlock } from '../lib/feedback'
 import { deliveryDay, deliveryWindow } from '../lib/format'
 import { useT } from '../lib/i18n'
+import { loadView } from '../lib/ordersLoad'
 import { href, navigate } from '../lib/router'
 import { ApiRequestError } from '../lib/api'
 import { useBarcodeCamera } from '../lib/useBarcodeCamera'
@@ -43,7 +45,7 @@ const pickable = (o: Order) => o.status === 'APPROVED' || o.status === 'PICKING'
 const POLL_MS = 5000
 
 export function PickList() {
-  const { orders, country, loaded } = useStore()
+  const { orders, country, loaded, loadFailure } = useStore()
   const t = useT()
   const pickingOn = mockCountryConfigs.find((c) => c.country === country)?.enabledCheckpoints.includes('CP2')
 
@@ -77,17 +79,21 @@ export function PickList() {
         (a.deliveryDate ?? '9999').localeCompare(b.deliveryDate ?? '9999') ||
         a.createdAt.localeCompare(b.createdAt),
     )
+  const view = loadView(queue.length > 0, { loaded, loadFailure })
 
   return (
     <main className="mx-auto max-w-2xl touch-pan-y touch-pinch-zoom px-4 py-6 select-none [-webkit-touch-callout:none] sm:px-6 sm:py-10">
       <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">{t.pickList}</h1>
-      {loaded && queue.length > 0 && <p className="mt-1 text-ink-2">{t.toPick(queue.length)}</p>}
+      {queue.length > 0 && <p className="mt-1 text-ink-2">{t.toPick(queue.length)}</p>}
 
-      {loaded && (
-        <Sheet className="mt-5 overflow-hidden" aria-label={t.pickList}>
-          {queue.length === 0 ? (
-            <p className="px-5 py-12 text-center text-ink-2">{t.nothingToPick}</p>
-          ) : (
+      {view === 'stale' && <StaleNotice about="orders" phone className="mt-5" />}
+      {view === 'failed' && loadFailure ? (
+        <OrdersFailed failure={loadFailure} phone className="mt-5" />
+      ) : (
+        <Sheet className={cx('overflow-hidden', view === 'stale' ? 'mt-3' : 'mt-5')} aria-label={t.pickList} aria-busy={view === 'loading'}>
+          {view === 'loading' && <ListRowsSkeleton />}
+          {view === 'none' && <p className="px-5 py-12 text-center text-ink-2">{t.nothingToPick}</p>}
+          {queue.length > 0 && (
             <ul role="list">
               {queue.map((o) => (
                 <PickRow key={o.id} order={o} />
@@ -137,11 +143,14 @@ function PickRow({ order }: { order: Order }) {
 // ---------- One order ----------
 
 export function Picking({ orderId }: { orderId: string }) {
-  const { orders, loaded } = useStore()
+  const { orders, loaded, loadFailure } = useStore()
   const t = useT()
   const order = orders.find((o) => o.id === orderId)
+  const view = loadView(Boolean(order), { loaded, loadFailure })
+  const page = { backHref: href({ name: 'pick' }), backLabel: t.pickList }
 
-  if (!order && !loaded) return null // first load from the API still running
+  if (view === 'loading') return <OrderSkeleton {...page} />
+  if (view === 'failed' && loadFailure) return <OrderFailed failure={loadFailure} {...page} />
   if (!order || !pickable(order)) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
@@ -152,6 +161,7 @@ export function Picking({ orderId }: { orderId: string }) {
             {t.backToPickList}
           </a>
         </p>
+        <StaleNotice about="order" phone className="mt-4" />
       </main>
     )
   }
@@ -272,6 +282,8 @@ function PickingOrder({ order }: { order: Order }) {
           {slot && ` · ${slot}`}
         </p>
       </div>
+
+      <StaleNotice about="order" phone className="mt-3" />
 
       <Sheet className="mt-3 overflow-hidden">
         <ScanReadout order={order} last={last} />

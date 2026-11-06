@@ -1,6 +1,7 @@
 import { Checkpoint, type Country, type CountryConfig, type Kpi, type OrderStatus } from '@agmd/shared'
 import { ChevronRight, Info } from 'lucide-react'
 import { ChannelLabel, channelOf } from '../components/Channel'
+import { OrdersFailed, StaleNotice, TableRowsSkeleton } from '../components/LoadStates'
 import { Button, cx, DataTag, PopNumber, Sheet } from '../components/ui'
 import type { DemoOrder } from '../data/demo'
 import { useStore } from '../data/store'
@@ -8,6 +9,7 @@ import { api, ApiRequestError } from '../lib/api'
 import { deliveryDay, deliveryWindow, received } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { loadKpi, type KpiResult } from '../lib/kpi'
+import { loadView } from '../lib/ordersLoad'
 import { href } from '../lib/router'
 import { shownCheckpoints } from '../lib/timeline'
 import { useResource } from '../lib/useResource'
@@ -24,12 +26,13 @@ async function loadOverview(country: Country): Promise<Loaded> {
 }
 
 export function Overview() {
-  const { orders, country, loaded } = useStore()
+  const { orders, country, loaded, loadFailure } = useStore()
   const t = useT()
   const res = useResource(() => loadOverview(country), country)
   const data = res.data
   const total = data ? Checkpoint.options.reduce((n, cp) => n + data.kpi.errorsBlockedByCheckpoint[cp], 0) : null
   const mine = orders.filter((o) => o.country === country)
+  const ordersView = loadView(mine.length > 0, { loaded, loadFailure })
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 sm:py-10">
@@ -62,26 +65,31 @@ export function Overview() {
         </div>
       )}
 
-      <Sheet className="mt-4 overflow-hidden" aria-label={t.orders}>
-        <div className={cx(GRID, 'hidden border-b border-line px-5 py-3 text-[13px] font-medium text-ink-3 md:grid')}>
-          <span>{t.col.customer}</span>
-          <span>{t.col.channel}</span>
-          <span className="text-right">{t.col.lines}</span>
-          <span>{t.colStatus}</span>
-          <span>{t.col.delivery}</span>
-          <span>{t.col.received}</span>
-          <span />
-        </div>
-        {mine.length > 0 ? (
-          <ul role="list">
-            {mine.map((o) => (
-              <OrderRow key={o.id} order={o} />
-            ))}
-          </ul>
-        ) : (
-          <p className="px-5 py-12 text-center text-ink-2">{loaded ? t.empty.all : t.loading}</p>
-        )}
-      </Sheet>
+      {ordersView === 'stale' && <StaleNotice about="orders" className="mt-4" />}
+      {ordersView === 'failed' && loadFailure ? (
+        <OrdersFailed failure={loadFailure} className="mt-4" />
+      ) : (
+        <Sheet className="mt-4 overflow-hidden" aria-label={t.orders} aria-busy={ordersView === 'loading'}>
+          <div className={cx(GRID, 'hidden border-b border-line px-5 py-3 text-[13px] font-medium text-ink-3 md:grid')}>
+            <span>{t.col.customer}</span>
+            <span>{t.col.channel}</span>
+            <span className="text-right">{t.col.lines}</span>
+            <span>{t.colStatus}</span>
+            <span>{t.col.delivery}</span>
+            <span>{t.col.received}</span>
+            <span />
+          </div>
+          {ordersView === 'loading' && <TableRowsSkeleton grid={GRID} />}
+          {ordersView === 'none' && <p className="px-5 py-12 text-center text-ink-2">{t.empty.all}</p>}
+          {mine.length > 0 && (
+            <ul role="list">
+              {mine.map((o) => (
+                <OrderRow key={o.id} order={o} />
+              ))}
+            </ul>
+          )}
+        </Sheet>
+      )}
     </main>
   )
 }
