@@ -23,10 +23,10 @@ import { useBarcodeCamera } from '../lib/useBarcodeCamera'
 // Counts always come from the API. This screen only shows them and warns the picker (D-006, D-013).
 
 /** "1042" for demo orders. Orders from intake have a long generated id, so a phone shows only its end. */
-const orderNo = (id: string) => id.replace(/^ord_/, '').slice(-6)
+export const orderNo = (id: string) => id.replace(/^ord_/, '').slice(-6)
 
 /** Same rule as the API (apps/api/src/modules/picking/logic.ts): only barcoded lines with a quantity are counted. */
-const isCounted = (l: OrderLine) => Boolean(l.product?.barcoded && l.product.ean && l.qty && l.qty > 0)
+export const isCounted = (l: OrderLine) => Boolean(l.product?.barcoded && l.product.ean && l.qty && l.qty > 0)
 
 function progressOf(order: Order) {
   const counted = order.lines.filter(isCounted)
