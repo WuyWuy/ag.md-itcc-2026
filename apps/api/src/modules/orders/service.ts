@@ -43,10 +43,21 @@ export async function loadOrder(db: Tx | typeof prisma, id: string): Promise<Ord
 
 /**
  * A line can be picked only when it points to a catalog product and has a quantity.
- * Approve is blocked otherwise; warnings such as UNIT_MISMATCH do not block (the reviewer accepted them).
+ * Approve is blocked otherwise, and so is the automatic approval in a country without CP1.
  */
 export function unpickableLines(order: OrderRow) {
   return order.lines.filter((l) => !l.productId || !l.qty || l.qty < 1).map((l) => l.lineNo);
+}
+
+/**
+ * What a person still has to settle before approving (D-027). Same rule as the Approve button (openDecisions in
+ * apps/web/src/data/store.ts). SUSPECTED_INJECTION on the order is a warning that stays visible, so it does not count.
+ */
+export function openDecisions(order: OrderRow) {
+  return {
+    lines: order.lines.filter((l) => l.flags.length > 0).map((l) => l.lineNo),
+    orderFlags: order.flags.filter((f) => f !== "SUSPECTED_INJECTION"),
+  };
 }
 
 // ---------- Queries ----------
@@ -192,6 +203,10 @@ export async function approveOrder(orderId: string, actor: Actor) {
       throw new HttpError(409, "INVALID_TRANSITION", "Every line needs a product and a quantity before approval", {
         lines: blocked,
       });
+    }
+    const open = openDecisions(order);
+    if (order.status === "DRAFT" && (open.lines.length > 0 || open.orderFlags.length > 0)) {
+      throw new HttpError(409, "INVALID_TRANSITION", "Every flag needs a decision by a person before approval", open);
     }
     await changeStatus(tx, orderId, order.status, "APPROVED");
 

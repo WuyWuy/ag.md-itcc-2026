@@ -163,6 +163,26 @@ test("approve: errors", async () => {
   assertError(await post(`/api/orders/${draft.id}/approve`, { actor: anna }), 409, "INVALID_TRANSITION");
 });
 
+test("approve: a flagged line with a product and a quantity waits for a person", async () => {
+  const draft = await newDraft({ lines: [{ sku: "CEM-25", qty: 1 }, { sku: "FOG-PU-750", qty: 600 }] });
+  assert.ok(draft.lines[1].flags.includes("QTY_OUT_OF_RANGE"));
+  const res = await post(`/api/orders/${draft.id}/approve`, { actor: anna });
+  assertError(res, 409, "INVALID_TRANSITION");
+  assert.deepEqual(res.body.error.details, { lines: [2], orderFlags: [] });
+  assert.equal(assertOk(await get(`/api/orders/${draft.id}`)).status, "DRAFT");
+  assertOk(await patch(`/api/orders/${draft.id}/lines/${draft.lines[1].id}`, { qty: 6, actor: anna }));
+  assert.equal(assertOk(await post(`/api/orders/${draft.id}/approve`, { actor: anna })).order.status, "APPROVED");
+});
+
+test("approve: a missing delivery date or address waits for a person", async () => {
+  const draft = await newDraft({ deliveryDate: null, deliveryAddress: null });
+  const res = await post(`/api/orders/${draft.id}/approve`, { actor: anna });
+  assertError(res, 409, "INVALID_TRANSITION");
+  assert.deepEqual(res.body.error.details, { lines: [], orderFlags: ["MISSING_DELIVERY_DATE", "MISSING_DELIVERY_ADDRESS"] });
+  assertOk(await patch(`/api/orders/${draft.id}`, { deliveryDate: "2099-01-15", deliveryAddress: "Storgatan 1", actor: anna }));
+  assert.equal(assertOk(await post(`/api/orders/${draft.id}/approve`, { actor: anna })).order.status, "APPROVED");
+});
+
 test("reject: REJECTED with the reason, and final", async () => {
   const draft = await newDraft();
   const order = assertOk(await post(`/api/orders/${draft.id}/reject`, { actor: anna, reason: "Customer cancelled" }));
