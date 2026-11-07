@@ -2,11 +2,13 @@ import { useId, useState, type ReactNode } from 'react'
 import { mockCountryConfigs, type Country, type OrderLine } from '@agmd/shared'
 import { ArrowLeft, Check, Pencil } from 'lucide-react'
 import { ChannelLabel } from '../components/Channel'
+import { OrderFailed, OrderSkeleton, StaleNotice } from '../components/LoadStates'
 import { Button, cx, PopNumber, Sheet, showToast, Swap } from '../components/ui'
 import { CATALOG, lineAi, lineHuman, type DemoOrder, type SourceMessage } from '../data/demo'
 import { actions, openDecisions, useStore } from '../data/store'
 import { clock, deliveryDay, deliveryWindow, seconds } from '../lib/format'
 import { useT, type Dict } from '../lib/i18n'
+import { loadView } from '../lib/ordersLoad'
 import { href, navigate } from '../lib/router'
 
 const orderNo = (id: string) => id.replace(/^ord_/, '')
@@ -23,12 +25,15 @@ function whoChecked(order: DemoOrder, t: Dict) {
 const connectorOf = (c: Country) => mockCountryConfigs.find((x) => x.country === c)?.connector ?? 'NONE'
 
 export function Review({ orderId }: { orderId: string }) {
-  const { orders, loaded } = useStore()
+  const { orders, loaded, loadFailure } = useStore()
   const t = useT()
   const order = orders.find((o) => o.id === orderId)
   const [lit, setLit] = useState<string | null>(null)
+  const view = loadView(Boolean(order), { loaded, loadFailure })
+  const page = { wide: true, backHref: href({ name: 'inbox' }), backLabel: t.inbox }
 
-  if (!order && !loaded) return null // first load from the API still running
+  if (view === 'loading') return <OrderSkeleton {...page} />
+  if (view === 'failed' && loadFailure) return <OrderFailed failure={loadFailure} {...page} />
   if (!order) {
     return (
       <main className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6">
@@ -61,6 +66,8 @@ export function Review({ orderId }: { orderId: string }) {
           <span className="tabular-nums">{t.orderNo(orderNo(order.id))}</span> · {t.status[order.status]}
         </p>
       </div>
+
+      <StaleNotice about="order" className="mt-4" />
 
       <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <div className="lg:sticky lg:top-24 lg:col-span-5">

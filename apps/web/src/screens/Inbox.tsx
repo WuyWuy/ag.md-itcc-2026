@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type DragEvent } from 'react'
 import type { OrderStatus } from '@agmd/shared'
 import { Check, ChevronRight, ClipboardPaste, Upload } from 'lucide-react'
 import { ChannelLabel, channelOf } from '../components/Channel'
+import { OrdersFailed, StaleNotice, TableRowsSkeleton } from '../components/LoadStates'
 import { Button, cx, PopNumber, SegmentedTabs, Sheet } from '../components/ui'
 import type { DemoOrder } from '../data/demo'
 import { actions, openDecisions, useStore, type Incoming } from '../data/store'
 import { deliveryDay, deliveryWindow, received } from '../lib/format'
 import { useT, type Dict } from '../lib/i18n'
+import { loadView } from '../lib/ordersLoad'
 import { href } from '../lib/router'
 import { ManualEntry } from './ManualEntry'
 
@@ -22,7 +24,7 @@ const IN_FILTER: Record<Filter, (s: OrderStatus) => boolean> = {
 const GRID = 'grid grid-cols-[minmax(0,1fr)_auto_20px] md:grid-cols-[minmax(0,2.2fr)_110px_48px_minmax(0,1.3fr)_120px_110px_20px] items-center gap-x-4 md:gap-x-6'
 
 export function Inbox() {
-  const { orders, incoming, country, configs, manualOffer } = useStore()
+  const { orders, incoming, country, configs, manualOffer, loaded, loadFailure } = useStore()
   const t = useT()
   const [filter, setFilter] = useState<Filter>('review')
   const config = configs.find((c) => c.country === country)
@@ -35,6 +37,10 @@ export function Inbox() {
   const shown = mine.filter((o) => IN_FILTER[filter](o.status))
   const toReview = mine.filter((o) => o.status === 'DRAFT')
   const needYou = toReview.filter((o) => openDecisions(o) > 0).length
+  const view = loadView(shown.length > 0, { loaded, loadFailure })
+  const readingHere = filter === 'review' ? reading : []
+  // "No open decisions" and a count of 0 are claims about the orders, so they wait for a load that worked.
+  const settled = loaded && !loadFailure
 
   if (!intakeOn) {
     return (
@@ -54,7 +60,7 @@ export function Inbox() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">{t.inbox}</h1>
-          <p className="mt-1 text-ink-2">
+          <p className="mt-1 min-h-[1.5em] text-ink-2">
             {needYou > 0 ? (
               <>
                 <span className="font-medium text-amber-ink">
@@ -62,10 +68,12 @@ export function Inbox() {
                 </span>{' '}
                 {t.needsDecision(needYou)}
               </>
-            ) : (
+            ) : settled ? (
               t.noOpenDecisions
-            )}
-            {toReview.length > needYou && t.readyCount(toReview.length - needYou)}
+            ) : !loaded && !loadFailure ? (
+              <span className="t-skel-bar mt-1 h-4 w-44" aria-hidden />
+            ) : null}
+            {(needYou > 0 || settled) && toReview.length > needYou && t.readyCount(toReview.length - needYou)}
           </p>
         </div>
         <SegmentedTabs<Filter>
@@ -78,9 +86,11 @@ export function Inbox() {
               label: (
                 <>
                   {t.filter.review}{' '}
-                  <span className="text-ink-3">
-                    <PopNumber id="inbox-to-review" value={toReview.length} />
-                  </span>
+                  {(settled || toReview.length > 0) && (
+                    <span className="text-ink-3">
+                      <PopNumber id="inbox-to-review" value={toReview.length} />
+                    </span>
+                  )}
                 </>
               ),
             },
@@ -99,26 +109,32 @@ export function Inbox() {
         <ManualEntry note={t.manualNoteAiOff(t.country[country])} />
       )}
 
-      <Sheet className="mt-4 overflow-hidden" aria-label={t.orders}>
-        <div className={cx(GRID, 'hidden border-b border-line px-5 py-3 text-[13px] font-medium text-ink-3 md:grid')}>
-          <span>{t.col.customer}</span>
-          <span>{t.col.channel}</span>
-          <span className="text-right">{t.col.lines}</span>
-          <span>{t.col.check}</span>
-          <span>{t.col.delivery}</span>
-          <span>{t.col.received}</span>
-          <span />
-        </div>
-        <ul role="list">
-          {filter === 'review' && reading.map((i) => <ReadingRow key={i.id} item={i} />)}
-          {shown.map((o) => (
-            <OrderRow key={o.id} order={o} />
-          ))}
-        </ul>
-        {shown.length === 0 && !(filter === 'review' && reading.length) && (
-          <p className="px-5 py-12 text-center text-ink-2">{t.empty[filter]}</p>
-        )}
-      </Sheet>
+      {view === 'stale' && <StaleNotice about="orders" className="mt-4" />}
+      {view === 'failed' && loadFailure && <OrdersFailed failure={loadFailure} className="mt-4" />}
+
+      {(view !== 'failed' || readingHere.length > 0) && (
+        <Sheet className="mt-4 overflow-hidden" aria-label={t.orders} aria-busy={view === 'loading'}>
+          <div className={cx(GRID, 'hidden border-b border-line px-5 py-3 text-[13px] font-medium text-ink-3 md:grid')}>
+            <span>{t.col.customer}</span>
+            <span>{t.col.channel}</span>
+            <span className="text-right">{t.col.lines}</span>
+            <span>{t.col.check}</span>
+            <span>{t.col.delivery}</span>
+            <span>{t.col.received}</span>
+            <span />
+          </div>
+          <ul role="list">
+            {readingHere.map((i) => (
+              <ReadingRow key={i.id} item={i} />
+            ))}
+            {shown.map((o) => (
+              <OrderRow key={o.id} order={o} />
+            ))}
+          </ul>
+          {view === 'loading' && <TableRowsSkeleton grid={GRID} />}
+          {view === 'none' && readingHere.length === 0 && <p className="px-5 py-12 text-center text-ink-2">{t.empty[filter]}</p>}
+        </Sheet>
+      )}
     </main>
   )
 }

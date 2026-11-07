@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
-import { mockCountryConfigs, type Country, type CountryConfig, type LoadingPhoto, type Order, type OrderLine, type OrderSummary, type Role, type ScanResponse } from '@agmd/shared'
+import { mockCountryConfigs, type Country, type CountryConfig, type LoadingPhoto, type Order, type OrderLine, type Role, type ScanResponse } from '@agmd/shared'
 import { showToast } from '../components/ui'
 import { api, ApiRequestError } from '../lib/api'
 import type { PreparedPhoto } from '../lib/loadPhoto'
 import type { ManualFields } from '../lib/manualOrder'
+import { createLoadTickets, loadOrders, type LoadFailure } from '../lib/ordersLoad'
 import { DEPOTS, type DemoOrder, type SourceMessage } from './demo'
 
 // App state backed by the real API (apps/api). Each action calls one endpoint in @agmd/shared's ENDPOINTS,
@@ -50,8 +51,10 @@ type State = {
   /** Live settings per country; the roadmap defaults until the API answers. */
   configs: CountryConfig[]
   manualOffer: ManualOffer | null
-  /** false until the first load from the API finished (Review shows nothing instead of "not found"). */
+  /** false until a load from the API has worked. Only then can an empty list or a missing order be believed. */
   loaded: boolean
+  /** Why the latest load failed, or null. Orders from an earlier load stay in `orders` (see loadView). */
+  loadFailure: LoadFailure | null
 }
 
 let state: State = {
@@ -62,6 +65,7 @@ let state: State = {
   configs: mockCountryConfigs,
   manualOffer: null,
   loaded: false,
+  loadFailure: null,
 }
 
 const listeners = new Set<() => void>()
@@ -92,19 +96,16 @@ async function reloadOrder(id: string) {
   set({ orders: exists ? state.orders.map((o) => (o.id === id ? fresh : o)) : [fresh, ...state.orders] })
 }
 
-/** GET /api/orders, then each order in full (the Inbox needs lines and the source message). */
+const nextLoad = createLoadTickets()
+
+/** Never rejects. The screens show a failure from the store, because a toast would repeat on every poll of a list. */
 async function loadAll() {
   void api<CountryConfig[]>('GET', '/api/country-config')
     .then((configs) => set({ configs }))
     .catch(() => {}) // keeps the last known settings; a real outage shows below when the orders fail
-  try {
-    const list = await api<OrderSummary[]>('GET', '/api/orders')
-    const orders = await Promise.all(list.map((s) => api<Order>('GET', `/api/orders/${s.id}`)))
-    set({ orders, loaded: true })
-  } catch (err) {
-    set({ loaded: true })
-    fail(err, 'Could not load orders')
-  }
+  const stillCurrent = nextLoad()
+  const result = await loadOrders()
+  if (stillCurrent()) set(result)
 }
 
 void loadAll()

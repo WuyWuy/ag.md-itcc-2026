@@ -189,6 +189,19 @@ const en = {
   errorsByCheckpoint: 'Errors blocked by checkpoint',
   timelineFailed: 'Could not load this timeline',
   unexpectedData: 'The API answered with data this screen cannot read.',
+
+  // The order store could not load
+  ordersFailed: 'Could not load the orders',
+  orderFailed: 'Could not load this order',
+  loadFailure: {
+    unreachable: 'The server cannot be reached. Check the connection, then try again.',
+    server: 'The server could not answer just now. Try again in a moment.',
+  },
+  refreshFailed: 'Could not refresh',
+  staleOrders: 'These are the orders from the last update. They may be out of date.',
+  staleOrder: 'This is the order from the last update. It may be out of date.',
+  tryingAgain: 'Trying…',
+
   otherEvents: 'Other events',
   nothingYet: 'Nothing here yet.',
   notReached: 'Not reached. The order was rejected.',
@@ -515,6 +528,19 @@ const sv: Dict = {
   errorsByCheckpoint: 'Stoppade fel per kontrollpunkt',
   timelineFailed: 'Kunde inte hämta tidslinjen',
   unexpectedData: 'API:et svarade med data som den här skärmen inte kan läsa.',
+
+  // The order store could not load
+  ordersFailed: 'Kunde inte hämta ordrarna',
+  orderFailed: 'Kunde inte hämta ordern',
+  loadFailure: {
+    unreachable: 'Servern går inte att nå. Kontrollera anslutningen och försök igen.',
+    server: 'Servern kunde inte svara just nu. Försök igen om en stund.',
+  },
+  refreshFailed: 'Kunde inte uppdatera',
+  staleOrders: 'Det här är ordrarna från senaste uppdateringen. De kan vara inaktuella.',
+  staleOrder: 'Det här är ordern från senaste uppdateringen. Den kan vara inaktuell.',
+  tryingAgain: 'Försöker…',
+
   otherEvents: 'Övriga händelser',
   nothingYet: 'Inget här än.',
   notReached: 'Inte nådd. Ordern avvisades.',

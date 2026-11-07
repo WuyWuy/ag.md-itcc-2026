@@ -158,9 +158,13 @@ export function Swap({ swapKey, children }: { swapKey: string; children: ReactNo
   if (live) lastLive.current = children
 
   useEffect(() => {
-    if (live) return
     const el = ref.current
     if (!el) return
+    if (live) {
+      // The key came back before the exit finished, so the old text stays and has to fade back in.
+      el.classList.remove('is-exit')
+      return
+    }
     el.classList.add('is-exit')
     const t = window.setTimeout(() => {
       flushSync(() => setShownKey(swapKey))
