@@ -60,6 +60,15 @@ export function alignLines<A extends { rawText: string }>(expected: { rawText: s
   });
 }
 
+/**
+ * Lines the AI produced that match no line of the answer (an invented line, or a line added by an injected
+ * instruction). alignLines only scores the lines the answer expects, so these would otherwise go unnoticed.
+ */
+export function extraLines<A extends { rawText: string }>(expected: { rawText: string }[], actual: A[]): A[] {
+  const matched = new Set<A>(alignLines(expected, actual).filter((a): a is A => a !== null));
+  return actual.filter((a) => !matched.has(a));
+}
+
 // Ignores case, punctuation and accents: the gold answers were cleaned up by a person ("Tyresö" vs "Tyreso", an added comma).
 const squash = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 

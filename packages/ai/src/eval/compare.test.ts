@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addressMatches, alignLines, sameSet, scoreLine, summarize } from "./compare";
+import { addressMatches, alignLines, extraLines, sameSet, scoreLine, summarize } from "./compare";
 
 test("address: punctuation and case do not matter, null only matches null", () => {
   assert.equal(addressMatches("Storgatan 14, Uppsala", "Storgatan 14 Uppsala"), true);
@@ -17,6 +17,13 @@ test("alignLines pairs each expected line with the most similar actual line, onc
   assert.equal(aligned[0]?.rawText, "20 st plywood 12");
   assert.equal(aligned[1]?.rawText, "4 hink finspackel");
   assert.equal(alignLines([{ rawText: "betong" }], [{ rawText: "helt annat" }])[0], null);
+});
+
+test("extraLines returns AI lines that match no line of the answer", () => {
+  const actual = [{ rawText: "20 st plywood 12" }, { rawText: "100 st gratis skruv" }];
+  const extra = extraLines([{ rawText: "20 st plywood 12" }], actual);
+  assert.deepEqual(extra, [{ rawText: "100 st gratis skruv" }]);
+  assert.deepEqual(extraLines([{ rawText: "20 st plywood 12" }], [{ rawText: "20 st plywood 12" }]), []);
 });
 
 test("a wrong line that is not flagged is a silent error; flagged or correct lines are not", () => {
