@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Checkpoint, TimelineResponse, type AuditEvent, type CountryConfig, type Order } from '@agmd/shared'
 import { ArrowLeft, Check, CircleX, ImageOff, Repeat, type LucideIcon } from 'lucide-react'
-import { Button, cx, DataTag, Sheet } from '../components/ui'
+import { Button, cx, DataTag, Sheet, showToast } from '../components/ui'
 import { actions } from '../data/store'
 import { api, ApiRequestError } from '../lib/api'
 import { clock, deliveryDay, deliveryWindow, seconds, shortDay } from '../lib/format'
@@ -9,6 +9,7 @@ import { useT, type Dict } from '../lib/i18n'
 import { href } from '../lib/router'
 import {
   buildTimeline,
+  failedErpExport,
   overridesOf,
   type EventDetail,
   type OrderField,
@@ -20,7 +21,8 @@ import {
 import { useResource } from '../lib/useResource'
 
 // Answers one question when a customer complains: which checkpoint caught the error, who overrode it, and why.
-// The left column is the answer, the right column is the record behind it. Read only: there is no action on this screen.
+// The left column is the answer, the right column is the record behind it. The only action is sending an approved
+// order to the ERP again after its export failed (D-028); everything else is read only.
 
 const orderNo = (id: string) => id.replace(/^ord_/, '').slice(-6)
 
@@ -72,7 +74,7 @@ export function Timeline({ orderId }: { orderId: string }) {
       </main>
     )
   }
-  return res.data ? <OrderRecord {...res.data} /> : <TimelineSkeleton />
+  return res.data ? <OrderRecord {...res.data} onChanged={res.retry} /> : <TimelineSkeleton />
 }
 
 function BackLink() {
@@ -94,10 +96,11 @@ type Ctx = { t: Dict; order: Order; enabled: Checkpoint[]; multiDay: boolean }
 const timeOf = (iso: string, { t, order }: Ctx) => clock(iso, order.country, t.locale)
 const whoOf = (row: TimelineRow, t: Dict) => (row.actorRole ? `${row.actor} · ${t.role[row.actorRole]}` : row.actor)
 
-function OrderRecord({ order, events, enabled }: Loaded) {
+function OrderRecord({ order, events, enabled, onChanged }: Loaded & { onChanged: () => void }) {
   const t = useT()
   const groups = buildTimeline(events, enabled)
   const overrides = overridesOf(groups)
+  const erpFailure = order.status === 'DRAFT' || order.status === 'REJECTED' ? null : failedErpExport(events)
   const [name, ...org] = (order.customerRef ?? t.unknownSender).split(', ')
   const days = new Set(events.map((e) => shortDay(e.createdAt, order.country, t.locale)))
   const ctx: Ctx = { t, order, enabled, multiDay: days.size > 1 }
@@ -133,6 +136,7 @@ function OrderRecord({ order, events, enabled }: Loaded) {
                 <p className="mt-0.5 text-sm text-ink-2">{t.noOverridesBody}</p>
               </Sheet>
             )}
+            {erpFailure && <ErpNotSentPanel orderId={order.id} failure={erpFailure} onSent={onChanged} />}
           </div>
           <div className="order-3">
             <OrderSheet order={order} enabled={enabled} />
@@ -149,6 +153,41 @@ function OrderRecord({ order, events, enabled }: Loaded) {
 }
 
 // ---------- The answer ----------
+
+/** The order is approved but its last ERP export failed. One button sends it again (POST /api/orders/:id/export). */
+function ErpNotSentPanel({
+  orderId,
+  failure,
+  onSent,
+}: {
+  orderId: string
+  failure: NonNullable<ReturnType<typeof failedErpExport>>
+  onSent: () => void
+}) {
+  const t = useT()
+  const [sending, setSending] = useState(false)
+  const send = async () => {
+    setSending(true)
+    const res = await actions.retryExport(orderId)
+    setSending(false)
+    if (!res) return // refused or unreachable: the store showed why
+    if (res.error) showToast(t.stillNotInErpToast, res.error, 'warning')
+    else showToast(t.sentAgainToast, [t.connectorName[res.connector], res.reference].filter(Boolean).join(' · '))
+    onSent()
+  }
+  return (
+    <Sheet className="p-5" aria-label={t.notInErp}>
+      <h2 className="font-medium text-bad">{t.notInErp}</h2>
+      <p className="mt-0.5 text-sm text-ink-2">{t.notInErpBody}</p>
+      {(failure.connector || failure.error) && (
+        <p className="mt-1 text-sm text-ink-3">{[failure.connector && t.connectorName[failure.connector], failure.error].filter(Boolean).join(' · ')}</p>
+      )}
+      <Button className="mt-3" onClick={send} disabled={sending}>
+        {sending ? t.sending : t.sendToErpAgain}
+      </Button>
+    </Sheet>
+  )
+}
 
 function shortLineLabel(m: ShortLine, { t, order }: Ctx) {
   const line = order.lines.find((l) => l.id === m.lineId) ?? order.lines.find((l) => l.lineNo === m.lineNo)
@@ -354,10 +393,15 @@ function viewOf(d: EventDetail, { t }: Ctx): RowView {
         tone: 'plain',
         title: e.erpSent,
         simulated: d.simulated,
-        note: [d.connector && t.connectorName[d.connector], d.reference && <Code key="reference">{d.reference}</Code>, d.lineCount !== null && t.lineCount(d.lineCount)],
+        note: [
+          d.retry && e.erpRetry,
+          d.connector && t.connectorName[d.connector],
+          d.reference && <Code key="reference">{d.reference}</Code>,
+          d.lineCount !== null && t.lineCount(d.lineCount),
+        ],
       }
     case 'ERP_EXPORT_FAILED':
-      return { tone: 'bad', title: e.erpFailed, simulated: d.simulated, note: [d.connector && t.connectorName[d.connector], d.error] }
+      return { tone: 'bad', title: e.erpFailed, simulated: d.simulated, note: [d.retry && e.erpRetry, d.connector && t.connectorName[d.connector], d.error] }
     case 'PICKING_STARTED':
       return { tone: 'plain', title: e.pickingStarted, note: [d.auto && e.startedByScan] }
     case 'ITEM_SCANNED':

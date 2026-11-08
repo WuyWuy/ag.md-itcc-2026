@@ -68,8 +68,8 @@ export type EventDetail =
   | { type: 'ORDER_EDITED'; changed: OrderField[] }
   | { type: 'ORDER_APPROVED'; auto: boolean; reason: string | null; needsReviewLines: number | null }
   | { type: 'ORDER_REJECTED'; reason: string | null }
-  | { type: 'ERP_EXPORTED'; connector: ConnectorType | null; simulated: boolean; reference: string | null; lineCount: number | null }
-  | { type: 'ERP_EXPORT_FAILED'; connector: ConnectorType | null; simulated: boolean; error: string | null }
+  | { type: 'ERP_EXPORTED'; connector: ConnectorType | null; simulated: boolean; reference: string | null; lineCount: number | null; retry: boolean }
+  | { type: 'ERP_EXPORT_FAILED'; connector: ConnectorType | null; simulated: boolean; error: string | null; retry: boolean }
   | { type: 'PICKING_STARTED'; auto: boolean }
   | {
       type: 'ITEM_SCANNED'
@@ -134,9 +134,10 @@ export function describeEvent(event: Pick<AuditEvent, 'type' | 'payload'>): Even
         simulated: p.simulated !== false,
         reference: str(p.reference),
         lineCount: num(p.lineCount),
+        retry: p.retry === true,
       }
     case 'ERP_EXPORT_FAILED':
-      return { type: event.type, connector: connector(p.connector), simulated: p.simulated !== false, error: str(p.error) }
+      return { type: event.type, connector: connector(p.connector), simulated: p.simulated !== false, error: str(p.error), retry: p.retry === true }
     case 'PICKING_STARTED':
       return { type: event.type, auto: p.auto === true }
     case 'ITEM_SCANNED': {
@@ -183,6 +184,17 @@ function correctedLines(events: AuditEvent[]) {
     else lines.set(p.lineNo, { first: value(p.before), last: value(p.after) })
   }
   return [...lines.values()].filter((l) => l.first !== l.last).length
+}
+
+/**
+ * The failed export when the order's last ERP event is a failure, else null (D-028). While it is set, the order is
+ * approved but not in the ERP, and POST /api/orders/:id/export may send it again.
+ */
+export function failedErpExport(events: AuditEvent[]): { connector: ConnectorType | null; error: string | null } | null {
+  const last = events.findLast((e) => e.type === 'ERP_EXPORTED' || e.type === 'ERP_EXPORT_FAILED')
+  if (!last) return null
+  const d = describeEvent(last)
+  return d.type === 'ERP_EXPORT_FAILED' ? { connector: d.connector, error: d.error } : null
 }
 
 /**

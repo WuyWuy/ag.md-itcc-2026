@@ -31,6 +31,7 @@ export const ApiErrorCode = z.enum([
   "INVALID_TRANSITION", // 409 status change not allowed (see state-machine.ts)
   "INCOMPLETE_ORDER", // 409 close picking while lines are short and no override
   "CHECKPOINT_DISABLED", // 409 checkpoint is off for this country
+  "NOTHING_TO_RETRY", // 409 retry export, but the order's last ERP export did not fail
   "AI_UNAVAILABLE", // 503 Gemini failed after retry -> UI offers manual entry
   "INTERNAL", // 500
 ]);
@@ -139,6 +140,10 @@ export const ErpExport = z.object({
 export type ErpExport = z.infer<typeof ErpExport>;
 
 export const ApproveResponse = z.object({ order: Order, export: ErpExport });
+
+/** POST /api/orders/:id/export — send an approved order to the ERP again after its last export failed */
+export const RetryExportRequest = z.object({ actor: Actor });
+export const RetryExportResponse = ErpExport;
 
 /** POST /api/orders/:id/reject — DRAFT -> REJECTED */
 export const RejectRequest = z.object({ actor: Actor, reason: z.string().min(5) });

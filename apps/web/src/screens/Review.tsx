@@ -636,8 +636,11 @@ function ActionBar({ order }: { order: DemoOrder }) {
   }
 
   const approve = async () => {
-    if (!(await actions.approve(order.id))) return // API refused (e.g. a line has no product): error toast shown
-    showToast(t.approvedToast(orderNo(order.id)), connector)
+    const exported = await actions.approve(order.id)
+    if (!exported) return // API refused (e.g. a line has no product): error toast shown
+    // The approval stands when the ERP is down (D-015), so the toast must not say the order went there (D-028).
+    if (exported.error) showToast(t.approvedNotInErpToast(orderNo(order.id)), t.erpDidNotAnswer(t.connectorName[exported.connector]), 'warning')
+    else showToast(t.approvedToast(orderNo(order.id)), connector)
     navigate({ name: 'inbox' })
   }
 

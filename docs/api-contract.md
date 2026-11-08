@@ -14,6 +14,7 @@ Errors always look like `{ "error": { "code": "...", "message": "...", "details"
 | 6 | `GET /api/orders/:id` | — | `Order` (incl. `source` message, latest `ai` run, `rejectReason`) | 404 | — |
 | 7 | `PATCH /api/orders/:id/lines/:lineId` | `EditLineRequest` (`sku: null` = none of these products, `qty: null` = unknown) | `OrderLine` (`humanValue` = line after edit + `by`, `at`) | 400 unknown SKU, 404, 409 INVALID_TRANSITION (not DRAFT) | CP1 |
 | 8 | `POST /api/orders/:id/approve` | `ApproveRequest` | `{ order, export: ErpExport{connector, simulated: true, reference, url, error} }`. Export runs after the approval commits: SE → CSV in `storage/exports/se/` (`url` opens it), DK → POST to the simulated ERP (`reference` = `DK-ERP-…`), NONE → nothing. ERP down → `error` set, order stays APPROVED | 409 INVALID_TRANSITION (also when a line has no product/qty: `details.lines[]`, and when a flag is still open: `details.lines[]`, `details.orderFlags[]`) | CP1 |
+| 8b | `POST /api/orders/:id/export` | `RetryExportRequest` | `ErpExport` (same shape as in 8). Sends the order to its country's ERP again; audited as `ERP_EXPORTED` or `ERP_EXPORT_FAILED` with `payload.retry: true`. Still down → 200 with `error` set | 404, 409 INVALID_TRANSITION (DRAFT or REJECTED), 409 NOTHING_TO_RETRY (the last export did not fail, or there was none) | CP1 |
 | 9 | `POST /api/orders/:id/reject` | `RejectRequest` | `Order` | 409 | CP1 |
 | 10 | `POST /api/orders/:id/picking/start` | `StartPickingRequest` | `Order` (PICKING) | 409 INVALID_TRANSITION, CHECKPOINT_DISABLED | CP2 |
 | 11 | `POST /api/orders/:id/scans` | `ScanRequest` | `ScanResponse` (OK / WRONG_ITEM / DUPLICATE / OVER — all 200; only OK counts). First scan of an APPROVED order starts picking | 400, 409 INVALID_TRANSITION (not APPROVED/PICKING), CHECKPOINT_DISABLED | CP2 |
@@ -26,7 +27,7 @@ Errors always look like `{ "error": { "code": "...", "message": "...", "details"
 | 18 | `PUT /api/country-config/:country` | `UpdateCountryConfigRequest` (`enabledCheckpoints` ≥ 1, duplicates ignored) | `CountryConfig`; audited as `COUNTRY_CONFIG_CHANGED` | 400 | — |
 | 19 | `PATCH /api/orders/:id` | `EditOrderRequest` (customerRef / deliveryDate / deliveryTimeFrom / deliveryTimeTo / deliveryAddress, `null` clears) | `Order` (order flags re-checked) | 400 (also when the window's start is not before its end), 404, 409 INVALID_TRANSITION (not DRAFT) | CP1 |
 
-Simulated ERP Denmark (not part of the product, stands in for the customer's system): `POST /simulated/erp-dk/orders` (called by the DK connector) and `GET /simulated/erp-dk/orders` (what it received). Set `SIMULATED_ERP_DK_DOWN=1` in `apps/api/.env` to make it answer 503.
+Simulated ERP Denmark (not part of the product, stands in for the customer's system): `POST /simulated/erp-dk/orders` (called by the DK connector) and `GET /simulated/erp-dk/orders` (what it received). Set `SIMULATED_ERP_DK_DOWN=1` in `apps/api/.env` to make it answer 503. `PUT /simulated/erp-dk/status` with `{ "down": true | false }` switches it while the API runs (wins over the env value until a restart), and `GET /simulated/erp-dk/status` reads it.
 
 Status flow: `DRAFT → APPROVED → PICKING → PICKED → LOADED` (+ `DRAFT → REJECTED`). See `packages/shared/src/state-machine.ts`.
 

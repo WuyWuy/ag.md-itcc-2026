@@ -1,6 +1,8 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Router } from "express";
+import { z } from "zod";
+import { parse } from "../../../lib/http";
 import { STORAGE_DIR } from "../../../lib/storage";
 import { DkErpOrder } from "./payload";
 
@@ -19,9 +21,23 @@ async function all(): Promise<Stored[]> {
 
 export const fakeDkErpRouter = Router();
 
+// Down switch for demos and API tests: PUT /simulated/erp-dk/status { down } wins over SIMULATED_ERP_DK_DOWN
+// until the server restarts, so the ERP can go down and come back without restarting the API.
+let downSwitch: boolean | null = null;
+const isDown = () => downSwitch ?? process.env.SIMULATED_ERP_DK_DOWN === "1";
+
+fakeDkErpRouter.put("/status", (req, res) => {
+  downSwitch = parse(z.object({ down: z.boolean() }), req.body).down;
+  res.json({ down: isDown() });
+});
+
+fakeDkErpRouter.get("/status", (_req, res) => {
+  res.json({ down: isDown() });
+});
+
 /** Receive one order. Same externalRef again -> 200 with the id it already has (safe retry). */
 fakeDkErpRouter.post("/orders", async (req, res) => {
-  if (process.env.SIMULATED_ERP_DK_DOWN === "1") {
+  if (isDown()) {
     res.status(503).json({ error: "ERP Denmark is down (simulated)" });
     return;
   }

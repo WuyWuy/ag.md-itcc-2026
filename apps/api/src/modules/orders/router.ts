@@ -1,12 +1,12 @@
 import { Router } from "express";
-import { ApproveRequest, EditLineRequest, EditOrderRequest, ListOrdersQuery, RejectRequest } from "@agmd/shared";
+import { ApproveRequest, EditLineRequest, EditOrderRequest, ListOrdersQuery, RejectRequest, RetryExportRequest } from "@agmd/shared";
 import { parse } from "../../lib/http";
 import { listTimeline } from "../audit/service";
 import { approveOrder, editLine, editOrder, getOrder, listOrders, loadOrder, rejectOrder } from "./service";
 import { prisma } from "../../lib/prisma";
-import { exportOrder } from "../connectors";
+import { exportOrder, retryExport } from "../connectors";
 
-// Endpoints 5–9, 14 and 19 of docs/api-contract.md. Mounted at /api/orders.
+// Endpoints 5–9, 8b, 14 and 19 of docs/api-contract.md. Mounted at /api/orders.
 export const ordersRouter = Router();
 
 ordersRouter.get("/", async (req, res) => {
@@ -29,6 +29,11 @@ ordersRouter.post("/:id/approve", async (req, res) => {
   const { actor } = parse(ApproveRequest, req.body);
   const order = await approveOrder(req.params.id, actor);
   res.json({ order, export: await exportOrder(order.id, actor) }); // ApproveResponse
+});
+
+ordersRouter.post("/:id/export", async (req, res) => {
+  const { actor } = parse(RetryExportRequest, req.body);
+  res.json(await retryExport(req.params.id, actor)); // RetryExportResponse (ErpExport)
 });
 
 ordersRouter.post("/:id/reject", async (req, res) => {
