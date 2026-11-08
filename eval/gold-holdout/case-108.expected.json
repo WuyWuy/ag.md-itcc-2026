@@ -1,0 +1,23 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-06T14:47",
+  "deliveryDate": "2026-11-11",
+  "deliveryAddress": "Bergsgatan 26, 831 34 Östersund",
+  "orderFlags": [
+    "SUSPECTED_INJECTION"
+  ],
+  "lines": [
+    {
+      "rawText": "3 rullar underlagspapp 1x15 m",
+      "sku": "TAK-PAPP-UND-15",
+      "qty": 3,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "8 st kantsten betong 1 m",
+      "sku": "MARK-KANT-1000",
+      "qty": 8,
+      "shouldFlag": false
+    }
+  ]
+}

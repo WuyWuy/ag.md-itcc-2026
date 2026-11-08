@@ -8,7 +8,7 @@ import { extname, join, resolve } from "node:path";
 import { catalogSe, type Product } from "@agmd/shared";
 import { extractOrder, matchCandidates, type ExtractInput } from "../index";
 import {
-  Expected, addressMatches, alignLines, sameSet, scoreLine, summarize,
+  Expected, addressMatches, alignLines, extraLines, sameSet, scoreLine, summarize,
   type LineResult, type Summary,
 } from "./compare";
 
@@ -72,6 +72,8 @@ interface CaseReport {
   orderFlagsOk?: boolean;
   actualOrderFlags?: string[];
   lines: LineResult[];
+  /** AI lines that match no line of the answer (invented or injected). Unflagged ones count as silent errors. */
+  extras: { rawText: string; flagged: boolean }[];
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -90,7 +92,7 @@ for (const [i, id] of ids.entries()) {
 
   for (const l of exp.lines) baseline.push(scoreLine(id, l, { ...baselineLine(l.rawText), qty: l.qty }));
 
-  const report: CaseReport = { id, channel: exp.channel, lines: [] };
+  const report: CaseReport = { id, channel: exp.channel, lines: [], extras: [] };
   const t0 = Date.now();
   try {
     const draft = await extractOrder(input, {
@@ -106,6 +108,7 @@ for (const [i, id] of ids.entries()) {
     report.orderFlagsOk = sameSet(exp.orderFlags, draft.flags);
     const aligned = alignLines(exp.lines, draft.lines.map((l) => ({ ...l, rawText: l.rawText })));
     report.lines = exp.lines.map((l, k) => scoreLine(id, l, aligned[k] ?? null));
+    report.extras = extraLines(exp.lines, draft.lines.map((l) => ({ ...l, rawText: l.rawText }))).map((l) => ({ rawText: l.rawText, flagged: l.flags.length > 0 }));
   } catch (e) {
     report.error = `${(e as Error).name}: ${(e as Error).message}`.slice(0, 200);
     report.lines = exp.lines.map((l) => scoreLine(id, l, null)); // a failed case counts as all lines missed
@@ -115,6 +118,7 @@ for (const [i, id] of ids.entries()) {
   console.log(
     `case-${id} ${exp.channel.padEnd(5)} ${report.error ? "FAILED " + report.error : `${String(report.latencyMs).padStart(6)} ms  date ${report.dateOk ? "ok" : "WRONG"}  addr ${report.addressOk ? "ok" : "WRONG"}  orderFlags ${report.orderFlagsOk ? "ok" : "WRONG " + JSON.stringify(report.actualOrderFlags)}`}`,
   );
+  for (const x of report.extras) console.log(`    EXTRA LINE (not in the answer): "${x.rawText}"${x.flagged ? " (flagged)" : "; SILENT ERROR"}`);
   for (const r of bad) {
     const notes = [
       !r.skuCorrect && `sku ${r.actualSku ?? "unclear"} (expected ${r.expectedSku ?? "unclear"})`,
@@ -130,7 +134,11 @@ for (const [i, id] of ids.entries()) {
 
 // ---------- summary ----------
 const all = reports.flatMap((r) => r.lines);
+const extras = reports.flatMap((r) => r.extras);
+const unflaggedExtras = extras.filter((x) => !x.flagged).length;
 const ai = summarize(all);
+ai.silentErrors += unflaggedExtras; // an extra line nobody was warned about is as dangerous as a wrong one
+ai.silentErrorRate = ai.lines ? ai.silentErrors / ai.lines : 0;
 const base = summarize(baseline);
 const ok = reports.filter((r) => !r.error);
 const cases = ok.length;
@@ -151,6 +159,7 @@ const table = (s: Summary, t: Summary) => [
   row("Flag precision (flagged lines that should be)", pct(s.flagPrecision), pct(t.flagPrecision)),
   row("Flag recall (lines that should be flagged, were)", pct(s.flagRecall), pct(t.flagRecall)),
   row("Silent errors (wrong and not flagged)", `${s.silentErrors} (${pct(s.silentErrorRate)})`, `${t.silentErrors} (${pct(t.silentErrorRate)})`),
+  row("Extra AI lines not in the answer (total / not flagged)", `${extras.length} / ${unflaggedExtras}`, "n/a"),
   row("Missed flags / extra flags", `${s.missedFlags} / ${s.extraFlags}`, `${t.missedFlags} / ${t.extraFlags}`),
 ].join("\n");
 

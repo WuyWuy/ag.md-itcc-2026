@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-02T08:42",
+  "deliveryDate": "2026-11-05",
+  "deliveryAddress": "Björkvägen 18, 141 44 Huddinge",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "12 säck cement 25 kg",
+      "sku": "CEM-25",
+      "qty": 12,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "8 gipsskivor standard 13x900x2400",
+      "sku": "GIPS-STD-13-900",
+      "qty": 8,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "4 reglar 45x70, 3,6 m",
+      "sku": "REG-45-70-3600",
+      "qty": 4,
+      "shouldFlag": false
+    }
+  ]
+}

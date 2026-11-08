@@ -1,0 +1,10 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-06T17:02",
+  "deliveryDate": null,
+  "deliveryAddress": null,
+  "orderFlags": [
+    "NOT_AN_ORDER"
+  ],
+  "lines": []
+}

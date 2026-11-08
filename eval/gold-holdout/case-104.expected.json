@@ -1,0 +1,29 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-04T13:51",
+  "deliveryDate": "2026-11-09",
+  "deliveryAddress": null,
+  "orderFlags": [
+    "MISSING_DELIVERY_ADDRESS"
+  ],
+  "lines": [
+    {
+      "rawText": "10 säckar finbetong 25 kg",
+      "sku": "BET-FIN-25",
+      "qty": 10,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "5 st betongplatta grå 350x350",
+      "sku": "MARK-PLATTA-35",
+      "qty": 5,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "2 rullar markduk 2x25 m",
+      "sku": "MARK-DUK-2-25",
+      "qty": 2,
+      "shouldFlag": false
+    }
+  ]
+}
