@@ -1,0 +1,29 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-04T10:06",
+  "deliveryDate": null,
+  "deliveryAddress": "Ängsvägen 22, 754 21 Uppsala",
+  "orderFlags": [
+    "MISSING_DELIVERY_DATE"
+  ],
+  "lines": [
+    {
+      "rawText": "15 st OSB 12 mm",
+      "sku": "OSB-12",
+      "qty": 15,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "3 förp mineralull 95 mm",
+      "sku": "ISO-95",
+      "qty": 3,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "2 tuber akrylfog vit",
+      "sku": "FOG-AKRYL-VIT",
+      "qty": 2,
+      "shouldFlag": false
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-06T08:14",
+  "deliveryDate": "2026-11-10",
+  "deliveryAddress": "Granitvägen 11, 702 23 Örebro",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "en halv pall cement 25 kg",
+      "sku": "CEM-25",
+      "qty": null,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "6 reglar 45x95 C24, 4,8 m",
+      "sku": "REG-45-95-4800",
+      "qty": 6,
+      "shouldFlag": false
+    }
+  ]
+}

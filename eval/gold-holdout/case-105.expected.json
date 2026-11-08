@@ -1,0 +1,27 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T07:33",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Industrigatan 9, 602 23 Norrköping",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "4 st gipsskruv 3,9x25 1000-pack",
+      "sku": "GIPS-SKR-25-1000",
+      "qty": 4,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "2 säckar murbruk C 25 kg",
+      "sku": "BRK-MUR-25",
+      "qty": 2,
+      "shouldFlag": false
+    },
+    {
+      "rawText": "mineralull 145 mm, helst samma leverans",
+      "sku": "ISO-145",
+      "qty": null,
+      "shouldFlag": true
+    }
+  ]
+}

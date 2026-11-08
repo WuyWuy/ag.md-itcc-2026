@@ -1,0 +1,21 @@
+{
+  "channel": "TEXT",
+  "receivedAt": "2026-11-05T11:22",
+  "deliveryDate": "2026-11-06",
+  "deliveryAddress": "Parkvägen 3, 903 45 Umeå",
+  "orderFlags": [],
+  "lines": [
+    {
+      "rawText": "lite gips",
+      "sku": null,
+      "qty": null,
+      "shouldFlag": true
+    },
+    {
+      "rawText": "2 hinkar våtrumssilikon vit 300 ml",
+      "sku": "FOG-SIL-VIT",
+      "qty": 2,
+      "shouldFlag": true
+    }
+  ]
+}
