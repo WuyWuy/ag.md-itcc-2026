@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { flushSync } from 'react-dom'
-import { CircleX } from 'lucide-react'
+import { CircleX, TriangleAlert } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -217,7 +217,8 @@ export function SuccessCheck() {
 
 // ---------- Toast (transitions-dev "Toast open / close") ----------
 
-type ToastTone = 'done' | 'rejected'
+/** done: it worked. rejected: it did not happen. warning: it happened, but something after it did not (D-028). */
+type ToastTone = 'done' | 'rejected' | 'warning'
 type ToastState = { open: boolean; title: string; detail?: string; tone: ToastTone; key: number }
 let toastState: ToastState = { open: false, title: '', tone: 'done', key: 0 }
 const toastListeners = new Set<() => void>()
@@ -254,6 +255,8 @@ export function Toast() {
       >
         {t.tone === 'rejected' ? (
           <CircleX className="mt-0.5 size-5 shrink-0" strokeWidth={2} aria-hidden />
+        ) : t.tone === 'warning' ? (
+          <TriangleAlert className="mt-0.5 size-5 shrink-0" strokeWidth={2} aria-hidden />
         ) : (
           t.key > 0 && <SuccessCheck key={t.key} />
         )}

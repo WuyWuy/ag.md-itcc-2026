@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { mockCountryConfigs, type Country, type CountryConfig, type LoadingPhoto, type Order, type OrderLine, type Role, type ScanResponse } from '@agmd/shared'
+import { mockCountryConfigs, type Country, type CountryConfig, type ErpExport, type LoadingPhoto, type Order, type OrderLine, type Role, type ScanResponse } from '@agmd/shared'
 import { showToast } from '../components/ui'
 import { api, ApiRequestError } from '../lib/api'
 import type { PreparedPhoto } from '../lib/loadPhoto'
@@ -156,14 +156,23 @@ export const actions = {
     }
   },
 
-  /** POST /api/orders/:id/approve */
-  async approve(orderId: string) {
+  /** POST /api/orders/:id/approve. Returns what the ERP connector did, so the screen can say when the ERP was down. */
+  async approve(orderId: string): Promise<ErpExport | false> {
     try {
-      await api<unknown>('POST', `/api/orders/${orderId}/approve`, { actor: actor() })
+      const res = await api<{ export: ErpExport }>('POST', `/api/orders/${orderId}/approve`, { actor: actor() })
       await reloadOrder(orderId)
-      return true
+      return res.export
     } catch (err) {
       return fail(err, 'Order not approved')
+    }
+  },
+
+  /** POST /api/orders/:id/export: sends an approved order to the ERP again after its last export failed (D-028). */
+  async retryExport(orderId: string): Promise<ErpExport | false> {
+    try {
+      return await api<ErpExport>('POST', `/api/orders/${orderId}/export`, { actor: actor() })
+    } catch (err) {
+      return fail(err, 'Not sent to the ERP')
     }
   },
 

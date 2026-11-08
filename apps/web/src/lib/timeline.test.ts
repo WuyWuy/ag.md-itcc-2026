@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { AuditEvent } from '@agmd/shared'
-import { buildTimeline, collapseScans, countBlocked, describeEvent, overridesOf, shownCheckpoints } from './timeline.ts'
+import { buildTimeline, collapseScans, countBlocked, describeEvent, failedErpExport, overridesOf, shownCheckpoints } from './timeline.ts'
 
 let nextId = 0
 const event = (over: Partial<AuditEvent> & Pick<AuditEvent, 'type'>): AuditEvent => ({
@@ -73,14 +73,31 @@ test('ERP events stay labelled as simulated', () => {
       type: 'ERP_EXPORTED',
       payload: { connector: 'ERP_SE_FILE', simulated: true, reference: 'SE-1', url: '/files/exports/se/1.csv', lineCount: 3 },
     }),
-    { type: 'ERP_EXPORTED', connector: 'ERP_SE_FILE', simulated: true, reference: 'SE-1', lineCount: 3 },
+    { type: 'ERP_EXPORTED', connector: 'ERP_SE_FILE', simulated: true, reference: 'SE-1', lineCount: 3, retry: false },
   )
   assert.deepEqual(describeEvent({ type: 'ERP_EXPORT_FAILED', payload: { connector: 'ERP_DK_API', simulated: true, error: 'HTTP 503' } }), {
     type: 'ERP_EXPORT_FAILED',
     connector: 'ERP_DK_API',
     simulated: true,
     error: 'HTTP 503',
+    retry: false,
   })
+})
+
+test('a resent ERP export is marked as a retry', () => {
+  const sent = describeEvent({ type: 'ERP_EXPORTED', payload: { connector: 'ERP_DK_API', simulated: true, reference: 'DK-ERP-000002', retry: true } })
+  assert.equal(sent.type === 'ERP_EXPORTED' && sent.retry, true)
+})
+
+test('failedErpExport: only while the last ERP export failed', () => {
+  const failed = event({ type: 'ERP_EXPORT_FAILED', checkpoint: 'CP1', payload: { connector: 'ERP_DK_API', error: 'ERP Denmark answered 503' } })
+  const sent = event({ type: 'ERP_EXPORTED', checkpoint: 'CP1', payload: { connector: 'ERP_DK_API', reference: 'DK-ERP-000002' } })
+  const other = event({ type: 'PICKING_STARTED' })
+  assert.equal(failedErpExport([]), null)
+  assert.equal(failedErpExport([sent]), null)
+  assert.deepEqual(failedErpExport([failed, other]), { connector: 'ERP_DK_API', error: 'ERP Denmark answered 503' })
+  assert.equal(failedErpExport([failed, sent, other]), null)
+  assert.deepEqual(failedErpExport([sent, failed]), { connector: 'ERP_DK_API', error: 'ERP Denmark answered 503' })
 })
 
 test('PHOTO_ATTACHED keeps the file path and what was blurred', () => {
@@ -167,6 +184,7 @@ test('an ERP event that does not mention simulated still gets the label', () => 
     simulated: true,
     reference: null,
     lineCount: null,
+    retry: false,
   })
 })
 
