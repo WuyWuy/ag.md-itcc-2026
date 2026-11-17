@@ -9,6 +9,7 @@ import type {
   Product,
   SourceMessage,
 } from "@agmd/shared";
+import { customerFor } from "../connectors/crm";
 
 // Database rows -> the JSON shapes in @agmd/shared (dates become ISO strings, needsReview is computed).
 
@@ -22,6 +23,10 @@ export type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
 type LineRow = OrderRow["lines"][number];
 
 const dateOnly = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
+
+/** Read from the country's CRM every time the order is shown, never stored on the order (D-029). */
+const customerOf = (o: OrderRow, source: SourceMessage) =>
+  customerFor(o.country, { customerRef: o.customerRef, deliveryAddress: o.deliveryAddress, source });
 
 const STRUCTURED_SYSTEM = { WEBSHOP: "Webshop", EDI: "EDI", MANUAL: "Manual" } as const;
 
@@ -72,6 +77,7 @@ export function toOrderLine(l: LineRow): OrderLine {
 }
 
 export function toOrder(o: OrderRow): Order {
+  const source = sourceOf(o);
   return {
     id: o.id,
     country: o.country,
@@ -84,10 +90,11 @@ export function toOrder(o: OrderRow): Order {
     deliveryTimeTo: o.deliveryTimeTo,
     deliveryAddress: o.deliveryAddress,
     sourceFileUrl: o.sourceFile, // intake/image (T11) decides how uploaded files are served
-    source: sourceOf(o),
+    source,
     ai: aiOf(o),
     rejectReason: o.rejectReason,
     flags: o.flags,
+    customer: customerOf(o, source),
     lines: o.lines.map(toOrderLine),
     createdAt: o.createdAt.toISOString(),
     updatedAt: o.updatedAt.toISOString(),
@@ -95,6 +102,7 @@ export function toOrder(o: OrderRow): Order {
 }
 
 export function toOrderSummary(o: OrderRow): OrderSummary {
+  const source = sourceOf(o);
   return {
     id: o.id,
     country: o.country,
@@ -105,8 +113,9 @@ export function toOrderSummary(o: OrderRow): OrderSummary {
     deliveryDate: dateOnly(o.deliveryDate),
     deliveryTimeFrom: o.deliveryTimeFrom,
     deliveryTimeTo: o.deliveryTimeTo,
-    source: sourceOf(o),
+    source,
     flags: o.flags,
+    customer: customerOf(o, source),
     createdAt: o.createdAt.toISOString(),
     lineCount: o.lines.length,
     needsReviewCount: o.lines.filter((l) => l.flags.length > 0).length,

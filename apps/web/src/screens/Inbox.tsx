@@ -145,6 +145,19 @@ function splitCustomer(ref: string | null, t: Dict) {
   return { name: name!, org: rest.join(', ') || null }
 }
 
+/**
+ * Second line of a row. With a CRM in the country: the company and site it knows, or "Unknown customer".
+ * Without one (DK, NO): the company the message gave, else the channel, as before.
+ */
+function customerLine(order: DemoOrder, name: string, org: string | null, t: Dict) {
+  const crm = order.customer
+  if (!crm) return org ?? t.channel[channelOf(order.source).key]
+  if (!crm.customer) return t.crm.unknown
+  const company = crm.customer.company ?? org
+  // A webshop or EDI order names only the company, which is already the first line.
+  return [company === name ? null : company, crm.site?.name].filter(Boolean).join(' · ') || t.channel[channelOf(order.source).key]
+}
+
 function CheckCell({ order }: { order: DemoOrder }) {
   const t = useT()
   const open = openDecisions(order)
@@ -184,7 +197,7 @@ function OrderRow({ order }: { order: DemoOrder }) {
       >
         <span className="min-w-0">
           <span className="block truncate font-medium">{name}</span>
-          <span className="block truncate text-sm text-ink-3">{org ?? t.channel[channelOf(order.source).key]}</span>
+          <span className="block text-sm text-ink-3 md:truncate">{customerLine(order, name, org, t)}</span>
         </span>
         <span className="hidden md:block">
           <ChannelLabel source={order.source} />

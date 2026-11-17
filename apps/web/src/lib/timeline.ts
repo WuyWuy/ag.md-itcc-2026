@@ -1,5 +1,6 @@
 import {
   Checkpoint,
+  ComplaintVia,
   ConnectorType,
   OrderChannel,
   OrderStatus,
@@ -86,6 +87,7 @@ export type EventDetail =
   | { type: 'LOAD_BLOCKED'; status: OrderStatus | null }
   | { type: 'PHOTO_ATTACHED'; url: string | null; blurred: boolean | null; facesDetected: number | null }
   | { type: 'COUNTRY_CONFIG_CHANGED' }
+  | { type: 'COMPLAINT_RECEIVED'; via: ComplaintVia | null; text: string | null }
 
 export function describeEvent(event: Pick<AuditEvent, 'type' | 'payload'>): EventDetail {
   const p = record(event.payload)
@@ -166,7 +168,24 @@ export function describeEvent(event: Pick<AuditEvent, 'type' | 'payload'>): Even
       return { type: event.type, url: localPath(p.url), blurred: bool(p.blurred), facesDetected: num(p.facesDetected) }
     case 'COUNTRY_CONFIG_CHANGED':
       return { type: event.type }
+    case 'COMPLAINT_RECEIVED': {
+      const via = ComplaintVia.safeParse(p.via)
+      return { type: event.type, via: via.success ? via.data : null, text: str(p.text) }
+    }
   }
+}
+
+export type Complaint = { id: string; at: string; actor: string; actorRole: Role | null; via: ComplaintVia | null; text: string | null }
+
+/** Complaints about this order, newest first (D-030). The screen puts them above everything else. */
+export function complaintsOf(events: AuditEvent[]): Complaint[] {
+  return events
+    .filter((e) => e.type === 'COMPLAINT_RECEIVED')
+    .map((e) => {
+      const d = describeEvent(e) as Extract<EventDetail, { type: 'COMPLAINT_RECEIVED' }>
+      return { id: e.id, at: e.createdAt, actor: e.actor, actorRole: e.actorRole, via: d.via, text: d.text }
+    })
+    .reverse()
 }
 
 /** Lines a person really changed: first value against last, each line once. A line only confirmed does not count. */

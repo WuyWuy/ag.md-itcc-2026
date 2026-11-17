@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Checkpoint, TimelineResponse, type AuditEvent, type CountryConfig, type Order } from '@agmd/shared'
+import { Checkpoint, ComplaintVia, TimelineResponse, type AuditEvent, type CountryConfig, type Order } from '@agmd/shared'
 import { ArrowLeft, Check, CircleX, ImageOff, Repeat, type LucideIcon } from 'lucide-react'
 import { Button, cx, DataTag, Sheet, showToast } from '../components/ui'
 import { actions } from '../data/store'
@@ -9,8 +9,10 @@ import { useT, type Dict } from '../lib/i18n'
 import { href } from '../lib/router'
 import {
   buildTimeline,
+  complaintsOf,
   failedErpExport,
   overridesOf,
+  type Complaint,
   type EventDetail,
   type OrderField,
   type OverrideRow,
@@ -21,8 +23,9 @@ import {
 import { useResource } from '../lib/useResource'
 
 // Answers one question when a customer complains: which checkpoint caught the error, who overrode it, and why.
-// The left column is the answer, the right column is the record behind it. The only action is sending an approved
-// order to the ERP again after its export failed (D-028); everything else is read only.
+// The left column is the answer, the right column is the record behind it. The two actions are logging the
+// customer's complaint on the order (D-030) and sending an approved order to the ERP again after its export failed
+// (D-028); everything else is read only.
 
 const orderNo = (id: string) => id.replace(/^ord_/, '').slice(-6)
 
@@ -101,7 +104,9 @@ function OrderRecord({ order, events, enabled, onChanged }: Loaded & { onChanged
   const groups = buildTimeline(events, enabled)
   const overrides = overridesOf(groups)
   const erpFailure = order.status === 'DRAFT' || order.status === 'REJECTED' ? null : failedErpExport(events)
-  const [name, ...org] = (order.customerRef ?? t.unknownSender).split(', ')
+  const complaints = complaintsOf(events)
+  const [name, ...rest] = (order.customerRef ?? t.unknownSender).split(', ')
+  const org = rest.length > 0 ? rest : [order.customer?.customer?.company].filter((c): c is string => Boolean(c))
   const days = new Set(events.map((e) => shortDay(e.createdAt, order.country, t.locale)))
   const ctx: Ctx = { t, order, enabled, multiDay: days.size > 1 }
 
@@ -128,6 +133,9 @@ function OrderRecord({ order, events, enabled, onChanged }: Loaded & { onChanged
       <div className="mt-6 flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start">
         <div className="contents lg:sticky lg:top-24 lg:col-span-5 lg:flex lg:flex-col lg:gap-4">
           <div className="order-1 flex flex-col gap-4">
+            {complaints.map((c) => (
+              <ComplaintPanel key={c.id} complaint={c} ctx={ctx} />
+            ))}
             {overrides.length > 0 ? (
               overrides.map((o) => <OverridePanel key={o.row.id} item={o} ctx={ctx} />)
             ) : (
@@ -137,6 +145,7 @@ function OrderRecord({ order, events, enabled, onChanged }: Loaded & { onChanged
               </Sheet>
             )}
             {erpFailure && <ErpNotSentPanel orderId={order.id} failure={erpFailure} onSent={onChanged} />}
+            <LogComplaint orderId={order.id} onSaved={onChanged} />
           </div>
           <div className="order-3">
             <OrderSheet order={order} enabled={enabled} />
@@ -153,6 +162,100 @@ function OrderRecord({ order, events, enabled, onChanged }: Loaded & { onChanged
 }
 
 // ---------- The answer ----------
+
+/** A complaint on this order (D-030): what the customer said, how it came in and who wrote it down. */
+function ComplaintPanel({ complaint, ctx }: { complaint: Complaint; ctx: Ctx }) {
+  const { t } = ctx
+  const who = complaint.actorRole ? `${complaint.actor} · ${t.role[complaint.actorRole]}` : complaint.actor
+  return (
+    <Sheet className="p-5" aria-label={t.complaint.title}>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="font-medium">{t.complaint.title}</h2>
+        <time dateTime={complaint.at} className="shrink-0 text-sm text-ink-3">
+          {ctx.multiDay && `${shortDay(complaint.at, ctx.order.country, t.locale)} `}
+          {timeOf(complaint.at, ctx)}
+        </time>
+      </div>
+      <p className="mt-2 text-lg leading-snug wrap-anywhere">{complaint.text ? t.quoted(complaint.text) : t.notGiven}</p>
+      <p className="mt-2 text-sm text-ink-2">{[complaint.via && t.complaint.via[complaint.via], t.complaint.loggedBy(who)].filter(Boolean).join(' · ')}</p>
+    </Sheet>
+  )
+}
+
+/** Writes the customer's complaint on this order (POST /api/orders/:id/complaints). Closed until someone needs it. */
+function LogComplaint({ orderId, onSaved }: { orderId: string; onSaved: () => void }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  const [via, setVia] = useState<ComplaintVia>('PHONE')
+  const [text, setText] = useState('')
+  const [saving, setSaving] = useState(false)
+  const ready = text.trim().length >= 5 && !saving
+  if (!open) {
+    return (
+      <Button className="self-start" onClick={() => setOpen(true)}>
+        {t.complaint.log}
+      </Button>
+    )
+  }
+  return (
+    <Sheet className="p-5" aria-label={t.complaint.log}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (!ready) return
+          setSaving(true)
+          const ok = await actions.logComplaint(orderId, via, text.trim())
+          setSaving(false)
+          if (!ok) return // the store showed why; the text stays for another try
+          showToast(t.complaint.saved, text.trim())
+          setText('')
+          setOpen(false)
+          onSaved()
+        }}
+      >
+        <label htmlFor="complaint-text" className="font-medium">
+          {t.complaint.textLabel}
+        </label>
+        <textarea
+          id="complaint-text"
+          autoFocus
+          rows={3}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+          placeholder={t.complaint.placeholder}
+          className="w-full resize-y rounded-[var(--radius-inner)] bg-ground px-4 py-3 leading-relaxed outline-none placeholder:text-ink-3 focus-visible:shadow-[0_0_0_2px_var(--color-ink)] focus-visible:outline-none"
+        />
+        <label className="flex items-center gap-3 text-sm">
+          <span className="font-medium text-ink-3">{t.complaint.viaLabel}</span>
+          <select
+            value={via}
+            onChange={(e) => setVia(e.target.value as ComplaintVia)}
+            className="h-9 rounded-[var(--radius-inner)] bg-sheet px-2 shadow-[0_0_0_1px_var(--color-edge)] outline-none focus-visible:shadow-[0_0_0_2px_var(--color-ink)]"
+          >
+            {ComplaintVia.options.map((v) => (
+              <option key={v} value={v}>
+                {t.complaint.via[v]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-3">{t.complaint.logHint}</p>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {t.cancel}
+            </Button>
+            <Button variant="primary" type="submit" disabled={!ready}>
+              {t.complaint.save}
+            </Button>
+          </div>
+        </div>
+      </form>
+    </Sheet>
+  )
+}
 
 /** The order is approved but its last ERP export failed. One button sends it again (POST /api/orders/:id/export). */
 function ErpNotSentPanel({
@@ -436,6 +539,8 @@ function viewOf(d: EventDetail, { t }: Ctx): RowView {
       }
     case 'COUNTRY_CONFIG_CHANGED':
       return { tone: 'plain', title: e.configChanged }
+    case 'COMPLAINT_RECEIVED':
+      return { tone: 'plain', title: e.complaint, reason: d.text, note: [d.via && t.complaint.via[d.via]] }
   }
 }
 

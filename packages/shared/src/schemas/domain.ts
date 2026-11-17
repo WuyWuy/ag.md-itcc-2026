@@ -85,6 +85,38 @@ export const DraftOrder = z.object({
 });
 export type DraftOrder = z.infer<typeof DraftOrder>;
 
+// ---------- Customer from the country's CRM (read only, D-029) ----------
+
+/** A building site the customer has on file in the CRM, with the address goods go to. */
+export const CustomerSite = z.object({ name: z.string(), address: z.string() });
+export type CustomerSite = z.infer<typeof CustomerSite>;
+
+/**
+ * Who sent the order, as the CRM knows them. Only these fields leave the connector: e-mail and phone
+ * are used to find the customer and are never returned or stored.
+ */
+export const CrmCustomer = z.object({
+  name: z.string(),
+  company: z.string().nullable(),
+  sites: z.array(CustomerSite),
+});
+export type CrmCustomer = z.infer<typeof CrmCustomer>;
+
+/**
+ * Looked up when the order is read, never saved on the order. `customer: null` = "Unknown customer":
+ * the review goes on as before. SALESFORCE is the simulated Salesforce; CSV_EXPORT is the customer list
+ * file used while Salesforce is not ready.
+ */
+export const CustomerLookup = z.object({
+  source: z.enum(["SALESFORCE", "CSV_EXPORT"]),
+  simulated: z.literal(true),
+  matchedOn: z.enum(["email", "phone", "name", "company"]).nullable(),
+  customer: CrmCustomer.nullable(),
+  site: CustomerSite.nullable(), // the site this order goes to, when the order makes it clear
+  siteFrom: z.enum(["address", "message", "only-site"]).nullable(),
+});
+export type CustomerLookup = z.infer<typeof CustomerLookup>;
+
 // ---------- Orders as stored and shown on screens ----------
 
 /** The customer's original message, shown next to the draft on the Review screen. */
@@ -142,6 +174,8 @@ export const Order = z.object({
   ai: AiRunInfo.nullable(), // latest AI run for this order; null when no AI was used
   rejectReason: z.string().nullable(),
   flags: z.array(OrderFlag),
+  // From the country's CRM when the order is read (SE: simulated Salesforce). null = no CRM connected in this country.
+  customer: CustomerLookup.nullable().optional(),
   lines: z.array(OrderLine),
   createdAt: Timestamp,
   updatedAt: Timestamp,
@@ -161,6 +195,7 @@ export const OrderSummary = Order.pick({
   deliveryTimeTo: true,
   source: true,
   flags: true,
+  customer: true,
   createdAt: true,
 }).extend({
   lineCount: z.number().int().nonnegative(),

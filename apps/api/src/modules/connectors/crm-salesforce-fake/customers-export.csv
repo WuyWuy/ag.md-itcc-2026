@@ -1,0 +1,8 @@
+﻿customer_name;company;email;phone;site_name;delivery_address
+Erik Sandberg;Byggfirma Exempel AB;erik@byggfirma-exempel.example;+46 70 000 01 01;Hammarby Sjöstad;Exempelgatan 4, Hammarby Sjöstad, Stockholm
+Erik Sandberg;Byggfirma Exempel AB;erik@byggfirma-exempel.example;+46 70 000 01 01;Kontor Storgatan;Storgatan 1, Stockholm
+Sara Lind;Lind Bygg AB;sara@lindbygg.example;+46 70 000 02 02;Solna-projektet;Ekvägen 14, Solna
+Mikael Berg;Berg Tak & Fasad;mikael@bergtak.example;+46 70 000 03 03;Takbyte Tallvägen;Tallvägen 3, Nacka
+Jonas Ek;Bygg & Montage Nord AB;jonas.ek@byggmontagenord.example;+46 70 000 04 04;Lager Täby;Industrivägen 22, Täby
+Petra Nyström;Nordbygg Entreprenad AB;petra@nordbygg.example;+46 70 000 05 05;Kajen Lidingö;Hamnvägen 8, Lidingö
+Petra Nyström;Nordbygg Entreprenad AB;petra@nordbygg.example;+46 70 000 05 05;Skola Danderyd;Skolvägen 12, Danderyd

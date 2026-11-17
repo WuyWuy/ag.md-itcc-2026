@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Checkpoint, ConnectorType, Country, LineFlag, OrderChannel, OrderFlag, OrderStatus, Role, ScanResult } from '@agmd/shared'
+import type { Checkpoint, ComplaintVia, ConnectorType, Country, LineFlag, OrderChannel, OrderFlag, OrderStatus, Role, ScanResult } from '@agmd/shared'
 
 // UI language. English is the default (the team and the judges read it); Swedish is for the depot staff.
 // Order content (product names, customer messages) stays as written and is never translated.
@@ -91,6 +91,26 @@ const en = {
   backToInbox: 'Back to the Inbox',
   orderNo: (n: string) => `Order ${n}`,
   originalMessage: 'Original message',
+  crm: {
+    title: 'Customer',
+    source: { SALESFORCE: 'Salesforce', CSV_EXPORT: 'customer list export' } as Record<'SALESFORCE' | 'CSV_EXPORT', string>,
+    sourceTag: { SALESFORCE: 'Salesforce · simulated', CSV_EXPORT: 'Customer list export · simulated' } as Record<'SALESFORCE' | 'CSV_EXPORT', string>,
+    company: 'Company',
+    site: 'Delivers to site',
+    sites: 'Sites on file',
+    siteFrom: {
+      address: 'Matches the delivery address',
+      message: 'Named in the message',
+      'only-site': 'Their only site on file',
+    } as Record<'address' | 'message' | 'only-site', string>,
+    noSiteSaid: 'The order does not say which site.',
+    addressNotSite: 'The delivery address is none of these sites. Check with the customer.',
+    noSites: 'No sites on file.',
+    useSite: (site: string) => `Use the ${site} address`,
+    unknown: 'Unknown customer',
+    unknownBody: (src: string) => `Not found in ${src}. Check who sent the order. You can still review and approve it.`,
+    readOnly: (src: string) => `Read from ${src}. Nothing is written back.`,
+  },
   traceHint: 'Point at a line on the right to see where it came from.',
   structuredSource: (system: 'Webshop' | 'EDI' | 'Manual') =>
     system === 'Manual'
@@ -263,6 +283,19 @@ const en = {
     facesBlurred: (n: number) => `${n} ${n === 1 ? 'face' : 'faces'} blurred`,
     noFaces: 'No faces in the photo',
     configChanged: 'Country settings changed',
+    complaint: 'Customer complained',
+  },
+  complaint: {
+    title: 'Customer complaint',
+    via: { PHONE: 'By phone', EMAIL: 'By email', SMS: 'By SMS', IN_PERSON: 'In person' } as Record<ComplaintVia, string>,
+    viaLabel: 'Received',
+    log: 'Log a complaint',
+    logHint: 'Saved on this order, with your name and the time.',
+    textLabel: 'What did the customer say?',
+    placeholder: '2 bags of cement missing on delivery',
+    save: 'Save complaint',
+    saved: 'Complaint saved on this order',
+    loggedBy: (who: string) => `Logged by ${who}`,
   },
 
   // Pick
@@ -440,6 +473,26 @@ const sv: Dict = {
   backToInbox: 'Tillbaka till inkorgen',
   orderNo: (n: string) => `Order ${n}`,
   originalMessage: 'Originalmeddelande',
+  crm: {
+    title: 'Kund',
+    source: { SALESFORCE: 'Salesforce', CSV_EXPORT: 'kundlistan (export)' },
+    sourceTag: { SALESFORCE: 'Salesforce · simulerad', CSV_EXPORT: 'Kundlista (export) · simulerad' },
+    company: 'Företag',
+    site: 'Levereras till arbetsplats',
+    sites: 'Arbetsplatser i registret',
+    siteFrom: {
+      address: 'Stämmer med leveransadressen',
+      message: 'Nämns i meddelandet',
+      'only-site': 'Enda arbetsplatsen i registret',
+    },
+    noSiteSaid: 'Ordern säger inte vilken arbetsplats.',
+    addressNotSite: 'Leveransadressen är ingen av dessa arbetsplatser. Stäm av med kunden.',
+    noSites: 'Inga arbetsplatser i registret.',
+    useSite: (site: string) => `Använd adressen till ${site}`,
+    unknown: 'Okänd kund',
+    unknownBody: (src: string) => `Finns inte i ${src}. Kontrollera vem som skickade ordern. Du kan ändå granska och godkänna den.`,
+    readOnly: (src: string) => `Läst från ${src}. Inget skrivs tillbaka.`,
+  },
   traceHint: 'Peka på en rad till höger för att se var den kommer ifrån.',
   structuredSource: (system: 'Webshop' | 'EDI' | 'Manual') =>
     system === 'Manual'
@@ -611,6 +664,19 @@ const sv: Dict = {
     facesBlurred: (n: number) => `${n} ${n === 1 ? 'ansikte suddat' : 'ansikten suddade'}`,
     noFaces: 'Inga ansikten på fotot',
     configChanged: 'Landsinställningar ändrade',
+    complaint: 'Kunden klagade',
+  },
+  complaint: {
+    title: 'Kundklagomål',
+    via: { PHONE: 'Per telefon', EMAIL: 'Per e-post', SMS: 'Per sms', IN_PERSON: 'På plats' },
+    viaLabel: 'Mottaget',
+    log: 'Registrera ett klagomål',
+    logHint: 'Sparas på den här ordern, med ditt namn och tiden.',
+    textLabel: 'Vad sa kunden?',
+    placeholder: '2 säckar cement saknades vid leveransen',
+    save: 'Spara klagomål',
+    saved: 'Klagomålet sparat på ordern',
+    loggedBy: (who: string) => `Registrerat av ${who}`,
   },
 
   pickList: 'Plocklista',
