@@ -539,6 +539,14 @@ The signature component. The customer's message is split into plain text and mar
 
 Unflagged phrases are invisible at rest and light with a 10% ink wash and a 2px ink underline. Flagged phrases rest in Amber Wash with a Signal Amber underline and light to Highlighter Amber with an Amber Ink underline. On the draft side, a lit unflagged line gets a 5% ink wash and a 1px inset ink ring, and a lit flagged line deepens to Highlighter Amber at 60%. Both sides change over 150ms, the source phrase on the smooth-out curve.
 
+### Customer panel
+
+A sheet above the source message on Review (D-029), shown only in a country with a CRM. The header row says Customer and carries a data tag naming the source, "Salesforce · simulated" or "Customer list export · simulated". The body uses the delivery field layout: Company with the person under it, and the site this order goes to with a map pin, its address and, in Pencil Grey, how the site was chosen. When the order does not say which site, the panel lists the sites on file instead. A footer line in Pencil Grey says the data is read only. An unknown sender reads "Unknown customer" in ink with one line of advice, and nothing turns amber, because the review does not wait on it.
+
+When the delivery address is missing and the CRM knows the site, the amber address field offers a secondary button "Use the <site> address" above the text field. A person still clicks it, and the edit is audited like a typed address.
+
+In the Inbox the second line of a row shows the CRM's company and site, or "Unknown customer". It wraps on a phone and truncates from 768px.
+
 ### Line table
 
 Draft lines sit in a five-column grid: line number, the customer's words in quotation marks, the product name with its SKU in mono below, the quantity with its unit below, and an action cell. Settled lines stay in ink and grey with a pencil to edit them.
@@ -591,7 +599,9 @@ While another country loads, the old numbers stay in place at 60% opacity. When 
 
 ### Order timeline
 
-The record of one order in `src/screens/Timeline.tsx`, read when a customer complains. It has no actions.
+The record of one order in `src/screens/Timeline.tsx`, read when a customer complains. Its two actions are logging a complaint and sending an order to the ERP again after a failed export.
+
+A complaint (D-030) is a plain sheet at the top of the left column, above the override panel: "Customer complaint" with the time, the customer's words in quotation marks at 1.125rem, then how it came in and who logged it in Lead Grey. It is a fact about the order, not an open decision and not an error, so it uses no amber and no red. Below the panels, a secondary "Log a complaint" button opens an inset text field, a select for how it came in and a primary Save button. In the record the complaint is a plain row under Other events.
 
 The override panel answers the question first: the checkpoint and time, the reason in quotation marks at 22px semibold, the person and role, then each short line with its count. It inverts the page like the toast, with an ink background, sheet-coloured text and a 70% detail line, on the sheet shadow with 20px corners. An override is settled, so the Open Decision Rule rules out amber. It is neither an error nor a confirmation, so red and green do not fit either, and the inversion gives it weight with no new hue. An order without an override shows a plain sheet that says so.
 

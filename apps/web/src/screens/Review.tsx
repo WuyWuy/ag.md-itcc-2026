@@ -1,9 +1,9 @@
 import { useId, useState, type ReactNode } from 'react'
 import { mockCountryConfigs, type Country, type OrderLine } from '@agmd/shared'
-import { ArrowLeft, Check, Pencil } from 'lucide-react'
+import { ArrowLeft, Check, MapPin, Pencil } from 'lucide-react'
 import { ChannelLabel } from '../components/Channel'
 import { OrderFailed, OrderSkeleton, StaleNotice } from '../components/LoadStates'
-import { Button, cx, PopNumber, Sheet, showToast, Swap } from '../components/ui'
+import { Button, cx, DataTag, PopNumber, Sheet, showToast, Swap } from '../components/ui'
 import { CATALOG, lineAi, lineHuman, type DemoOrder, type SourceMessage } from '../data/demo'
 import { actions, openDecisions, useStore } from '../data/store'
 import { clock, deliveryDay, deliveryWindow, seconds } from '../lib/format'
@@ -48,7 +48,9 @@ export function Review({ orderId }: { orderId: string }) {
     )
   }
 
-  const [name, ...org] = (order.customerRef ?? t.unknownSender).split(', ')
+  const [name, ...rest] = (order.customerRef ?? t.unknownSender).split(', ')
+  // The AI often reads only the person ("Erik Sandberg"); the CRM then gives the company.
+  const org = rest.length > 0 ? rest : [order.customer?.customer?.company].filter((c): c is string => Boolean(c))
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 pt-6 pb-10 sm:px-6">
@@ -70,7 +72,8 @@ export function Review({ orderId }: { orderId: string }) {
       <StaleNotice about="order" className="mt-4" />
 
       <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-        <div className="lg:sticky lg:top-24 lg:col-span-5">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-span-5">
+          {order.customer && <CustomerPanel order={order} />}
           <SourcePanel order={order} lit={lit} setLit={setLit} />
         </div>
         <div className="lg:col-span-7">
@@ -78,6 +81,71 @@ export function Review({ orderId }: { orderId: string }) {
         </div>
       </div>
     </main>
+  )
+}
+
+// ---------- Left: who sent it, from the country's CRM (read only, D-029) ----------
+
+function CustomerPanel({ order }: { order: DemoOrder }) {
+  const t = useT()
+  const crm = order.customer!
+  const c = crm.customer
+  const src = t.crm.source[crm.source]
+  return (
+    <Sheet aria-label={t.crm.title}>
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 text-sm">
+        <span className="font-medium text-ink-2">{t.crm.title}</span>
+        <DataTag>{t.crm.sourceTag[crm.source]}</DataTag>
+      </div>
+      {c ? (
+        <dl className="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
+          <div>
+            <dt className="text-[13px] font-medium text-ink-3">{t.crm.company}</dt>
+            <dd className="mt-1">
+              <span className="block font-medium">{c.company ?? t.notGiven}</span>
+              <span className="block text-sm text-ink-2">{c.name}</span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[13px] font-medium text-ink-3">{crm.site ? t.crm.site : t.crm.sites}</dt>
+            <dd className="mt-1">
+              {crm.site ? (
+                <>
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <MapPin className="size-4 shrink-0 text-ink-3" strokeWidth={2} aria-hidden />
+                    {crm.site.name}
+                  </span>
+                  <span className="block text-sm text-ink-2">{crm.site.address}</span>
+                  {crm.siteFrom && <span className="mt-1 block text-[13px] text-ink-3">{t.crm.siteFrom[crm.siteFrom]}</span>}
+                </>
+              ) : c.sites.length === 0 ? (
+                <span className="text-ink-3">{t.crm.noSites}</span>
+              ) : (
+                <>
+                  <ul role="list" className="flex flex-col gap-1.5">
+                    {c.sites.map((s) => (
+                      <li key={s.name}>
+                        <span className="block font-medium">{s.name}</span>
+                        <span className="block text-sm text-ink-2">{s.address}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="mt-1.5 block text-[13px] text-ink-3">
+                    {order.deliveryAddress ? t.crm.addressNotSite : t.crm.noSiteSaid}
+                  </span>
+                </>
+              )}
+            </dd>
+          </div>
+        </dl>
+      ) : (
+        <div className="p-5">
+          <p className="font-medium">{t.crm.unknown}</p>
+          <p className="mt-0.5 text-sm text-ink-2">{t.crm.unknownBody(src)}</p>
+        </div>
+      )}
+      <p className="border-t border-line px-5 py-3 text-[13px] text-ink-3">{t.crm.readOnly(src)}</p>
+    </Sheet>
   )
 }
 
@@ -252,6 +320,8 @@ function DeliveryFields({ order, editable }: { order: DemoOrder; editable: boole
   const t = useT()
   const missingDate = order.flags.includes('MISSING_DELIVERY_DATE')
   const missingAddress = order.flags.includes('MISSING_DELIVERY_ADDRESS')
+  // A person still chooses: the CRM's site address is offered, never filled in by itself.
+  const site = order.customer?.site ?? null
   return (
     <dl className="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
       <Field label={t.deliveryDate} missing={missingDate} hint={t.orderFlag.MISSING_DELIVERY_DATE}>
@@ -270,12 +340,20 @@ function DeliveryFields({ order, editable }: { order: DemoOrder; editable: boole
       <DeliveryTimeField order={order} editable={editable} />
       <Field label={t.deliveryAddress} missing={missingAddress} hint={t.orderFlag.MISSING_DELIVERY_ADDRESS}>
         {missingAddress && editable ? (
-          <InlineSave
-            type="text"
-            label={t.deliveryAddress}
-            placeholder={t.streetArea}
-            onSave={(v) => actions.setDelivery(order.id, { address: v })}
-          />
+          <>
+            {site && (
+              <Button className="mb-2 max-w-full" title={site.address} onClick={() => actions.setDelivery(order.id, { address: site.address })}>
+                <MapPin className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                <span className="truncate">{t.crm.useSite(site.name)}</span>
+              </Button>
+            )}
+            <InlineSave
+              type="text"
+              label={t.deliveryAddress}
+              placeholder={t.streetArea}
+              onSave={(v) => actions.setDelivery(order.id, { address: v })}
+            />
+          </>
         ) : (
           (order.deliveryAddress ?? <span className="text-ink-3">{t.notGiven}</span>)
         )}

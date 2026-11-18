@@ -148,6 +148,16 @@ export const RetryExportResponse = ErpExport;
 /** POST /api/orders/:id/reject — DRAFT -> REJECTED */
 export const RejectRequest = z.object({ actor: Actor, reason: z.string().min(5) });
 
+/** POST /api/orders/:id/complaints — a customer complaint, tied to the order it is about (D-030). */
+export const ComplaintVia = z.enum(["PHONE", "EMAIL", "SMS", "IN_PERSON"]);
+export type ComplaintVia = z.infer<typeof ComplaintVia>;
+export const LogComplaintRequest = z.object({
+  actor: Actor,
+  via: ComplaintVia,
+  text: z.string().trim().min(5).max(2000), // what the customer said, in their words
+});
+export type LogComplaintRequest = z.infer<typeof LogComplaintRequest>;
+
 // ---------- Lists ----------
 
 /** GET /api/orders?country=SE&status=DRAFT */
@@ -241,6 +251,7 @@ export const ENDPOINTS = {
   closePicking: { method: "POST", path: "/api/orders/:id/picking/close" },
   loadingPhoto: { method: "POST", path: "/api/orders/:id/loading/photo" },
   timeline: { method: "GET", path: "/api/orders/:id/timeline" },
+  logComplaint: { method: "POST", path: "/api/orders/:id/complaints" },
   kpi: { method: "GET", path: "/api/kpi" },
   searchProducts: { method: "GET", path: "/api/products" },
   listCountryConfig: { method: "GET", path: "/api/country-config" },

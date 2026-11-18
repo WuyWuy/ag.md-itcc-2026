@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { AuditEvent } from '@agmd/shared'
-import { buildTimeline, collapseScans, countBlocked, describeEvent, failedErpExport, overridesOf, shownCheckpoints } from './timeline.ts'
+import { buildTimeline, collapseScans, complaintsOf, countBlocked, describeEvent, failedErpExport, overridesOf, shownCheckpoints } from './timeline.ts'
 
 let nextId = 0
 const event = (over: Partial<AuditEvent> & Pick<AuditEvent, 'type'>): AuditEvent => ({
@@ -362,4 +362,31 @@ test('overridesOf finds the override and where it happened', () => {
   assert.equal(found!.reason, '2 bags out of stock')
   assert.equal(found!.row.actor, 'Johan')
   assert.deepEqual(overridesOf(buildTimeline([scan('OK')], ['CP2'])), [])
+})
+
+// ---------- Complaints (D-030) ----------
+
+test('COMPLAINT_RECEIVED keeps the text and how it came in; an odd payload shows less, not an error', () => {
+  assert.deepEqual(describeEvent({ type: 'COMPLAINT_RECEIVED', payload: { via: 'PHONE', text: '2 bags missing' } }), {
+    type: 'COMPLAINT_RECEIVED',
+    via: 'PHONE',
+    text: '2 bags missing',
+  })
+  assert.deepEqual(describeEvent({ type: 'COMPLAINT_RECEIVED', payload: { via: 'FAX', text: '' } }), { type: 'COMPLAINT_RECEIVED', via: null, text: null })
+})
+
+test('complaints come newest first and land in the general group of the record', () => {
+  const first = event({ type: 'COMPLAINT_RECEIVED', checkpoint: null, actor: 'Maria', actorRole: 'SUPERVISOR', payload: { via: 'PHONE', text: 'First call' }, createdAt: '2026-11-06T08:00:00.000Z' })
+  const second = event({ type: 'COMPLAINT_RECEIVED', checkpoint: null, actor: 'Anna', actorRole: 'ORDER_DESK', payload: { via: 'EMAIL', text: 'Second mail' }, createdAt: '2026-11-06T09:00:00.000Z' })
+  const events = [event({ type: 'ORDER_CREATED', checkpoint: 'CP1' }), first, second]
+  assert.deepEqual(
+    complaintsOf(events).map((c) => [c.text, c.via, c.actor]),
+    [
+      ['Second mail', 'EMAIL', 'Anna'],
+      ['First call', 'PHONE', 'Maria'],
+    ],
+  )
+  const groups = buildTimeline(events, ['CP1'])
+  assert.deepEqual(groups.map((g) => g.checkpoint), ['CP1', null])
+  assert.equal(groups[1]!.rows.length, 2)
 })

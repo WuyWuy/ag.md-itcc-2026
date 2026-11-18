@@ -57,5 +57,6 @@ export const AuditEventType = z.enum([
   "PHOTO_ATTACHED",
   "COUNTRY_CONFIG_CHANGED",
   "ORDER_EDITED", // delivery date/address or customer changed at review
+  "COMPLAINT_RECEIVED", // the customer complained about this order (D-030); checkpoint null
 ]);
 export type AuditEventType = z.infer<typeof AuditEventType>;

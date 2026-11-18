@@ -1,0 +1,71 @@
+{
+  "_note": "SIMULATED Salesforce (Sweden). Shaped like the answer to a SOQL query on Contact with its Account and Site__c children. Every person, company, address, e-mail and phone number is invented.",
+  "totalSize": 6,
+  "done": true,
+  "records": [
+    {
+      "attributes": { "type": "Contact", "url": "/services/data/v62.0/sobjects/Contact/003SIM000000001AAA" },
+      "Id": "003SIM000000001AAA",
+      "Name": "Erik Sandberg",
+      "Email": "erik@byggfirma-exempel.example",
+      "MobilePhone": "+46 70 000 01 01",
+      "Account": { "Name": "Byggfirma Exempel AB" },
+      "Sites__r": {
+        "records": [
+          { "Name": "Hammarby Sjöstad", "Delivery_Address__c": "Exempelgatan 4, Hammarby Sjöstad, Stockholm" },
+          { "Name": "Kontor Storgatan", "Delivery_Address__c": "Storgatan 1, Stockholm" }
+        ]
+      }
+    },
+    {
+      "attributes": { "type": "Contact", "url": "/services/data/v62.0/sobjects/Contact/003SIM000000002AAA" },
+      "Id": "003SIM000000002AAA",
+      "Name": "Sara Lind",
+      "Email": "sara@lindbygg.example",
+      "MobilePhone": "+46 70 000 02 02",
+      "Account": { "Name": "Lind Bygg AB" },
+      "Sites__r": { "records": [{ "Name": "Solna-projektet", "Delivery_Address__c": "Ekvägen 14, Solna" }] }
+    },
+    {
+      "attributes": { "type": "Contact", "url": "/services/data/v62.0/sobjects/Contact/003SIM000000003AAA" },
+      "Id": "003SIM000000003AAA",
+      "Name": "Mikael Berg",
+      "Email": "mikael@bergtak.example",
+      "MobilePhone": "+46 70 000 03 03",
+      "Account": { "Name": "Berg Tak & Fasad" },
+      "Sites__r": { "records": [{ "Name": "Takbyte Tallvägen", "Delivery_Address__c": "Tallvägen 3, Nacka" }] }
+    },
+    {
+      "attributes": { "type": "Contact", "url": "/services/data/v62.0/sobjects/Contact/003SIM000000004AAA" },
+      "Id": "003SIM000000004AAA",
+      "Name": "Jonas Ek",
+      "Email": "jonas.ek@byggmontagenord.example",
+      "MobilePhone": "+46 70 000 04 04",
+      "Account": { "Name": "Bygg & Montage Nord AB" },
+      "Sites__r": { "records": [{ "Name": "Lager Täby", "Delivery_Address__c": "Industrivägen 22, Täby" }] }
+    },
+    {
+      "attributes": { "type": "Contact", "url": "/services/data/v62.0/sobjects/Contact/003SIM000000005AAA" },
+      "Id": "003SIM000000005AAA",
+      "Name": "Petra Nyström",
+      "Email": "petra@nordbygg.example",
+      "MobilePhone": "+46 70 000 05 05",
+      "Account": { "Name": "Nordbygg Entreprenad AB" },
+      "Sites__r": {
+        "records": [
+          { "Name": "Kajen Lidingö", "Delivery_Address__c": "Hamnvägen 8, Lidingö" },
+          { "Name": "Skola Danderyd", "Delivery_Address__c": "Skolvägen 12, Danderyd" }
+        ]
+      }
+    },
+    {
+      "attributes": { "type": "Contact", "url": "/services/data/v62.0/sobjects/Contact/003SIM000000006AAA" },
+      "Id": "003SIM000000006AAA",
+      "Name": "Lena Ström",
+      "Email": "lena@strommaleri.example",
+      "MobilePhone": "+46 70 000 06 06",
+      "Account": { "Name": "Ström Måleri" },
+      "Sites__r": { "records": [] }
+    }
+  ]
+}

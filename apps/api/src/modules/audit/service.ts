@@ -35,7 +35,7 @@ export async function listTimeline(orderId: string): Promise<AuditEvent[]> {
   return rows.map(toAuditEvent);
 }
 
-function toAuditEvent(r: AuditEventRow): AuditEvent {
+export function toAuditEvent(r: AuditEventRow): AuditEvent {
   return {
     id: r.id,
     orderId: r.orderId,
