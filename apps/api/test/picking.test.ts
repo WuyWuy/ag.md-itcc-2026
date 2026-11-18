@@ -3,7 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { DUPLICATE_SCAN_WINDOW_MS, ScanResponse, catalogSe } from "@agmd/shared";
-import { assertError, assertOk, eanOf, get, johan, newApproved, newDraft, post, scan, timelineTypes } from "./helpers";
+import { allCheckpointsOn, assertError, assertOk, eanOf, get, johan, newApproved, newDraft, post, scan, timelineTypes } from "./helpers";
+
+// Sweden runs only CP1 in the Round 3 pilot. These tests pick and load Swedish orders.
+allCheckpointsOn("SE");
 
 const CEMENT = eanOf("CEM-25");
 const FOAM = eanOf("FOG-PU-750");

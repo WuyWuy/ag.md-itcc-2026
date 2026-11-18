@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
+import { after, before } from "node:test";
 import path from "node:path";
 import { DEFAULT_COUNTRY_CONFIGS, catalogSe, type Country, type CountryConfig } from "@agmd/shared";
 import type { ModelMode } from "./fake-model";
@@ -122,14 +123,25 @@ export async function setConfig(country: Country, change: Partial<CountryConfig>
   return assertOk(await put(`/api/country-config/${country}`, { ...rest, actor: maria }));
 }
 
-/** Runs `fn` with changed settings for a country, then puts the defaults back even if `fn` fails. */
+/** Runs `fn` with changed settings for a country, then puts back what was there before, even if `fn` fails. */
 export async function withConfig(country: Country, change: Partial<CountryConfig>, fn: () => Promise<void>) {
+  const previous = (assertOk(await get("/api/country-config")) as CountryConfig[]).find((c) => c.country === country)!;
   await setConfig(country, change);
   try {
     await fn();
   } finally {
-    await setConfig(country, {});
+    await setConfig(country, previous);
   }
+}
+
+/**
+ * The Round 3 pilot runs only CP1 in Sweden, while CP2 and CP3 stay in the code for phase 2.
+ * A test file that picks or loads Swedish orders calls this at the top: all three checkpoints
+ * are on while the file runs, and the defaults come back after it.
+ */
+export function allCheckpointsOn(country: Country) {
+  before(() => setConfig(country, { enabledCheckpoints: ["CP1", "CP2", "CP3"] }));
+  after(() => setConfig(country, {}));
 }
 
 // ---------- Fake model ----------

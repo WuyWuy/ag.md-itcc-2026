@@ -1,7 +1,10 @@
 // One order through all three checkpoints, the way the demo runs it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEPOT, anna, assertOk, eanOf, get, johan, newMessage, patch, post, postPhoto, readAnswer, scan, setModel } from "./helpers";
+import { allCheckpointsOn, DEPOT, anna, assertOk, eanOf, get, johan, newMessage, patch, post, postPhoto, readAnswer, scan, setModel } from "./helpers";
+
+// Sweden runs only CP1 in the Round 3 pilot. These tests pick and load Swedish orders.
+allCheckpointsOn("SE");
 
 test("Sweden: a message becomes a loaded order, and the timeline tells the whole story", async () => {
   // CP1: the AI drafts, and it could not read one quantity.

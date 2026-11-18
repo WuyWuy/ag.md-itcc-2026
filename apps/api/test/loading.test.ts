@@ -2,7 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LoadingPhoto } from "@agmd/shared";
-import { API, assertError, assertOk, filesIn, get, newApproved, newDraft, newPicked, png, postPhoto, pngFile, timelineTypes, withConfig } from "./helpers";
+import { allCheckpointsOn, API, assertError, assertOk, filesIn, get, newApproved, newDraft, newPicked, png, postPhoto, pngFile, timelineTypes, withConfig } from "./helpers";
+
+// Sweden runs only CP1 in the Round 3 pilot. These tests pick and load Swedish orders.
+allCheckpointsOn("SE");
 
 test("a picked order: the photo is stored and served back, and the order is LOADED", async () => {
   const order = await newPicked();
