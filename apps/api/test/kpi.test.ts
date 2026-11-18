@@ -2,7 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Kpi } from "@agmd/shared";
-import { anna, assertError, assertOk, eanOf, get, johan, newApproved, newDraft, newPicked, patch, post, postPhoto, scan } from "./helpers";
+import { allCheckpointsOn, anna, assertError, assertOk, eanOf, get, johan, newApproved, newDraft, newPicked, patch, post, postPhoto, scan } from "./helpers";
+
+// Sweden runs only CP1 in the Round 3 pilot. These tests pick and load Swedish orders.
+allCheckpointsOn("SE");
 
 const kpi = async (query = ""): Promise<Kpi> => assertOk(await get(`/api/kpi${query}`));
 const blocked = (k: Kpi) => k.errorsBlockedByCheckpoint;

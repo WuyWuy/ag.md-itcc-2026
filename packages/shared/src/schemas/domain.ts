@@ -217,7 +217,7 @@ export type AuditEvent = z.infer<typeof AuditEvent>;
 
 export const CountryConfig = z.object({
   country: Country,
-  enabledCheckpoints: z.array(Checkpoint), // SE: all 3, DK: [CP1], NO: [CP2]
+  enabledCheckpoints: z.array(Checkpoint), // SE: [CP1] (Round 3 pilot), DK: [CP1], NO: [CP2]
   connector: ConnectorType,
   aiEnabled: z.boolean(),
 });
