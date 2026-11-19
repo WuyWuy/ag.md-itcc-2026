@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ClosePickingRequest,
-  mockCountryConfigs,
   SCAN_FEEDBACK,
   ScanRequest,
+  type Country,
+  type CountryConfig,
   type Order,
   type OrderLine,
   type ScanResult,
@@ -40,14 +41,31 @@ function progressOf(order: Order) {
 
 const pickable = (o: Order) => o.status === 'APPROVED' || o.status === 'PICKING'
 
+/** From the live country settings (GET /api/country-config); the defaults until the API answers. */
+const cp2On = (configs: CountryConfig[], country: Country) =>
+  configs.find((c) => c.country === country)?.enabledCheckpoints.includes('CP2') ?? false
+
+function PickingOff({ country }: { country: Country }) {
+  const t = useT()
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+      <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">{t.pickList}</h1>
+      <Sheet className="mt-6 p-6">
+        <h2 className="text-lg font-semibold">{t.pickOffTitle(t.country[country])}</h2>
+        <p className="mt-2 text-ink-2">{t.pickOffBody(t.country[country])}</p>
+      </Sheet>
+    </main>
+  )
+}
+
 // ---------- Pick list ----------
 
 const POLL_MS = 5000
 
 export function PickList() {
-  const { orders, country, loaded, loadFailure } = useStore()
+  const { orders, country, configs, loaded, loadFailure } = useStore()
   const t = useT()
-  const pickingOn = mockCountryConfigs.find((c) => c.country === country)?.enabledCheckpoints.includes('CP2')
+  const pickingOn = cp2On(configs, country)
 
   // Anna approves on her laptop while Johan's phone sits on this list, so no focus event ever fires here.
   useEffect(() => {
@@ -58,17 +76,7 @@ export function PickList() {
     return () => window.clearInterval(timer)
   }, [])
 
-  if (!pickingOn) {
-    return (
-      <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">{t.pickList}</h1>
-        <Sheet className="mt-6 p-6">
-          <h2 className="text-lg font-semibold">{t.pickOffTitle(t.country[country])}</h2>
-          <p className="mt-2 text-ink-2">{t.pickOffBody(t.country[country])}</p>
-        </Sheet>
-      </main>
-    )
-  }
+  if (!pickingOn) return <PickingOff country={country} />
 
   // Started orders first, then whatever has to leave soonest.
   const queue = orders
@@ -143,7 +151,7 @@ function PickRow({ order }: { order: Order }) {
 // ---------- One order ----------
 
 export function Picking({ orderId }: { orderId: string }) {
-  const { orders, loaded, loadFailure } = useStore()
+  const { orders, configs, loaded, loadFailure } = useStore()
   const t = useT()
   const order = orders.find((o) => o.id === orderId)
   const view = loadView(Boolean(order), { loaded, loadFailure })
@@ -151,6 +159,9 @@ export function Picking({ orderId }: { orderId: string }) {
 
   if (view === 'loading') return <OrderSkeleton {...page} />
   if (view === 'failed' && loadFailure) return <OrderFailed failure={loadFailure} {...page} />
+  // A direct link to an order in a country without CP2 (an SE order left in PICKING) gets no scan screen.
+  // The API refuses its scans and close too (409 CHECKPOINT_DISABLED).
+  if (order && !cp2On(configs, order.country)) return <PickingOff country={order.country} />
   if (!order || !pickable(order)) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">

@@ -46,6 +46,9 @@ export async function startPicking(orderId: string, actor: Actor) {
 export async function scan(orderId: string, code: string, actor: Actor): Promise<ScanResponse> {
   return prisma.$transaction(async (tx) => {
     let order = await lockOrder(tx, orderId);
+    // Checked on every scan, not only at start: an order already PICKING when its country switches CP2 off
+    // (seed ord_1038 in Sweden after D-031) must not be counted on.
+    await requireCheckpoint(tx, order.country, "CP2");
     if (order.status === "APPROVED") {
       await start(tx, order, actor, true); // picker scanned without pressing Start
       order = await loadOrder(tx, orderId);
@@ -114,6 +117,7 @@ export async function scan(orderId: string, code: string, actor: Actor): Promise
 export async function closePicking(orderId: string, body: ClosePickingRequest) {
   const outcome = await prisma.$transaction(async (tx): Promise<{ blocked: MissingLine[] } | { order: Order }> => {
     const order = await lockOrder(tx, orderId);
+    await requireCheckpoint(tx, order.country, "CP2");
     if (order.status !== "PICKING") {
       throw new HttpError(409, "INVALID_TRANSITION", `Only a PICKING order can be closed (now ${order.status})`, {
         status: order.status,
