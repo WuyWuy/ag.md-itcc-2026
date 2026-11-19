@@ -150,7 +150,7 @@ test("close: errors", async () => {
 });
 
 test("an order already PICKING when its country switches CP2 off can no longer be scanned or closed", async () => {
-  // The Round 3 pilot switched CP2 off in Sweden while seed order ord_1038 was PICKING there (D-031).
+  // The Round 3 pilot switched CP2 off in Sweden while orders could be PICKING there (D-031).
   const order = await newApproved({ lines: [{ sku: "CEM-25", qty: 2 }] });
   assertOk(await scan(order.id, CEMENT));
   const before = await timelineTypes(order.id);

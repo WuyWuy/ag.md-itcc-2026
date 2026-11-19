@@ -47,7 +47,7 @@ export async function scan(orderId: string, code: string, actor: Actor): Promise
   return prisma.$transaction(async (tx) => {
     let order = await lockOrder(tx, orderId);
     // Checked on every scan, not only at start: an order already PICKING when its country switches CP2 off
-    // (seed ord_1038 in Sweden after D-031) must not be counted on.
+    // must not be counted on (D-031).
     await requireCheckpoint(tx, order.country, "CP2");
     if (order.status === "APPROVED") {
       await start(tx, order, actor, true); // picker scanned without pressing Start
