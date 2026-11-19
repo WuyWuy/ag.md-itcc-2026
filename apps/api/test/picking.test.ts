@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { DUPLICATE_SCAN_WINDOW_MS, ScanResponse, catalogSe } from "@agmd/shared";
-import { allCheckpointsOn, assertError, assertOk, eanOf, get, johan, newApproved, newDraft, post, scan, timelineTypes } from "./helpers";
+import { allCheckpointsOn, assertError, assertOk, eanOf, get, johan, newApproved, newDraft, post, scan, timelineTypes, withConfig } from "./helpers";
 
 // Sweden runs only CP1 in the Round 3 pilot. These tests pick and load Swedish orders.
 allCheckpointsOn("SE");
@@ -147,4 +147,20 @@ test("close: errors", async () => {
   const approved = await newApproved();
   assertError(await close(approved.id), 409, "INVALID_TRANSITION");
   assertError(await post(`/api/orders/${approved.id}/picking/close`, {}), 400, "VALIDATION_ERROR");
+});
+
+test("an order already PICKING when its country switches CP2 off can no longer be scanned or closed", async () => {
+  // The Round 3 pilot switched CP2 off in Sweden while orders could be PICKING there (D-031).
+  const order = await newApproved({ lines: [{ sku: "CEM-25", qty: 2 }] });
+  assertOk(await scan(order.id, CEMENT));
+  const before = await timelineTypes(order.id);
+  await withConfig("SE", { enabledCheckpoints: ["CP1"] }, async () => {
+    assertError(await scan(order.id, CEMENT), 409, "CHECKPOINT_DISABLED");
+    assertError(await close(order.id), 409, "CHECKPOINT_DISABLED");
+    assertError(await close(order.id, { override: { reason: "Phase 2 is not running" } }), 409, "CHECKPOINT_DISABLED");
+  });
+  const after = assertOk(await get(`/api/orders/${order.id}`));
+  assert.equal(after.status, "PICKING");
+  assert.equal(after.lines[0].pickedQty, 1);
+  assert.deepEqual(await timelineTypes(order.id), before);
 });

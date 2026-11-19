@@ -80,7 +80,7 @@ const orders: DemoOrder[] = [
     ],
   },
   {
-    id: "ord_1038", country: "SE", channel: "EDI", status: "PICKING",
+    id: "ord_1038", country: "SE", channel: "EDI", status: "APPROVED", // was PICKING before Sweden ran only CP1 (D-031)
     customerRef: "Nordbygg Entreprenad AB", deliveryDate: "2026-11-04", deliveryTime: ["13:00", null], deliveryAddress: "Hamnvägen 8, Lidingö",
     createdAt: "2026-11-02T13:05:00.000Z", aiLatencyMs: null,
     source: { kind: "structured", system: "EDI" },
